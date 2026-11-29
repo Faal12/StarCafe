@@ -218,6 +218,7 @@ public partial class CircuitGame : CanvasLayer
 			return;
 		}
 		_mask[cell.X, cell.Y] = Rotate(_mask[cell.X, cell.Y], clockwise ? 1 : 3);
+		BarSfx.Play(this, BarSfx.Kind.Tick, 0.8f, clockwise ? 1.15f : 0.9f);
 		Recompute(sparks: true);
 	}
 
@@ -270,11 +271,23 @@ public partial class CircuitGame : CanvasLayer
 				}
 			}
 		}
+		if (sparks)
+		{
+			foreach (Vector2I cell in nowSparking)
+			{
+				if (!_sparking.Contains(cell))
+				{
+					BarSfx.Play(this, BarSfx.Kind.Buzz, 0.5f, 1.4f);
+					break;
+				}
+			}
+		}
 		_sparking.Clear();
 		_sparking.UnionWith(nowSparking);
 		_solved = _powered[Cols - 1, _endRow] && (_mask[Cols - 1, _endRow] & E) != 0;
 		if (_solved && sparks)
 		{
+			BarSfx.Play(this, BarSfx.Kind.Ding, 0.9f);
 			_status.Text = "Strom fließt!";
 			_status.AddThemeColorOverride("font_color", Holo.Accent);
 			GetTree().CreateTimer(0.9, processAlways: true).Timeout += () => Finish(true, null);

@@ -86,6 +86,29 @@ Die Tresen-Ansicht hält einen `DrinkMixer` und benutzt nur `BarService` (`Backe
 (Getränk aufs Tablett, neues Rezept, Meldung), `NextOrder()`, `HasDrinkFor(bestellung)`. Wie geschüttelt, gerührt oder eingegossen wird,
 ist reine Darstellung; die Regeln stehen nur im Backend. Das Spiel läuft in der Tresen-Ansicht weiter (die Gäste warten nicht ewig).
 
+**Hausordnung und Gastkarten (Tiefe der Bar):** Regeln, Prüfung und Strafen stehen im Backend (`HouseRules`, `GuestSimulation.Serve/Refuse`, `BarShiftStats`).
+Das Frontend zeigt nur: Gastkarte „IM DIENST“ (Zettel, Gast, Bestellfenster), die Hausordnung als Buch auf dem Tresen, die Warnung im Holo-Display,
+die Taste „Verweigern“ im Bestellfenster, das Urteil in der Bewertung und den Block „BAR“ am Schichtende.
+
+**Vier Ansichten hinter dem Tresen** (Tasten 1–4, Pfeiltasten/A/D oder die Leiste oben; Esc verlässt die Bar von überall):
+
+| Taste | Ansicht | Inhalt | Datei |
+|---|---|---|---|
+| 1 | **Tresen** | Hier wird gemixt (Physik): Flaschen, Shaker, Glas rechts (Servieren), Platte, Spüle ganz links (zum Ausgießen), Bestellzettel | `BarCounterView.cs`, `BarProps.cs`, `BarBackdrop.cs` |
+| 2 | **Regal** | Alle Zutaten groß mit Geschmackswerten, Preis, Vorrat (nur ansehen) | `ShelfView` in `BarViews.cs` |
+| 3 | **Brett** | Korkbrett mit Notizen: Hausordnung, Rezeptbuch, offene Bestellungen, Schicht, Fahndung, Gerüchte. Die Zettel fallen beim Öffnen aufs Brett, hängen an einer Nadel und pendeln, heben sich unter der Maus und lassen sich frei verschieben (Klick ohne Ziehen öffnet) | `BoardView`, `NoteCard` in `BarViews.cs` |
+| 4 | **Fenster** | Nachthimmel mit den Sternen der Designerin (`Assets/Art/sterne.png`, im Bullauge `Sterne low.png`), zwei Ebenen mit Parallaxe; kein Schiff (das ist das Schiff des Spielers, es gehört nicht ins Bild); Radio-Nachrichten | `WindowView` in `BarViews.cs` |
+
+Damit nichts verwirrt: die Bestellung, für die gerade gemixt wird, steht in jeder Ansicht oben rechts; beim Wechsel lässt der Wirt los, was er in der Hand hält, die Mischung im Shaker bleibt;
+nur am Tresen bewegt man Dinge. Regeln, Zahlen und Texte kommen aus dem Backend; die Ansichten zeigen sie nur.
+
+**Look:** gemütlich und technisch, und klar auf einem Schiff: Wände sind Stahlplatten mit Nieten, Rohren und einem Träger an der Decke (`BarLook.DrawHull`), dazu warmes Holz (Tresen, Regalbretter, Sockel), Messing, Papier, Lampenlicht und ein wenig Türkis (`BarLook` in `BarViews.cs`). Das große Fenster ist ein verschraubtes Sichtfenster aus Stahl mit Messingring, kein Holzfenster wie in einem Haus. Gezeichnet wird alles im Code; Bilder können später einzelne Teile ersetzen
+(Größe der Kollisionsbox `Size` der Gegenstände beibehalten). Die Sterne im Bullauge und im Fenster sind die Bilder der Designerin (transparent): neue Fassung einfach unter demselben Namen ablegen.
+
+**Ton:** Jede Handlung hat ihr eigenes Geräusch (`BarSfx.Kind`: aufnehmen, abstellen, eingießen, Klirren, Schütteln, Zischen, Glocke, Ablehnen, Stempel, Papier, Umrühren). Liegt unter `Assets/Audio/Bar/`
+eine Datei mit dem passenden Namen (`pick.ogg`, `pour2.wav` … siehe README dort), wird sie benutzt (bei mehreren zufällig eine); sonst erzeugt `BarSfx.cs` das Geräusch im Code
+(Glas mit Obertönen, Eis als viele kleine Klicks, Flüssigkeit mit Blasen, Holz dumpf; rauschige Töne bewusst leise). Die Minispiele Schaltkreis und Druckventil nutzen dieselben Töne.
+
 ## Gedächtnis, Gerüchte und Fahndung (Phase 4)
 
 Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; alle Werte kommen aus der Fassade `StarCafeGame.Current`:

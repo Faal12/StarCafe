@@ -123,12 +123,33 @@ public partial class GameHud : CanvasLayer
 			text += $"\n\nFAHNDUNG: {StarCafeGame.Current.Wanted}{change} · {StarCafeGame.WantedStage(StarCafeGame.Current.Wanted)}";
 		}
 
+		text += BarSummary();
+
 		text += summary.Saved ? "\n\nSpielstand gespeichert." : "\n\nAchtung: Der Spielstand konnte nicht gespeichert werden.";
 		_shiftEndText.Text = text;
 
 		_shiftEndScreen.Visible = true;
 		GetTree().Paused = true;
 		_shiftEndContinue.GrabFocus();
+	}
+
+	/// <summary>"BAR" block of the shift-end screen: what was served, rule breaks, refusals (empty if nothing happened at the bar).</summary>
+	private static string BarSummary()
+	{
+		BarShiftStats bar = StarCafeGame.Current.BarStats;
+		if (!bar.Any)
+			return "";
+
+		string text = "\n\nBAR: " + bar.Served + " serviert" + (bar.Perfect > 0 ? $" ({bar.Perfect} perfekt)" : "") + $" · Trinkgeld ₡{bar.Tips}";
+		if (bar.Left > 0)
+			text += $"\n• {bar.Left} Gast/Gäste verärgert gegangen";
+		if (bar.RefusedRight > 0)
+			text += $"\n• {bar.RefusedRight}× zu Recht abgewiesen (Hausordnung)";
+		if (bar.RefusedWrong > 0)
+			text += $"\n• {bar.RefusedWrong}× ohne Grund abgewiesen";
+		if (bar.RuleBreaks > 0)
+			text += $"\n• {bar.RuleBreaks} Verstoß/Verstöße gegen die Hausordnung" + (bar.Fines > 0 ? $" – Bußgeld ₡{bar.Fines}" : "");
+		return text;
 	}
 
 	private void CloseShiftEnd()

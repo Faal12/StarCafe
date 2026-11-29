@@ -99,7 +99,12 @@ public partial class PressureGame : CanvasLayer
 		float dt = (float)delta;
 		_clock += delta;
 		_time -= delta;
+		bool wasVenting = _venting;
 		_venting = Input.IsKeyPressed(Key.Space) || Input.IsMouseButtonPressed(MouseButton.Left);
+		if (_venting && !wasVenting)
+		{
+			BarSfx.Play(this, BarSfx.Kind.Sizzle, 0.6f); // the valve hisses when it opens
+		}
 		// The green zone wanders slowly.
 		_zone = 42f + 14f * Mathf.Sin((float)_clock * 0.45f);
 		// Rising pressure with wobble; the valve lets it out.
@@ -119,6 +124,7 @@ public partial class PressureGame : CanvasLayer
 		else if (_surgeIn <= 0)
 		{
 			_surgeWarning = 0.9;
+			BarSfx.Play(this, BarSfx.Kind.Buzz, 0.5f, 1.5f);
 			_surgeIn = _rng.RandfRange(4f, 7f);
 			_status.Text = "⚠ Druckstoß kommt …";
 			_status.AddThemeColorOverride("font_color", Holo.Strong);
@@ -128,6 +134,7 @@ public partial class PressureGame : CanvasLayer
 		_progress = inZone ? _progress + delta : Math.Max(0, _progress - delta * 0.25);
 		if (_pressure >= 100f)
 		{
+			BarSfx.Play(this, BarSfx.Kind.Stamp, 1f, 0.8f);
 			PlayerCombat.Instance?.TakeDamage(8f, Vector2.Zero, "Dampfstoß");
 			_pressure = 55f;
 			_progress = Math.Max(0, _progress - Needed * 0.25);
@@ -140,6 +147,7 @@ public partial class PressureGame : CanvasLayer
 		if (_progress >= Needed)
 		{
 			_done = true;
+			BarSfx.Play(this, BarSfx.Kind.Ding, 0.9f);
 			_status.Text = "Druck stabil. Generator läuft an!";
 			_status.AddThemeColorOverride("font_color", Holo.Accent);
 			GetTree().CreateTimer(0.9, processAlways: true).Timeout += () => Finish(true, null);
