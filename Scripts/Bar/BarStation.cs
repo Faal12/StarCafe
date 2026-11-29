@@ -37,7 +37,7 @@ public partial class BarStation : Node2D
 		if (_playerInRange && @event.IsActionPressed("interact") && !@event.IsEcho() && !DialogueController.IsOpen)
 		{
 			GetViewport().SetInputAsHandled();
-			BarPanel.Open();
+			BarCounterView.Open();
 		}
 	}
 }

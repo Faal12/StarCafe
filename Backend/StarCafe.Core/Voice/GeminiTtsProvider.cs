@@ -108,7 +108,7 @@ public sealed class GeminiTtsProvider : ITtsProvider
 				int code = (int)response.StatusCode;
 				bool temporary = code == 429 || code == 503;
 				if (!temporary || last)
-					throw new TtsException($"Gemini-Stimme: HTTP {code}: {Describe(text, apiKey)}");
+					throw new TtsException($"Gemini-Stimme: HTTP {code}: {Describe(text, apiKey)}") { Permanent = TtsException.ReasonForHttp(code) != null };
 			}
 			catch (HttpRequestException ex)
 			{

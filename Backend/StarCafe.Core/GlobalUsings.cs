@@ -6,6 +6,7 @@ global using StarCafe.Core.Domain.Money;
 global using StarCafe.Core.Domain.Events;
 global using StarCafe.Core.Domain.Guests;
 global using StarCafe.Core.Domain.Items;
+global using StarCafe.Core.Domain.Memory;
 global using StarCafe.Core.Domain.Reputation;
 global using StarCafe.Core.Domain.Session;
 global using StarCafe.Core.Domain.Settings;

@@ -17,8 +17,12 @@ public sealed class GodotPlatform : IPlatform
 		GamePlatform.Install(new GodotPlatform());
 
 		// Frontend parts the backend calls through events and registries.
+		// Only plain subscriptions here: the engine is not ready yet, and touching a game service (anything that reads
+		// data files) would crash the exported game at start-up. The exported build is the test for this.
 		StarCafeGame.RegisterTask("generator", () => new GeneratorTask());
 		StarCafeGame.TaskOutcomeReached += EventPanel.ShowAftermath;
+		StarCafeGame.BrawlRequested += BrawlLauncher.OnRequested;
+		StarCafeGame.Notice += text => InventoryHud.Toast(text, new Color(0.55f, 0.7f, 1f));
 	}
 
 	public IFileStore Files { get; } = new GodotFiles();
@@ -170,6 +174,8 @@ public sealed class GodotPlatform : IPlatform
 		public string GlobalizePath(string path) => ProjectSettings.GlobalizePath(path);
 
 		public string ExecutableFolder => OS.GetExecutablePath().GetBaseDir();
+
+		public bool PlayerInTavern => DeckManager.InTavern;
 	}
 
 	private sealed class GodotSpeech : ISpeechOutput

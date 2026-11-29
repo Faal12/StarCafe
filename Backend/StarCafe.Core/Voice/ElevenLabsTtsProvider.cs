@@ -70,7 +70,7 @@ public sealed class ElevenLabsTtsProvider : ITtsProvider
 			{
 				string error = await response.Content.ReadAsStringAsync();
 				error = Regex.Replace(error ?? "", @"\s+", " ").Replace(key, "***");
-				throw new TtsException($"ElevenLabs: HTTP {(int)response.StatusCode}: {(error.Length > 300 ? error[..300] + "…" : error)}");
+				throw new TtsException($"ElevenLabs: HTTP {(int)response.StatusCode}: {(error.Length > 300 ? error[..300] + "…" : error)}") { Permanent = TtsException.ReasonForHttp((int)response.StatusCode) != null };
 			}
 
 			byte[] pcm = await response.Content.ReadAsByteArrayAsync();

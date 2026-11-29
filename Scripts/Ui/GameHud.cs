@@ -8,6 +8,7 @@ public partial class GameHud : CanvasLayer
 {
 	[Export] private Label _date;
 	[Export] private Label _conjunction;
+	[Export] private Label _wanted;
 	[Export] private Control _shiftEndScreen;
 	[Export] private Label _shiftEndTitle;
 	[Export] private Label _shiftEndText;
@@ -25,12 +26,14 @@ public partial class GameHud : CanvasLayer
 	{
 		StarCafeGame.Current.Clock.Changed += Refresh;
 		StarCafeGame.Current.ShiftEnded += OnShiftEnded;
+		StarCafeGame.Current.WantedChanged += OnWantedChanged;
 	}
 
 	public override void _ExitTree()
 	{
 		StarCafeGame.Current.Clock.Changed -= Refresh;
 		StarCafeGame.Current.ShiftEnded -= OnShiftEnded;
+		StarCafeGame.Current.WantedChanged -= OnWantedChanged;
 
 		if (IsShowingShiftEnd)
 			GetTree().Paused = false;
@@ -56,6 +59,22 @@ public partial class GameHud : CanvasLayer
 				: $"Konjunktion in {clock.DaysUntilConjunction} Tagen";
 			_conjunction.AddThemeColorOverride("font_color", UiKit.Muted);
 		}
+		RefreshWanted();
+	}
+
+	private void OnWantedChanged(int old, int now, string reason) => RefreshWanted();
+
+	/// <summary>"Fahndung ▮▮▮▯▯▯▯▯▯▯ 35 · unter Beobachtung" – only shown while the wanted level is above 0.</summary>
+	private void RefreshWanted()
+	{
+		int level = StarCafeGame.Current.Wanted;
+		_wanted.Visible = level > 0;
+		if (level <= 0)
+			return;
+		int filled = Mathf.Clamp(Mathf.CeilToInt(level / 10f), 1, 10);
+		_wanted.Text = "Fahndung " + new string('▮', filled) + new string('▯', 10 - filled) + $" {level} · {StarCafeGame.WantedStage(level)}";
+		Color color = level >= StarCafeGame.WantedSearch ? UiKit.Bad : (level >= StarCafeGame.WantedPatrols ? UiKit.Warn : new Color(0.55f, 0.7f, 1f));
+		_wanted.AddThemeColorOverride("font_color", color);
 	}
 
 	private void OnShiftEnded(ShiftSummary summary)
@@ -88,6 +107,20 @@ public partial class GameHud : CanvasLayer
 			text += "\n\nGALAKTISCHES RADIO";
 			foreach (RadioNews item in news)
 				text += "\n• " + item.Text;
+		}
+
+		var rumors = StarCafeGame.Current.LastShiftRumors;
+		if (rumors.Count > 0)
+		{
+			text += "\n\nGERÜCHTE";
+			foreach (string rumor in rumors)
+				text += "\n• " + rumor;
+		}
+		int wantedChange = StarCafeGame.Current.LastShiftWantedChange;
+		if (StarCafeGame.Current.Wanted > 0 || wantedChange != 0)
+		{
+			string change = wantedChange == 0 ? "" : (wantedChange > 0 ? $" (+{wantedChange})" : $" (−{-wantedChange})");
+			text += $"\n\nFAHNDUNG: {StarCafeGame.Current.Wanted}{change} · {StarCafeGame.WantedStage(StarCafeGame.Current.Wanted)}";
 		}
 
 		text += summary.Saved ? "\n\nSpielstand gespeichert." : "\n\nAchtung: Der Spielstand konnte nicht gespeichert werden.";

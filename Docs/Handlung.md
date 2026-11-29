@@ -495,6 +495,7 @@ Der Kern jeder Schicht: Gäste bestellen, der Wirt mixt, trägt und serviert.
 - **Gäste** (Platzhalter-Figuren aller Spezies und Fraktionen) kommen während der Schicht durch die Schleuse und setzen sich; in der Konjunktion mehr und öfter. Sie zeigen **!** (will bestellen) bzw. **…** (wartet), darunter ihre Geduld. Wer zu lange wartet, geht verärgert (−1 Ansehen bei seiner Fraktion).
 - **Bestellungen** gibt es als Rezept („Einen Kaldor-Glut“), als **Rätsel** über den Geschmack („Was Warmes, ich hatte einen miesen Tag“, „ohne Alkohol“) oder als „Überrasch mich“. „Nachfragen“ verrät mehr. Alles wird mit der Stimme des Gastes vorgelesen.
 - **Mixen an der Bar:** 12 Zutaten aus der eigenen Welt (Kaldor-Stout, Ysmera-Perlwein, Thessk-Kaktusbrand, Synthmilch, Nebelsirup, Sternanis, Rostpfeffer, Honigalge, Kupferbitter, Grautee, Eiswasser, Alienschleim) mit drei Geschmacksachsen **Wärme, Süße, Stärke**; bis zu vier in den Shaker, dazu eine Zubereitung (Schütteln, Rühren, Erhitzen, Auf Eis). Exakte Kombinationen ergeben **12 benannte Rezepte**, die beim ersten Mixen ins **Rezeptbuch** wandern (u. a. „Die Letzte Runde“ als Hausdrink, „Kupferlerche“, „Wahrheitsnebel“, „Glühender Schleimer“ aus Alienschleim).
+- **Hinter dem Tresen (seit v0.14):** An der Bar wechselt die Ansicht auf den Tresen – ein Arbeitsplatz wie in *Papers, Please*. Flaschen stehen auf Regalen, Shaker, Eiskübel, Barlöffel, Bestellzettel und Rezeptbuch liegen auf dem Tresen, alles mit Physik. Der Wirt gießt ein, indem er Flaschen über den Shaker kippt, schüttelt den Shaker mit der Maus, rührt mit dem Löffel, stellt den Shaker auf den Brenner oder hält den Eiskübel darüber und gießt den fertigen Drink ins Glas. Das Spiel läuft dabei weiter: Gäste warten nicht ewig.
 - **Spezies schmecken anders:** Myrr vertragen nichts Starkes, Ghel schmecken nur Starkes, Quirren brauchen Süßes, Vhorren nichts sehr Heißes. Gäste bekommen nie unmögliche Bestellungen.
 - **Tablett-Minispiel:** Getränke trägt man durch den Raum; abruptes Losgehen, Stoppen und Zickzack bringen das Tablett ins Schwappen, Umschalt heißt „vorsichtig“. Verschüttetes ist weg und hinterlässt eine Pfütze (eine Woche).
 - **Bewertung** 0–3 Sterne → **Trinkgeld** (Credits) und bei Begeisterung/Enttäuschung ±1 Ansehen.
@@ -514,9 +515,27 @@ Der Kern jeder Schicht: Gäste bestellen, der Wirt mixt, trägt und serviert.
 - **„Stromausfall“ als erste Aufgabe:** Erst die Gäste beruhigen – davon hängt ab, wie viel Zeit man hat (170 / 110 / 80 s). Dann hinunter, Brutknoten vernichten, Rohrzange holen, Generator reparieren mit zwei neuen Minispielen: **Schaltkreis** (Leitungen drehen, kaputte Stücke sprühen Funken) und **Druckventil** (Druck im wandernden grünen Bereich halten, Druckstöße werden angekündigt). Drei Schlüsse: „Licht! Du rettest den Abend“, „Licht – aber spät“, „Floki schaltet den Notstrom ein“ (nach Ohnmacht).
 - **Anleitung:** `Data/README.md` (Steuerung, Decks, Kampf, Monster, Minispiele, Aufgaben, Test-Schalter), Aufgaben in Ereignissen: `Data/Events/README.md`.
 
+**Handlungen im Gespräch (Phase 3, umgesetzt):** In jedem Ereignis kann der Wirt außer reden auch **täuschen**,
+**einschüchtern**, **bestehlen** oder **angreifen**. Jede Handlung ist ein Wagnis mit sichtbarer Chance (Gerissenheit und
+Kampfkraft der Figur, Ansehen, frühere Taten; mit KI zusätzlich, wie glaubwürdig die KI Lüge oder Drohung findet).
+Geglaubte Lügen und wirksame Drohungen werden für die Figur zur Wahrheit (KI-Prompt). Misslingen kostet Runden und
+macht wütend – zu viel Ärger, und starke Figuren schlagen zu. **Angreifen** führt in eine **echte Schlägerei im
+Schankraum** (Kampfsystem aus Phase 2; Gäste derselben Fraktion helfen mit). Gäste gehen nur **k.o.**, Monster sterben,
+Schlüsselfiguren sterben nur durch die Handlung. Ereignisse können eigene Ausgänge je Handlung haben; sonst gelten
+allgemeine Ausgänge (Gastrecht, Ansehen, zerbrochene Möbel, Story-Flags `schlaegerei` / `dieb_erwischt`).
+Alles wird als Tat gespeichert. Details: `Data/Events/README.md`.
+
+**Gedächtnis & Fahndung (Phase 4, umgesetzt):** Die Welt erinnert sich. **Verborgene Ausgänge** zeigen sich als
+„???“ und öffnen sich durch Gegenstände (gestohlener Dienstchip, Falschgeld, Schuldschein-Liste), Story-Flags oder
+frühere Taten (beim Stehlen erwischt, Schlägerei gewonnen). **Figuren erinnern sich** an das, was sie selbst mit dem
+Wirt erlebt haben, und kennen, was ihre Fraktion gehört hat – das steht im KI-Prompt. Beobachtete Taten werden am
+Schichtende zu **Gerüchten** bei anderen Fraktionen, große auch im Radio. **Floki** kennt alle Taten und erinnert
+gern daran. Die **Fahndungsstufe** der Sternenwacht (0–100) steigt durch Diebstahl, Schlägereien und Drohungen und
+sinkt jede Woche: ab 30 mehr Streifen, ab 60 **Durchsuchung**, ab 90 **Anhörung zur Schanklizenz** (Bewährung,
+Auflagen). Senken lässt sie sich durch Kooperation, Beweise gegen andere und gute Worte bei der Sternenwacht.
+Bestechung bleibt ein Wirtschafts-Platzhalter (12, Punkt 15).
+
 **Geplante nächste Phasen:**
-3. **Handlungen im Gespräch:** Täuschen, Einschüchtern, Angreifen (führt in einen echten Kampf im Schankraum), Bestehlen – alle führen zu Ausgängen in Ereignissen. Gäste gehen im Kampf nur k.o., Monster sterben, Schlüsselfiguren sterben nur durch die Handlung.
-4. **Gedächtnis & Fahndung:** Taten öffnen verborgene Ausgänge, Figuren erinnern sich, Gerüchte, Fahndungsstufe bei der Sternenwacht.
 5. **Gäste ansprechen, Taschendiebstahl** und die übrigen Minispiele: *Taschendiebstahl*, *Schlossknacken* (die versiegelte Tür), *Funkpeilung*, *Andocken*.
 
 ---

@@ -92,8 +92,33 @@ public sealed class GameEventDef
 		return Outcomes.Find(o => string.Equals(o.Id, id?.Trim(), System.StringComparison.OrdinalIgnoreCase));
 	}
 
-	/// <summary>Outcomes that can be reached in the conversation (not the task results).</summary>
-	public List<EventOutcomeDef> TalkOutcomes => Outcomes.FindAll(o => !o.TaskOnly);
+	/// <summary>Wanted level (Sternenwacht) needed for this event (0 = none). For raids and the licence hearing.</summary>
+	public int MinWanted { get; set; }
+
+	/// <summary>0 = no upper limit.</summary>
+	public int MaxWanted { get; set; }
+
+	/// <summary>More likely the higher the wanted level (patrols, investigators).</summary>
+	public bool WantedBoost { get; set; }
+
+	/// <summary>
+	/// Outcomes that can be reached by talking right now: not task results, not action results,
+	/// and hidden outcomes only once their requirements are met.
+	/// </summary>
+	public List<EventOutcomeDef> TalkOutcomes => Outcomes.FindAll(o => !o.TaskOnly && string.IsNullOrWhiteSpace(o.Action) && MemoryService.Meets(o.Requires));
+
+	/// <summary>Hidden outcomes whose requirements are not met yet (shown as "???").</summary>
+	public List<EventOutcomeDef> LockedOutcomes => Outcomes.FindAll(o => o.Requires != null && !o.TaskOnly && string.IsNullOrWhiteSpace(o.Action) && !MemoryService.Meets(o.Requires));
+
+	/// <summary>Outcomes this event defines for actions (deceive, threaten, steal, attack).</summary>
+	public List<EventOutcomeDef> ActionOutcomes => Outcomes.FindAll(o => !string.IsNullOrWhiteSpace(o.Action));
+
+	/// <summary>The event's own outcome for an action result, e.g. ("angreifen", "sieg"); null = use the general one.</summary>
+	public EventOutcomeDef FindActionOutcome(string action, string result)
+	{
+		return Outcomes.Find(o => string.Equals(o.Action, action, System.StringComparison.OrdinalIgnoreCase)
+			&& (string.IsNullOrWhiteSpace(o.ActionResult) || string.Equals(o.ActionResult, result, System.StringComparison.OrdinalIgnoreCase)));
+	}
 }
 
 public sealed class EventSpeaker
@@ -109,6 +134,29 @@ public sealed class EventSpeaker
 
 	/// <summary>True while no real character/art exists. Shows a placeholder card.</summary>
 	public bool Placeholder { get; set; } = true;
+
+	/// <summary>Fighting strength 1–3: health and punches in a brawl, how hard to intimidate. Default 2.</summary>
+	public int Strength { get; set; } = 2;
+
+	/// <summary>Wits 1–3: how hard to deceive and to steal from. Default 2.</summary>
+	public int Wits { get; set; } = 2;
+
+	/// <summary>Not in the room (radio, holo call): no attacking, no stealing.</summary>
+	public bool Remote { get; set; }
+
+	/// <summary>What can be stolen. Empty = a few credits.</summary>
+	public EventPockets Pockets { get; set; } = new EventPockets();
+}
+
+/// <summary>Contents of a speaker's pockets (JSON "pockets").</summary>
+public sealed class EventPockets
+{
+	public int CreditsMin { get; set; } = 5;
+
+	public int CreditsMax { get; set; } = 25;
+
+	/// <summary>Item ids from Data/Items/items.json, e.g. "datenchip".</summary>
+	public List<string> Items { get; set; } = new List<string>();
 }
 
 public sealed class EventOutcomeDef
@@ -157,4 +205,52 @@ public sealed class EventOutcomeDef
 
 	/// <summary>Only reachable as the result of a task – hidden from the player's list and from the AI.</summary>
 	public bool TaskOnly { get; set; }
+
+	/// <summary>
+	/// Reached by an action instead of talking: "taeuschen", "einschuechtern", "bestehlen" or "angreifen".
+	/// Without it, the general outcome for that action applies (see Data/Events/README.md).
+	/// </summary>
+	public string Action { get; set; } = "";
+
+	/// <summary>
+	/// Which result of the action: "erfolg" / "fehlschlag" (deceive, threaten, steal),
+	/// "sieg" / "niederlage" / "flucht" (attack). Empty = any result.
+	/// </summary>
+	public string ActionResult { get; set; } = "";
+
+	/// <summary>
+	/// Hidden outcome: only offered (to the player and the AI) once these requirements are met –
+	/// an item in the inventory, a story flag, an earlier deed, a wanted level. Until then it shows as "???".
+	/// </summary>
+	public EventRequirement Requires { get; set; }
+
+	/// <summary>True for hidden outcomes (with <see cref="Requires"/>), whether unlocked or not.</summary>
+	public bool IsSecret => Requires != null;
+
+	/// <summary>Change of the wanted level with the Sternenwacht (negative = suspicion falls).</summary>
+	public int Wanted { get; set; }
+}
+
+/// <summary>What unlocks a hidden outcome (JSON "requires"). All listed conditions must be true.</summary>
+public sealed class EventRequirement
+{
+	/// <summary>Item ids that must be in the inventory, e.g. "dienstchip".</summary>
+	public List<string> Items { get; set; } = new List<string>();
+
+	/// <summary>Story flags that must be set.</summary>
+	public List<string> Flags { get; set; } = new List<string>();
+
+	/// <summary>Earlier deeds: "kind" or "kind|tag", e.g. "diebstahl|erwischt", "schlaegerei|sieg".</summary>
+	public List<string> Deeds { get; set; } = new List<string>();
+
+	public int MinWanted { get; set; }
+
+	/// <summary>0 = no upper limit.</summary>
+	public int MaxWanted { get; set; }
+
+	/// <summary>Shown while locked, e.g. "Wenn du etwas gegen ihn in der Hand hättest …".</summary>
+	public string Hint { get; set; } = "";
+
+	/// <summary>Shown once unlocked: why the player has this option, e.g. "Du hast seinen Dienstchip.".</summary>
+	public string Reason { get; set; } = "";
 }

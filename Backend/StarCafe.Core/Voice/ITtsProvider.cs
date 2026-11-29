@@ -24,6 +24,20 @@ public sealed class TtsException : Exception
 {
 	public TtsException(string message) : base(message) { }
 	public TtsException(string message, Exception inner) : base(message, inner) { }
+
+	/// <summary>
+	/// The provider will keep failing until the player changes something (wrong or missing key, no credit left, no permission).
+	/// The speech service then stops asking it for a while instead of failing on every line.
+	/// </summary>
+	public bool Permanent { get; init; }
+
+	/// <summary>Short reason for the player, e.g. "Guthaben aufgebraucht".</summary>
+	public static string ReasonForHttp(int code) => code switch
+	{
+		401 or 403 => "Schlüssel ungültig oder ohne Berechtigung",
+		402 => "Guthaben aufgebraucht",
+		_ => null,
+	};
 }
 
 public interface ITtsProvider
