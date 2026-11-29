@@ -7,54 +7,55 @@ using Godot;
 /// outcome; "Gehen lassen" ends it with the default outcome. Pauses the game while open.
 /// Everything is voiced in order: narrator (situation, result), speaker, Floki.
 /// Floki chimes in on his own now and then and gives a hint when asked ("Floki fragen").
+/// The layout lives in Scenes/Ui/EventPanel.tscn; the texts and the outcome list are filled by code.
 /// </summary>
 public partial class EventPanel : CanvasLayer
 {
 	private const int FlokiHintsPerEvent = 2;
 
-	private Control _root;
+	[Export] private Control _root;
 
-	private PanelContainer _portrait;
+	[Export] private PanelContainer _portrait;
 
-	private Label _portraitInitial;
+	[Export] private Label _portraitInitial;
 
-	private Label _portraitTag;
+	[Export] private Label _portraitTag;
 
-	private VBoxContainer _outcomeList;
+	[Export] private VBoxContainer _outcomeList;
 
-	private Label _kind;
+	[Export] private Label _kind;
 
-	private Label _title;
+	[Export] private Label _title;
 
-	private Label _speaker;
+	[Export] private Label _speaker;
 
-	private Label _situation;
+	[Export] private Label _situation;
 
-	private RichTextLabel _chat;
+	[Export] private RichTextLabel _chat;
 
-	private Label _status;
+	[Export] private Label _status;
 
-	private HBoxContainer _inputRow;
+	[Export] private HBoxContainer _inputRow;
 
-	private LineEdit _input;
+	[Export] private LineEdit _input;
 
-	private Button _send;
+	[Export] private Button _send;
 
-	private HBoxContainer _footer;
+	[Export] private HBoxContainer _footer;
 
-	private Label _turns;
+	[Export] private Label _turns;
 
-	private Button _askFloki;
+	[Export] private Button _askFloki;
 
-	private Button _walkAway;
+	[Export] private Button _walkAway;
 
-	private Label _effects;
+	[Export] private Label _effects;
 
-	private Label _world;
+	[Export] private Label _world;
 
-	private Label _radioHint;
+	[Export] private Label _radioHint;
 
-	private Button _continue;
+	[Export] private Button _continue;
 
 	private EventConversation _conversation;
 
@@ -84,9 +85,11 @@ public partial class EventPanel : CanvasLayer
 	public override void _Ready()
 	{
 		_instance = this;
-		Layer = 30;
-		ProcessMode = ProcessModeEnum.Always;
-		BuildUi();
+		_input.TextSubmitted += _ => OnSend();
+		_send.Pressed += OnSend;
+		_askFloki.Pressed += OnAskFloki;
+		_walkAway.Pressed += OnWalkAway;
+		_continue.Pressed += Close;
 		_root.Visible = false;
 	}
 
@@ -432,134 +435,6 @@ public partial class EventPanel : CanvasLayer
 	private static string Escape(string text)
 	{
 		return (text ?? "").Replace("[", "[lb]");
-	}
-
-	private void BuildUi()
-	{
-		_root = new Control { Theme = UiTheme.Get() };
-		_root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_root);
-		ColorRect dim = new ColorRect { Color = new Color(0f, 0f, 0f, 0.6f), MouseFilter = Control.MouseFilterEnum.Stop };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(dim);
-		CenterContainer center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(center);
-		PanelContainer panel = new PanelContainer { CustomMinimumSize = new Vector2(1080f, 610f) };
-		panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
-		center.AddChild(panel);
-		HBoxContainer row = new HBoxContainer();
-		row.AddThemeConstantOverride("separation", 20);
-		panel.AddChild(row);
-
-		// Left: placeholder portrait + possible outcomes.
-		VBoxContainer left = new VBoxContainer { CustomMinimumSize = new Vector2(240f, 0f) };
-		left.AddThemeConstantOverride("separation", 10);
-		row.AddChild(left);
-		_portrait = new PanelContainer { CustomMinimumSize = new Vector2(150f, 190f), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-		left.AddChild(_portrait);
-		VBoxContainer portraitBox = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		_portrait.AddChild(portraitBox);
-		_portraitInitial = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		_portraitInitial.AddThemeFontOverride("font", UiTheme.TitleFont);
-		_portraitInitial.AddThemeFontSizeOverride("font_size", 84);
-		portraitBox.AddChild(_portraitInitial);
-		_portraitTag = new Label { Text = "Platzhalter", HorizontalAlignment = HorizontalAlignment.Center };
-		_portraitTag.AddThemeFontSizeOverride("font_size", 12);
-		_portraitTag.AddThemeColorOverride("font_color", UiTheme.TextDim);
-		portraitBox.AddChild(_portraitTag);
-		Label outcomesHeader = new Label { Text = "Mögliche Ausgänge" };
-		outcomesHeader.AddThemeColorOverride("font_color", UiKit.Amber);
-		left.AddChild(outcomesHeader);
-		_outcomeList = new VBoxContainer();
-		_outcomeList.AddThemeConstantOverride("separation", 6);
-		left.AddChild(_outcomeList);
-		Label how = new Label
-		{
-			Text = "Kein Knopf entscheidet: Führ das Gespräch so, dass es dort endet, wo du hinwillst.",
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			CustomMinimumSize = new Vector2(220f, 0f)
-		};
-		how.AddThemeFontSizeOverride("font_size", 12);
-		how.AddThemeColorOverride("font_color", UiTheme.TextDim);
-		left.AddChild(how);
-
-		// Right: situation, chat, input.
-		VBoxContainer body = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		body.AddThemeConstantOverride("separation", 6);
-		row.AddChild(body);
-		_kind = new Label();
-		_kind.AddThemeFontSizeOverride("font_size", 13);
-		body.AddChild(_kind);
-		_title = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-		_title.AddThemeFontOverride("font", UiTheme.HeadingFont);
-		_title.AddThemeFontSizeOverride("font_size", 24);
-		_title.AddThemeColorOverride("font_color", UiKit.Amber);
-		body.AddChild(_title);
-		_speaker = new Label();
-		_speaker.AddThemeColorOverride("font_color", UiTheme.TextDim);
-		body.AddChild(_speaker);
-		_situation = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(600f, 0f) };
-		_situation.AddThemeFontSizeOverride("font_size", 15);
-		body.AddChild(_situation);
-		_chat = new RichTextLabel
-		{
-			BbcodeEnabled = true,
-			ScrollFollowing = true,
-			SelectionEnabled = true,
-			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-			CustomMinimumSize = new Vector2(0f, 150f)
-		};
-		_chat.AddThemeFontSizeOverride("normal_font_size", 16);
-		_chat.AddThemeFontSizeOverride("bold_font_size", 16);
-		_chat.AddThemeFontSizeOverride("italics_font_size", 15);
-		_chat.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Field, UiTheme.Line, 1, 6, 10, 8));
-		body.AddChild(_chat);
-		_status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-		_status.AddThemeFontSizeOverride("font_size", 13);
-		_status.AddThemeColorOverride("font_color", UiTheme.TextDim);
-		body.AddChild(_status);
-		_inputRow = new HBoxContainer();
-		_inputRow.AddThemeConstantOverride("separation", 8);
-		body.AddChild(_inputRow);
-		_input = new LineEdit { PlaceholderText = "Was sagst oder tust du?", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		_input.TextSubmitted += _ => OnSend();
-		_inputRow.AddChild(_input);
-		_send = new Button { Text = "Sagen", ThemeTypeVariation = UiTheme.PrimaryButton, CustomMinimumSize = new Vector2(110f, 0f) };
-		_send.Pressed += OnSend;
-		_inputRow.AddChild(_send);
-		_footer = new HBoxContainer();
-		_footer.AddThemeConstantOverride("separation", 8);
-		body.AddChild(_footer);
-		_turns = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		_turns.AddThemeFontSizeOverride("font_size", 13);
-		_footer.AddChild(_turns);
-		_askFloki = new Button { TooltipText = "Floki flüstert dir über das Headset einen Tipp zu. Nur du hörst ihn." };
-		_askFloki.AddThemeColorOverride("font_color", UiTheme.Cyan);
-		_askFloki.Pressed += OnAskFloki;
-		_footer.AddChild(_askFloki);
-		_walkAway = new Button { Text = "Gehen lassen" };
-		_walkAway.Pressed += OnWalkAway;
-		_footer.AddChild(_walkAway);
-		_effects = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-		_effects.AddThemeColorOverride("font_color", UiKit.Warn);
-		body.AddChild(_effects);
-		_world = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-		_world.AddThemeColorOverride("font_color", UiKit.Good);
-		body.AddChild(_world);
-		_radioHint = new Label { Text = "Das Galaktische Radio wird darüber berichten." };
-		_radioHint.AddThemeFontSizeOverride("font_size", 13);
-		_radioHint.AddThemeColorOverride("font_color", UiTheme.TextDim);
-		body.AddChild(_radioHint);
-		_continue = new Button
-		{
-			Text = "Weiter",
-			ThemeTypeVariation = UiTheme.PrimaryButton,
-			CustomMinimumSize = new Vector2(160f, 40f),
-			SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd
-		};
-		_continue.Pressed += Close;
-		body.AddChild(_continue);
 	}
 
 	private static string Initial(string name)

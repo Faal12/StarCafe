@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/EventPanel.cs" id="1_event"]
+[ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
+
+[sub_resource type="SystemFont" id="Sys_title"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Arial")
+font_weight = 700
+
+[sub_resource type="FontVariation" id="Font_title"]
+base_font = SubResource("Sys_title")
+spacing_glyph = 7
+
+[sub_resource type="SystemFont" id="Sys_heading"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Arial")
+font_weight = 550
+
+[sub_resource type="FontVariation" id="Font_heading"]
+base_font = SubResource("Sys_heading")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="Style_card"]
+bg_color = Color(0.085, 0.095, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.47, 0.27, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 22.0
+content_margin_top = 22.0
+content_margin_right = 22.0
+content_margin_bottom = 22.0
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 20
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="Style_chat"]
+bg_color = Color(0.055, 0.062, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27, 0.27, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[node name="EventPanel" type="CanvasLayer" node_paths=PackedStringArray("_root", "_portrait", "_portraitInitial", "_portraitTag", "_outcomeList", "_kind", "_title", "_speaker", "_situation", "_chat", "_status", "_inputRow", "_input", "_send", "_footer", "_turns", "_askFloki", "_walkAway", "_effects", "_world", "_radioHint", "_continue")]
+process_mode = 3
+layer = 30
+script = ExtResource("1_event")
+_root = NodePath("Root")
+_portrait = NodePath("Root/Center/Panel/Row/Left/Portrait")
+_portraitInitial = NodePath("Root/Center/Panel/Row/Left/Portrait/PortraitBox/Initial")
+_portraitTag = NodePath("Root/Center/Panel/Row/Left/Portrait/PortraitBox/Tag")
+_outcomeList = NodePath("Root/Center/Panel/Row/Left/Outcomes")
+_kind = NodePath("Root/Center/Panel/Row/Body/Kind")
+_title = NodePath("Root/Center/Panel/Row/Body/Title")
+_speaker = NodePath("Root/Center/Panel/Row/Body/Speaker")
+_situation = NodePath("Root/Center/Panel/Row/Body/Situation")
+_chat = NodePath("Root/Center/Panel/Row/Body/Chat")
+_status = NodePath("Root/Center/Panel/Row/Body/Status")
+_inputRow = NodePath("Root/Center/Panel/Row/Body/InputRow")
+_input = NodePath("Root/Center/Panel/Row/Body/InputRow/Input")
+_send = NodePath("Root/Center/Panel/Row/Body/InputRow/Send")
+_footer = NodePath("Root/Center/Panel/Row/Body/Footer")
+_turns = NodePath("Root/Center/Panel/Row/Body/Footer/Turns")
+_askFloki = NodePath("Root/Center/Panel/Row/Body/Footer/AskFloki")
+_walkAway = NodePath("Root/Center/Panel/Row/Body/Footer/WalkAway")
+_effects = NodePath("Root/Center/Panel/Row/Body/Effects")
+_world = NodePath("Root/Center/Panel/Row/Body/World")
+_radioHint = NodePath("Root/Center/Panel/Row/Body/RadioHint")
+_continue = NodePath("Root/Center/Panel/Row/Body/Continue")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(1080, 610)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_card")
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Left" type="VBoxContainer" parent="Root/Center/Panel/Row"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Portrait" type="PanelContainer" parent="Root/Center/Panel/Row/Left"]
+custom_minimum_size = Vector2(150, 190)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="PortraitBox" type="VBoxContainer" parent="Root/Center/Panel/Row/Left/Portrait"]
+layout_mode = 2
+alignment = 1
+
+[node name="Initial" type="Label" parent="Root/Center/Panel/Row/Left/Portrait/PortraitBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = SubResource("Font_title")
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tag" type="Label" parent="Root/Center/Panel/Row/Left/Portrait/PortraitBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+theme_override_font_sizes/font_size = 12
+text = "Platzhalter"
+horizontal_alignment = 1
+
+[node name="OutcomesHeader" type="Label" parent="Root/Center/Panel/Row/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
+text = "Mögliche Ausgänge"
+
+[node name="Outcomes" type="VBoxContainer" parent="Root/Center/Panel/Row/Left"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="How" type="Label" parent="Root/Center/Panel/Row/Left"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+theme_override_font_sizes/font_size = 12
+text = "Kein Knopf entscheidet: Führ das Gespräch so, dass es dort endet, wo du hinwillst."
+autowrap_mode = 3
+
+[node name="Body" type="VBoxContainer" parent="Root/Center/Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Kind" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
+theme_override_fonts/font = SubResource("Font_heading")
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="Speaker" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+
+[node name="Situation" type="Label" parent="Root/Center/Panel/Row/Body"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="Chat" type="RichTextLabel" parent="Root/Center/Panel/Row/Body"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/bold_font_size = 16
+theme_override_font_sizes/italics_font_size = 15
+theme_override_font_sizes/normal_font_size = 16
+theme_override_styles/normal = SubResource("Style_chat")
+bbcode_enabled = true
+scroll_following = true
+selection_enabled = true
+
+[node name="Status" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="InputRow" type="HBoxContainer" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Input" type="LineEdit" parent="Root/Center/Panel/Row/Body/InputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Was sagst oder tust du?"
+
+[node name="Send" type="Button" parent="Root/Center/Panel/Row/Body/InputRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Sagen"
+
+[node name="Footer" type="HBoxContainer" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Turns" type="Label" parent="Root/Center/Panel/Row/Body/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+
+[node name="AskFloki" type="Button" parent="Root/Center/Panel/Row/Body/Footer"]
+layout_mode = 2
+tooltip_text = "Floki flüstert dir über das Headset einen Tipp zu. Nur du hörst ihn."
+theme_override_colors/font_color = Color(0.4, 0.85, 0.95, 1)
+
+[node name="WalkAway" type="Button" parent="Root/Center/Panel/Row/Body/Footer"]
+layout_mode = 2
+text = "Gehen lassen"
+
+[node name="Effects" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.7, 0.35, 1)
+autowrap_mode = 3
+
+[node name="World" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 0.55, 1)
+autowrap_mode = 3
+
+[node name="RadioHint" type="Label" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+theme_override_font_sizes/font_size = 13
+text = "Das Galaktische Radio wird darüber berichten."
+
+[node name="Continue" type="Button" parent="Root/Center/Panel/Row/Body"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"PrimaryButton"
+text = "Weiter"

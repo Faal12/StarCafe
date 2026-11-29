@@ -1,6 +1,6 @@
 # StarCafe – Architektur: Frontend und Backend trennen
 
-> **Status:** Schritt 0 bis 2 sind umgesetzt und gepusht, Schritt 3 ist umgesetzt (3a: Fassade und Gäste-Simulation, 3b: Statik hinter die Fassade, Namensräume; siehe Abschnitt 8). Schritt 4a (Szenen teilen) ist umgesetzt, 4b (übrige Panels als Szenen) übernimmt Hauke (Branch `refactor/backend-frontend`, Stand 2026-11-29).
+> **Status:** Schritt 0 bis 2 sind umgesetzt und gepusht, Schritt 3 ist umgesetzt (3a: Fassade und Gäste-Simulation, 3b: Statik hinter die Fassade, Namensräume; siehe Abschnitt 8). Schritt 4a (Szenen teilen) und 4b (Panels als Szenen, ohne Launcher) sind umgesetzt (Branch `refactor/backend-frontend`, Stand 2026-11-29).
 > **Neue Regel für alle:** Das Spiel besteht aus **Backend** (Regeln, Daten, KI) und **Frontend** (alles, was man sieht und hört).
 > Beide werden getrennt entwickelt, damit das Frontend (Godot-Szenen, Oberfläche, Grafik) parallel zum Backend arbeiten kann,
 > ohne sich gegenseitig die Dateien zu überschreiben.
@@ -171,13 +171,14 @@ Faustregel: Wer eine Datei besitzt, ändert sie; der andere schreibt einen Wunsc
 | `Scenes/World/Decor.tscn` | Dekoration (Statue, Uhr, Regale, Vase, Server …) | Hauke |
 | `Scenes/World/GuestSeats.tscn`, `WorldSpots.tscn` | Sitzplätze der Gäste, Orte für Ereignisfolgen (Marker) | Hauke |
 | `Scenes/Characters/Player.tscn`, `Floki.tscn` | Spielfigur (mit Kampf), Floki | Renat |
-| `Scenes/Ui/*.tscn` | Panels und Anzeigen (`DialogueUI`, `PauseMenu` fertig als Szene, die übrigen bisher nur Hüllen, siehe 4b) | Hauke |
+| `Scenes/Ui/*.tscn` | Panels und Anzeigen: `DialogueUI`, `PauseMenu`, `GameHud`, `InventoryHud`, `BarPanel`, `OrderPanel`, `EventPanel`, `CombatHud` (Layout in der Szene, Skript füllt nur Texte und Listen) | Hauke |
 | `Themes/StarCafe.tres` | Aussehen aller Menüs (Farben, Schrift, Knöpfe) | Hauke |
 
 Regeln für Szenen:
 
 * **Neue Möbel/Dekoration** in `Hall`, `Furniture` oder `Decor` ablegen. Diese Szenen haben die Gruppe `DepthContainer`: `DepthSorter` sortiert ihre Kinder einzeln nach Tiefe. Ein neues Teil direkt in `Tavern.tscn` zu legen geht auch, soll aber vermieden werden.
 * **Verweise zwischen Szenen** nicht per Knotenpfad (`../Player`), sondern über Gruppen (`Player`, `DialogueUI`). Pfade nach außen brechen, sobald die Szene verschoben wird.
+* **Neue Panels** wie die vorhandenen bauen: Layout in `Scenes/Ui/X.tscn`, Skript mit `[Export]`-Knoten, Theme `Themes/StarCafe.tres` an der Wurzel, Schaltflächen mit `theme_type_variation` (`HoloButton`, `HoloPrimaryButton`, `PrimaryButton`). Neue Panels vor dem Umbau als Bild festhalten und danach vergleichen.
 * **Aussehen ändern** in `Themes/StarCafe.tres` (Godot-Editor, Theme-Editor). `UiTheme.cs` baut das Theme nur noch, wenn die Datei fehlt; `UiTheme.SaveThemeFile()` schreibt sie neu (setzt Änderungen zurück).
 
 ## 7. Wo gehört welche Datei hin?
@@ -231,7 +232,7 @@ Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieb
 | **3a. Fassade und Gäste** (erledigt) | `StarCafeGame` als Eingang ins Backend; `GuestSimulation` und `Tray` aus `Guest`, `GuestDirector` und `TrayBalance` ins Backend; `GuestDirector`, `EventDirector` und `BarPanel` nutzen die Fassade | 24 Tests laufen ohne Godot; Gäste bestellen, warten, werden bedient und gehen wie vorher |
 | **3b. Statik hinter die Fassade** (erledigt) | 16 Frontend-Dateien auf `StarCafeGame` umgestellt; Dienste mit Spielzustand `internal`; Namensräume | Der Compiler verbietet dem Frontend den Zugriff auf `*Service`/`*State`; Export-Build startet |
 | **4a. Szenen teilen** (erledigt) | `Tavern.tscn` in 14 Teilszenen zerlegt (`Scenes/World`, `Scenes/Characters`, `Scenes/Ui`), `DepthSorter` kennt Container, Querverweise per Gruppe, `Themes/StarCafe.tres` als Theme-Datei, `PauseMenu` als erste vollständige Oberflächen-Szene | Szenenbaum vorher/nachher gleich (760 Knoten, gleiche Positionen, Tiefe, Texturen); Spiel und Export starten |
-| **4b. Oberfläche in Szenen** (offen, Hauke) | Übrige Panels aus Code in Szenen umbauen: `GameHud`, `InventoryHud`, `BarPanel`, `OrderPanel`, `EventPanel`, `CombatHud`, `Launcher`; je Panel ein Pull Request, Vorbild ist `Scenes/Ui/PauseMenu.tscn` + `Scripts/Ui/PauseMenu.cs` | Panel sieht gleich aus, Logik unverändert |
+| **4b. Oberfläche in Szenen** (erledigt, außer Launcher) | `PauseMenu`, `GameHud`, `CombatHud`, `OrderPanel`, `InventoryHud`, `BarPanel`, `EventPanel` aus Code in Szenen umgebaut. Das Layout liegt in `Scenes/Ui/*.tscn`, die Skripte holen nur noch Knoten per `[Export]` und füllen Texte, Listen und Schaltflächen. Die Holo-Schaltflächen sind als Theme-Varianten `HoloButton` / `HoloPrimaryButton` in `Themes/StarCafe.tres`. Jede Szene wurde vorher/nachher als Bild verglichen (Fenster, 1152×648, Pixelvergleich): 0 abweichende Pixel | **Offen:** `Launcher` (Animationen, erzeugte Verläufe, `SpaceBackground`) und die Hilfsfunktionen in `Holo.cs` (dynamische Knöpfe, Slots, Symbole) bleiben im Code |
 
 Jeder Schritt ist ein eigener Pull Request und endet mit „Spiel startet, Build ohne Fehler, Tests grün“.
 

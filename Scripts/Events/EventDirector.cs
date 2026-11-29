@@ -31,7 +31,7 @@ public partial class EventDirector : Node
 
 	public override void _Ready()
 	{
-		_panel = new EventPanel();
+		_panel = GD.Load<PackedScene>("res://Scenes/Ui/EventPanel.tscn").Instantiate<EventPanel>();
 		AddChild(_panel);
 		StartShift();
 	}

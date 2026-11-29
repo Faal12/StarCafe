@@ -1,6 +1,103 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Ui/GameHud.cs" id="40_hud_script"]
+[ext_resource type="Script" path="res://Scripts/Ui/GameHud.cs" id="1_hud"]
+[ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
 
-[node name="GameHud" type="CanvasLayer"]
-script = ExtResource("40_hud_script")
+[sub_resource type="StyleBoxFlat" id="Style_hud"]
+bg_color = Color(0.04, 0.045, 0.06, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.47, 0.27, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("_date", "_conjunction", "_shiftEndScreen", "_shiftEndTitle", "_shiftEndText", "_shiftEndContinue")]
+process_mode = 3
+layer = 20
+script = ExtResource("1_hud")
+_date = NodePath("DatePanel/Column/Date")
+_conjunction = NodePath("DatePanel/Column/Conjunction")
+_shiftEndScreen = NodePath("ShiftEnd")
+_shiftEndTitle = NodePath("ShiftEnd/Center/Box/Title")
+_shiftEndText = NodePath("ShiftEnd/Center/Box/Text")
+_shiftEndContinue = NodePath("ShiftEnd/Center/Box/Continue")
+
+[node name="DatePanel" type="PanelContainer" parent="."]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 12.0
+offset_bottom = 10.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_hud")
+
+[node name="Column" type="VBoxContainer" parent="DatePanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Date" type="Label" parent="DatePanel/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
+
+[node name="Conjunction" type="Label" parent="DatePanel/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="ShiftEnd" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="ShiftEnd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.82)
+
+[node name="Center" type="CenterContainer" parent="ShiftEnd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="ShiftEnd/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="ShiftEnd/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="ShiftEnd/Center/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Continue" type="Button" parent="ShiftEnd/Center/Box"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "Nächste Schicht"

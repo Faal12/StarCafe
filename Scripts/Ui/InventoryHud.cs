@@ -42,6 +42,7 @@ public partial class SlotControl : PanelContainer
 /// <summary>
 /// Hotbar (8 slots, keys 1–8), credits, toasts and the inventory panel (Tab).
 /// Minimal holo look. Hidden while dialogues/events/bar are open.
+/// The layout lives in Scenes/Ui/InventoryHud.tscn; the slots are added by code.
 /// </summary>
 public partial class InventoryHud : CanvasLayer
 {
@@ -49,23 +50,23 @@ public partial class InventoryHud : CanvasLayer
 
 	private static InventoryHud _instance;
 
-	private Control _hud;
+	[Export] private Control _hud;
 
-	private HBoxContainer _hotbar;
+	[Export] private HBoxContainer _hotbar;
 
-	private Label _selectedName;
+	[Export] private Label _selectedName;
 
-	private Label _credits;
+	[Export] private Label _credits;
 
-	private VBoxContainer _toasts;
+	[Export] private VBoxContainer _toasts;
 
-	private Control _panel;
+	[Export] private Control _panel;
 
-	private GridContainer _grid;
+	[Export] private GridContainer _grid;
 
-	private VBoxContainer _details;
+	[Export] private VBoxContainer _details;
 
-	private Label _panelCredits;
+	[Export] private Label _panelCredits;
 
 	private int _detailSlot = -1;
 
@@ -80,10 +81,14 @@ public partial class InventoryHud : CanvasLayer
 	public override void _Ready()
 	{
 		_instance = this;
-		Layer = 15;
-		ProcessMode = ProcessModeEnum.Always;
-		BuildHud();
-		BuildPanel();
+		for (int i = 0; i < Inventory.HotbarSize; i++)
+		{
+			_hotbar.AddChild(MakeSlot(i, showNumber: true));
+		}
+		for (int i = 0; i < Inventory.Size; i++)
+		{
+			_grid.AddChild(MakeSlot(i, showNumber: i < Inventory.HotbarSize));
+		}
 		Refresh();
 	}
 
@@ -197,102 +202,6 @@ public partial class InventoryHud : CanvasLayer
 		tween.TweenInterval(2.6);
 		tween.TweenProperty(label, "modulate:a", 0f, 0.6);
 		tween.TweenCallback(Callable.From(label.QueueFree));
-	}
-
-	private void BuildHud()
-	{
-		_hud = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-		_hud.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_hud);
-
-		// Credits, top right.
-		PanelContainer creditBox = new PanelContainer();
-		StyleBoxFlat creditStyle = Holo.Panel(6);
-		creditStyle.SetContentMarginAll(8);
-		creditStyle.ContentMarginLeft = 14;
-		creditStyle.ContentMarginRight = 14;
-		creditBox.AddThemeStyleboxOverride("panel", creditStyle);
-		creditBox.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-		creditBox.Position = new Vector2(-150f, 12f);
-		creditBox.GrowHorizontal = Control.GrowDirection.Begin;
-		_hud.AddChild(creditBox);
-		_credits = new Label();
-		_credits.AddThemeFontOverride("font", UiTheme.HeadingFont);
-		_credits.AddThemeFontSizeOverride("font_size", 18);
-		_credits.AddThemeColorOverride("font_color", Holo.Accent);
-		creditBox.AddChild(_credits);
-
-		// Hotbar, bottom centre.
-		VBoxContainer bottom = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
-		bottom.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-		bottom.GrowHorizontal = Control.GrowDirection.Both;
-		bottom.GrowVertical = Control.GrowDirection.Begin;
-		bottom.Position = new Vector2(0f, -12f);
-		bottom.AddThemeConstantOverride("separation", 4);
-		_hud.AddChild(bottom);
-		_toasts = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
-		bottom.AddChild(_toasts);
-		_selectedName = Holo.Caption("", 11);
-		_selectedName.HorizontalAlignment = HorizontalAlignment.Center;
-		_selectedName.AddThemeColorOverride("font_color", Holo.Text);
-		_selectedName.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
-		_selectedName.AddThemeConstantOverride("outline_size", 4);
-		bottom.AddChild(_selectedName);
-		_hotbar = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-		_hotbar.AddThemeConstantOverride("separation", 6);
-		bottom.AddChild(_hotbar);
-		for (int i = 0; i < Inventory.HotbarSize; i++)
-		{
-			_hotbar.AddChild(MakeSlot(i, showNumber: true));
-		}
-	}
-
-	private void BuildPanel()
-	{
-		_panel = new Control { Visible = false };
-		_panel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_panel);
-		ColorRect dim = new ColorRect { Color = new Color(0f, 0.02f, 0.04f, 0.55f) };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_panel.AddChild(dim);
-		CenterContainer center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_panel.AddChild(center);
-		PanelContainer box = new PanelContainer { CustomMinimumSize = new Vector2(760f, 0f) };
-		box.AddThemeStyleboxOverride("panel", Holo.Panel(16));
-		center.AddChild(box);
-		VBoxContainer column = new VBoxContainer();
-		column.AddThemeConstantOverride("separation", 10);
-		box.AddChild(column);
-		HBoxContainer header = new HBoxContainer();
-		column.AddChild(header);
-		Label title = Holo.Caption("Inventar", 13);
-		title.AddThemeColorOverride("font_color", Holo.Accent);
-		title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		header.AddChild(title);
-		_panelCredits = Holo.Caption("", 13);
-		_panelCredits.AddThemeColorOverride("font_color", Holo.Accent);
-		header.AddChild(_panelCredits);
-		HBoxContainer body = new HBoxContainer();
-		body.AddThemeConstantOverride("separation", 18);
-		column.AddChild(body);
-		VBoxContainer left = new VBoxContainer();
-		left.AddThemeConstantOverride("separation", 6);
-		body.AddChild(left);
-		left.AddChild(Holo.Caption("Schnellleiste 1–8  ·  Rucksack", 10));
-		_grid = new GridContainer { Columns = 6 };
-		_grid.AddThemeConstantOverride("h_separation", 6);
-		_grid.AddThemeConstantOverride("v_separation", 6);
-		left.AddChild(_grid);
-		for (int i = 0; i < Inventory.Size; i++)
-		{
-			_grid.AddChild(MakeSlot(i, showNumber: i < Inventory.HotbarSize));
-		}
-		Label hint = Holo.Caption("Ziehen zum Umsortieren  ·  Tab schließt", 10);
-		left.AddChild(hint);
-		_details = new VBoxContainer { CustomMinimumSize = new Vector2(330f, 0f) };
-		_details.AddThemeConstantOverride("separation", 6);
-		body.AddChild(_details);
 	}
 
 	private SlotControl MakeSlot(int index, bool showNumber)

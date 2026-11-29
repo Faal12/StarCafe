@@ -1,6 +1,182 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Ui/CombatHud.cs" id="58_combat_hud_script"]
+[ext_resource type="Script" path="res://Scripts/Ui/CombatHud.cs" id="1_combat"]
 
-[node name="CombatHud" type="CanvasLayer"]
-script = ExtResource("58_combat_hud_script")
+[sub_resource type="StyleBoxFlat" id="Style_frame"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.3, 0.9, 1, 0.15)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_hp"]
+bg_color = Color(1, 0.35, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(1, 0.35, 0.35, 0.5)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_en"]
+bg_color = Color(0.75, 1, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.75, 1, 0.35, 0.5)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_task"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+shadow_color = Color(0.3, 0.9, 1, 0.12)
+shadow_size = 6
+
+[node name="CombatHud" type="CanvasLayer" node_paths=PackedStringArray("_vignette", "_bars", "_healthFill", "_energyFill", "_healthText", "_taskBox", "_taskTitle", "_taskSteps", "_taskTimer")]
+process_mode = 3
+layer = 14
+script = ExtResource("1_combat")
+_vignette = NodePath("Vignette")
+_bars = NodePath("Bars")
+_healthFill = NodePath("Bars/HealthBar/Fill")
+_energyFill = NodePath("Bars/EnergyBar/Fill")
+_healthText = NodePath("Bars/HealthText")
+_taskBox = NodePath("TaskBox")
+_taskTitle = NodePath("TaskBox/Box/Title")
+_taskSteps = NodePath("TaskBox/Box/Steps")
+_taskTimer = NodePath("TaskBox/Box/Timer")
+
+[node name="Vignette" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.1, 0.05, 0)
+
+[node name="Bars" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -170.0
+offset_right = -80.0
+offset_bottom = -170.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="HealthBar" type="Panel" parent="Bars"]
+layout_mode = 0
+offset_right = 14.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_frame")
+
+[node name="Fill" type="Panel" parent="Bars/HealthBar"]
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_hp")
+
+[node name="EnergyBar" type="Panel" parent="Bars"]
+layout_mode = 0
+offset_left = 30.0
+offset_right = 44.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_frame")
+
+[node name="Fill" type="Panel" parent="Bars/EnergyBar"]
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_en")
+
+[node name="HealthCaption" type="Label" parent="Bars"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 132.0
+offset_right = 39.0
+offset_bottom = 148.0
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 9
+text = "HP"
+
+[node name="EnergyCaption" type="Label" parent="Bars"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 132.0
+offset_right = 69.0
+offset_bottom = 148.0
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 9
+text = "EN"
+
+[node name="HealthText" type="Label" parent="Bars"]
+layout_mode = 0
+offset_left = -6.0
+offset_top = -18.0
+offset_right = 34.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(0.86, 0.95, 0.98, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 10
+text = "100"
+
+[node name="TaskBox" type="PanelContainer" parent="."]
+visible = false
+offset_left = 12.0
+offset_top = 82.0
+offset_right = 12.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_task")
+
+[node name="Box" type="VBoxContainer" parent="TaskBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="TaskBox/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.35, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 11
+text = "AUFGABE"
+
+[node name="Steps" type="VBoxContainer" parent="TaskBox/Box"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Timer" type="Label" parent="TaskBox/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 11
+text = ""

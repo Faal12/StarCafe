@@ -6,6 +6,7 @@ using Godot;
 /// "Am Tresen" – the bar mini-game. Pick an order, put up to four ingredients into the shaker,
 /// choose a method, watch the taste profile and finish the drink onto the tray (inventory).
 /// Matching an exact recipe discovers it in the recipe book. Pauses the game while open.
+/// The layout lives in Scenes/Ui/BarPanel.tscn; shelf, shaker and order cards are filled by code.
 /// </summary>
 public partial class BarPanel : CanvasLayer
 {
@@ -13,35 +14,39 @@ public partial class BarPanel : CanvasLayer
 
 	private readonly DrinkMixer _mixer = new DrinkMixer();
 
-	private Control _root;
+	[Export] private Control _root;
 
-	private Control _mixView;
+	[Export] private Control _mixView;
 
-	private Control _bookView;
+	[Export] private Control _bookView;
 
-	private Button _tabMix;
+	[Export] private Button _tabMix;
 
-	private Button _tabBook;
+	[Export] private Button _tabBook;
 
-	private VBoxContainer _orders;
+	[Export] private VBoxContainer _orders;
 
-	private VBoxContainer _orderCard;
+	[Export] private VBoxContainer _orderCard;
 
-	private GridContainer _shelf;
+	[Export] private GridContainer _shelf;
 
-	private HBoxContainer _shakerSlots;
+	[Export] private HBoxContainer _shakerSlots;
 
-	private VBoxContainer _profile;
+	[Export] private VBoxContainer _profile;
 
-	private HBoxContainer _methods;
+	[Export] private HBoxContainer _methods;
 
-	private Label _result;
+	[Export] private Label _result;
 
-	private Button _finish;
+	[Export] private Button _finish;
 
-	private VBoxContainer _book;
+	[Export] private Button _closeButton;
 
-	private Label _message;
+	[Export] private Button _emptyButton;
+
+	[Export] private VBoxContainer _book;
+
+	[Export] private Label _message;
 
 	private GuestOrder _selectedOrder;
 
@@ -58,10 +63,17 @@ public partial class BarPanel : CanvasLayer
 	public override void _Ready()
 	{
 		_instance = this;
-		Layer = 28;
-		ProcessMode = ProcessModeEnum.Always;
 		BarLibrary.EnsureLoaded();
-		Build();
+		_tabMix.Pressed += ShowMix;
+		_tabBook.Pressed += ShowBook;
+		_closeButton.Pressed += Close;
+		_emptyButton.Pressed += () =>
+		{
+			_mixer.Clear();
+			RefreshShelf();
+			RefreshShaker();
+		};
+		_finish.Pressed += Finish;
 		_root.Visible = false;
 	}
 
@@ -410,113 +422,6 @@ public partial class BarPanel : CanvasLayer
 		_mixer.Clear();
 		_selectedOrder = OpenOrders.FirstOrDefault(o => !HasDrinkFor(o));
 		RefreshAll();
-	}
-
-	private void Build()
-	{
-		_root = new Control { Theme = UiTheme.Get() };
-		_root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_root);
-		ColorRect dim = new ColorRect { Color = new Color(0f, 0.02f, 0.04f, 0.7f), MouseFilter = Control.MouseFilterEnum.Stop };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(dim);
-		CenterContainer center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(center);
-		PanelContainer frame = new PanelContainer { CustomMinimumSize = new Vector2(1110f, 610f) };
-		frame.AddThemeStyleboxOverride("panel", Holo.Panel(18));
-		center.AddChild(frame);
-		VBoxContainer column = new VBoxContainer();
-		column.AddThemeConstantOverride("separation", 10);
-		frame.AddChild(column);
-
-		HBoxContainer header = new HBoxContainer();
-		header.AddThemeConstantOverride("separation", 8);
-		column.AddChild(header);
-		Label title = Holo.Caption("Am Tresen", 14);
-		title.AddThemeColorOverride("font_color", Holo.Accent);
-		title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		header.AddChild(title);
-		_tabMix = Holo.Button("Mixen");
-		_tabMix.Pressed += ShowMix;
-		header.AddChild(_tabMix);
-		_tabBook = Holo.Button("Rezeptbuch");
-		_tabBook.Pressed += ShowBook;
-		header.AddChild(_tabBook);
-		Button close = Holo.Button("Schließen  (Esc)");
-		close.Pressed += Close;
-		header.AddChild(close);
-
-		// Mix view.
-		HBoxContainer mix = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		mix.AddThemeConstantOverride("separation", 16);
-		_mixView = mix;
-		column.AddChild(mix);
-
-		VBoxContainer left = new VBoxContainer { CustomMinimumSize = new Vector2(250f, 0f) };
-		left.AddThemeConstantOverride("separation", 6);
-		mix.AddChild(left);
-		left.AddChild(Holo.Caption("Bestellungen", 11));
-		_orders = new VBoxContainer();
-		_orders.AddThemeConstantOverride("separation", 4);
-		left.AddChild(_orders);
-		left.AddChild(new HSeparator());
-		_orderCard = new VBoxContainer();
-		_orderCard.AddThemeConstantOverride("separation", 6);
-		left.AddChild(_orderCard);
-
-		VBoxContainer middle = new VBoxContainer();
-		middle.AddThemeConstantOverride("separation", 6);
-		mix.AddChild(middle);
-		middle.AddChild(Holo.Caption("Regal  ·  W = Wärme, S = Süße, St = Stärke", 11));
-		_shelf = new GridContainer { Columns = 3 };
-		_shelf.AddThemeConstantOverride("h_separation", 6);
-		_shelf.AddThemeConstantOverride("v_separation", 6);
-		middle.AddChild(_shelf);
-
-		VBoxContainer right = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		right.AddThemeConstantOverride("separation", 8);
-		mix.AddChild(right);
-		right.AddChild(Holo.Caption("Shaker", 11));
-		_shakerSlots = new HBoxContainer();
-		_shakerSlots.AddThemeConstantOverride("separation", 6);
-		right.AddChild(_shakerSlots);
-		right.AddChild(Holo.Caption("Geschmack", 11));
-		_profile = new VBoxContainer();
-		_profile.AddThemeConstantOverride("separation", 4);
-		right.AddChild(_profile);
-		right.AddChild(Holo.Caption("Zubereitung", 11));
-		_methods = new HBoxContainer();
-		_methods.AddThemeConstantOverride("separation", 4);
-		right.AddChild(_methods);
-		_result = Holo.Text_("", 18, Holo.Text);
-		_result.AddThemeFontOverride("font", UiTheme.HeadingFont);
-		right.AddChild(_result);
-		HBoxContainer actions = new HBoxContainer();
-		actions.AddThemeConstantOverride("separation", 8);
-		right.AddChild(actions);
-		Button empty = Holo.Button("Ausleeren");
-		empty.Pressed += () =>
-		{
-			_mixer.Clear();
-			RefreshShelf();
-			RefreshShaker();
-		};
-		actions.AddChild(empty);
-		_finish = Holo.Button("Fertig – aufs Tablett", primary: true);
-		_finish.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		_finish.Pressed += Finish;
-		actions.AddChild(_finish);
-		_message = Holo.Text_("", 13, Holo.Accent);
-		right.AddChild(_message);
-
-		// Recipe book view.
-		ScrollContainer scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-		_bookView = scroll;
-		column.AddChild(scroll);
-		_book = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		_book.AddThemeConstantOverride("separation", 6);
-		scroll.AddChild(_book);
 	}
 
 	private static string Signed(int value) => value > 0 ? "+" + value : value.ToString();
