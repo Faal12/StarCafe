@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/OrderPanel.cs" id="1_order"]
+[ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
+
+[sub_resource type="SystemFont" id="Sys_title"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Arial")
+font_weight = 700
+
+[sub_resource type="FontVariation" id="Font_title"]
+base_font = SubResource("Sys_title")
+spacing_glyph = 7
+
+[sub_resource type="SystemFont" id="Sys_heading"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Arial")
+font_weight = 550
+
+[sub_resource type="FontVariation" id="Font_heading"]
+base_font = SubResource("Sys_heading")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="Style_frame"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+shadow_color = Color(0.3, 0.9, 1, 0.12)
+shadow_size = 14
+
+[node name="OrderPanel" type="CanvasLayer" node_paths=PackedStringArray("_root", "_portrait", "_initial", "_name", "_sub", "_text", "_hint", "_extra", "_buttons")]
+process_mode = 3
+layer = 28
+script = ExtResource("1_order")
+_root = NodePath("Root")
+_portrait = NodePath("Root/Center/Frame/Row/Portrait")
+_initial = NodePath("Root/Center/Frame/Row/Portrait/Initial")
+_name = NodePath("Root/Center/Frame/Row/Body/Name")
+_sub = NodePath("Root/Center/Frame/Row/Body/Sub")
+_text = NodePath("Root/Center/Frame/Row/Body/Text")
+_hint = NodePath("Root/Center/Frame/Row/Body/Hint")
+_extra = NodePath("Root/Center/Frame/Row/Body/Extra")
+_buttons = NodePath("Root/Center/Frame/Row/Body/Buttons")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.02, 0.04, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_frame")
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Frame"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Portrait" type="PanelContainer" parent="Root/Center/Frame/Row"]
+custom_minimum_size = Vector2(96, 120)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Initial" type="Label" parent="Root/Center/Frame/Row/Portrait"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("Font_title")
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Body" type="VBoxContainer" parent="Root/Center/Frame/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.95, 0.98, 1)
+theme_override_fonts/font = SubResource("Font_heading")
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Sub" type="Label" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 10
+
+[node name="Text" type="Label" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Extra" type="Label" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Frame/Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8

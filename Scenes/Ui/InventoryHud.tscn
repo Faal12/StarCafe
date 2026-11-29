@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/InventoryHud.cs" id="1_inv"]
+
+[sub_resource type="SystemFont" id="Sys_heading"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Arial")
+font_weight = 550
+
+[sub_resource type="FontVariation" id="Font_heading"]
+base_font = SubResource("Sys_heading")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="Style_credits"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+shadow_color = Color(0.3, 0.9, 1, 0.12)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_inventory"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+shadow_color = Color(0.3, 0.9, 1, 0.12)
+shadow_size = 16
+
+[node name="InventoryHud" type="CanvasLayer" node_paths=PackedStringArray("_hud", "_hotbar", "_selectedName", "_credits", "_toasts", "_panel", "_grid", "_details", "_panelCredits")]
+process_mode = 3
+layer = 15
+script = ExtResource("1_inv")
+_hud = NodePath("Hud")
+_hotbar = NodePath("Hud/Bottom/Hotbar")
+_selectedName = NodePath("Hud/Bottom/SelectedName")
+_credits = NodePath("Hud/CreditBox/Credits")
+_toasts = NodePath("Hud/Bottom/Toasts")
+_panel = NodePath("Panel")
+_grid = NodePath("Panel/Center/Box/Column/Body/Left/Grid")
+_details = NodePath("Panel/Center/Box/Column/Body/Details")
+_panelCredits = NodePath("Panel/Center/Box/Column/Header/PanelCredits")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CreditBox" type="PanelContainer" parent="Hud"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 12.0
+offset_right = -150.0
+offset_bottom = 12.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("Style_credits")
+
+[node name="Credits" type="Label" parent="Hud/CreditBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_fonts/font = SubResource("Font_heading")
+theme_override_font_sizes/font_size = 18
+
+[node name="Bottom" type="VBoxContainer" parent="Hud"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="Toasts" type="VBoxContainer" parent="Hud/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="SelectedName" type="Label" parent="Hud/Bottom"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.95, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/line_spacing = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+
+[node name="Hotbar" type="HBoxContainer" parent="Hud/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Panel" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.02, 0.04, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="PanelContainer" parent="Panel/Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_inventory")
+
+[node name="Column" type="VBoxContainer" parent="Panel/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Panel/Center/Box/Column"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Center/Box/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 13
+text = "INVENTAR"
+
+[node name="PanelCredits" type="Label" parent="Panel/Center/Box/Column/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 13
+
+[node name="Body" type="HBoxContainer" parent="Panel/Center/Box/Column"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Left" type="VBoxContainer" parent="Panel/Center/Box/Column/Body"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotsCaption" type="Label" parent="Panel/Center/Box/Column/Body/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 10
+text = "SCHNELLLEISTE 1–8  ·  RUCKSACK"
+
+[node name="Grid" type="GridContainer" parent="Panel/Center/Box/Column/Body/Left"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="Hint" type="Label" parent="Panel/Center/Box/Column/Body/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 10
+text = "ZIEHEN ZUM UMSORTIEREN  ·  TAB SCHLIEßT"
+
+[node name="Details" type="VBoxContainer" parent="Panel/Center/Box/Column/Body"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_constants/separation = 6

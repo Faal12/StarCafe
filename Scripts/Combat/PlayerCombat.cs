@@ -47,12 +47,12 @@ public partial class PlayerCombat : Node
 	{
 		Instance = this;
 		_player = GetParent<Player>();
-		GameSession.ShiftStarted += RestoreFull;
+		StarCafeGame.Current.ShiftStarted += RestoreFull;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.ShiftStarted -= RestoreFull;
+		StarCafeGame.Current.ShiftStarted -= RestoreFull;
 		if (Instance == this)
 		{
 			Instance = null;
@@ -110,7 +110,7 @@ public partial class PlayerCombat : Node
 	{
 		get
 		{
-			ItemDef def = PlayerState.Inventory.SelectedStack?.Def;
+			ItemDef def = StarCafeGame.Current.Inventory.SelectedStack?.Def;
 			return def != null && def.IsWeapon ? def : null;
 		}
 	}
@@ -228,7 +228,7 @@ public partial class PlayerCombat : Node
 
 	private void UseSelected()
 	{
-		ItemStack stack = PlayerState.Inventory.SelectedStack;
+		ItemStack stack = StarCafeGame.Current.Inventory.SelectedStack;
 		if (stack == null)
 		{
 			return;
@@ -236,9 +236,9 @@ public partial class PlayerCombat : Node
 		if (stack.ItemId == "getraenk")
 		{
 			bool healing = (stack.Get("effekte") ?? "").Contains("heilung");
-			PlayerState.Inventory.TakeSlot(PlayerState.Inventory.Selected);
+			StarCafeGame.Current.Inventory.TakeSlot(StarCafeGame.Current.Inventory.Selected);
 			Heal(healing ? 60f : 12f, healing ? 40f : 20f);
-			PlayerState.Record("getrunken", $"{stack.DisplayName} selbst getrunken.", new[] { "rezept:" + (stack.Get("recipe") ?? "") });
+			StarCafeGame.Current.Record("getrunken", $"{stack.DisplayName} selbst getrunken.", new[] { "rezept:" + (stack.Get("recipe") ?? "") });
 			InventoryHud.Toast($"{stack.DisplayName} getrunken.", new Color(0.55f, 1f, 0.7f));
 		}
 	}
@@ -247,8 +247,8 @@ public partial class PlayerCombat : Node
 	{
 		IsFainted = true;
 		_player.CanMove = false;
-		int loss = Mathf.Min(30, Mathf.RoundToInt(PlayerState.Credits * 0.2f));
-		PlayerState.Record("ohnmacht", "Im Kampf zusammengebrochen" + (string.IsNullOrEmpty(source) ? "." : $" ({source})."), new[] { "ort:" + DeckManager.Current });
+		int loss = Mathf.Min(30, Mathf.RoundToInt(StarCafeGame.Current.Credits * 0.2f));
+		StarCafeGame.Current.Record("ohnmacht", "Im Kampf zusammengebrochen" + (string.IsNullOrEmpty(source) ? "." : $" ({source})."), new[] { "ort:" + DeckManager.Current });
 		Fainted?.Invoke();
 		VoiceQueue.Clear();
 		VoiceQueue.Enqueue(FlokiAdvisor.Name, "Chef? Chef! … Ich hole den Servicerobot. Halt still, ich bin nicht gebaut fürs Tragen.");
@@ -263,7 +263,7 @@ public partial class PlayerCombat : Node
 				Sprite()?.Set("modulate", Colors.White);
 				if (loss > 0)
 				{
-					PlayerState.AddCredits(-loss, "Ohnmacht – Flokis Bergungsgebühr");
+					StarCafeGame.Current.AddCredits(-loss, "Ohnmacht – Flokis Bergungsgebühr");
 				}
 				InventoryHud.Toast("Du wachst in deinem Bett auf.", Holo.TextDim);
 			});

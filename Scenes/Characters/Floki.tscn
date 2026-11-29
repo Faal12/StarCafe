@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bg1twepmpwfdo" path="res://Scripts/Npc/NpcInteractable.cs" id="2_npc_script"]
+[ext_resource type="Resource" path="res://Resources/Npc/Floki.tres" id="4_floki_persona"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Floki/floki_world.png" id="13_npc_tex"]
+
+[sub_resource type="RectangleShape2D" id="shape_npc_body"]
+size = Vector2(20, 16)
+
+[sub_resource type="CircleShape2D" id="shape_interaction"]
+radius = 70.0
+
+[node name="Floki" type="Node2D" unique_id=1054952415 groups=["Actor"]]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=664627261]
+texture_filter = 4
+texture = ExtResource("13_npc_tex")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -84)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1716214941]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1357149900]
+position = Vector2(0, -8)
+shape = SubResource("shape_npc_body")
+
+[node name="PromptLabel" type="Label" parent="." unique_id=1648033304]
+offset_left = -70.0
+offset_top = -98.0
+offset_right = 70.0
+offset_bottom = -76.0
+text = "[E] Sprechen"
+horizontal_alignment = 1
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=1700359529 node_paths=PackedStringArray("_promptLabel")]
+script = ExtResource("2_npc_script")
+Persona = ExtResource("4_floki_persona")
+_promptLabel = NodePath("../PromptLabel")
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=1856979459]
+shape = SubResource("shape_interaction")

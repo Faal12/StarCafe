@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://crl0qs5bnvdww" path="res://Assets/Ship/bar_counter_scifi.png" id="10_counter_tex"]
+[ext_resource type="Texture2D" uid="uid://crav0txgsicy1" path="res://Assets/Ship/table_round.png" id="18_table_tex"]
+[ext_resource type="Texture2D" uid="uid://bd7y7hdg4fw44" path="res://Assets/Ship/chair.png" id="19_chair_tex"]
+[ext_resource type="Texture2D" uid="uid://bux2j1w3vuq1r" path="res://Assets/Ship/couch.png" id="20_couch_tex"]
+[ext_resource type="Texture2D" uid="uid://nrycqiaryb0h" path="res://Assets/Ship/Decor/room_divider.png" id="26_divider_tex"]
+[ext_resource type="Texture2D" uid="uid://daig50u14xcjk" path="res://Assets/Ship/Decor/holo_table.png" id="27_holo_tex"]
+[ext_resource type="Texture2D" uid="uid://o5uwh4j410n4" path="res://Assets/Ship/Decor/owner_chair.png" id="28_ownerchair_tex"]
+[ext_resource type="Texture2D" uid="uid://br8u3kxwdh54d" path="res://Assets/Ship/Decor/lounge_sofa.png" id="29_loungesofa_tex"]
+[ext_resource type="Texture2D" uid="uid://de67nhr3ntvea" path="res://Assets/Ship/Decor/bench.png" id="30_bench_tex"]
+[ext_resource type="Texture2D" uid="uid://dxymedikxbl48" path="res://Assets/Ship/Decor/couch_curved_a.png" id="36_curvedcoucha_tex"]
+[ext_resource type="Texture2D" uid="uid://c483kh3826rig" path="res://Assets/Ship/Decor/couch_curved_b.png" id="37_curvedcouchb_tex"]
+
+[sub_resource type="RectangleShape2D" id="shape_counter"]
+size = Vector2(800, 80)
+
+[sub_resource type="CircleShape2D" id="shape_table"]
+radius = 30.0
+
+[sub_resource type="RectangleShape2D" id="shape_couch"]
+size = Vector2(92, 36)
+
+[sub_resource type="RectangleShape2D" id="shape_bench"]
+size = Vector2(65, 34)
+
+[sub_resource type="RectangleShape2D" id="shape_curvedcoucha"]
+size = Vector2(60, 32)
+
+[sub_resource type="RectangleShape2D" id="shape_curvedcouchb"]
+size = Vector2(53, 28)
+
+[sub_resource type="RectangleShape2D" id="shape_divider"]
+size = Vector2(36, 32)
+
+[sub_resource type="CircleShape2D" id="shape_holo"]
+radius = 26.0
+
+[sub_resource type="RectangleShape2D" id="shape_ownerchair"]
+size = Vector2(38, 30)
+
+[sub_resource type="RectangleShape2D" id="shape_loungesofa"]
+size = Vector2(50, 26)
+
+[node name="Furniture" type="Node2D" groups=["DepthContainer"]]
+
+[node name="BarCounter" type="StaticBody2D" parent="." unique_id=1139699414]
+position = Vector2(936, 200)
+
+[node name="Sprite2D" type="Sprite2D" parent="BarCounter" unique_id=1115765322]
+texture = ExtResource("10_counter_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BarCounter" unique_id=2017286305]
+shape = SubResource("shape_counter")
+
+[node name="Table1" type="StaticBody2D" parent="." unique_id=796682890]
+position = Vector2(350, 450)
+
+[node name="Sprite2D" type="Sprite2D" parent="Table1" unique_id=713257089]
+texture = ExtResource("18_table_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table1" unique_id=1837954960]
+shape = SubResource("shape_table")
+
+[node name="Table1ChairN" type="Sprite2D" parent="." unique_id=1553158082]
+position = Vector2(350, 400)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table1ChairS" type="Sprite2D" parent="." unique_id=1742072248]
+position = Vector2(350, 500)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table2" type="StaticBody2D" parent="." unique_id=1278835615]
+position = Vector2(850, 450)
+
+[node name="Sprite2D" type="Sprite2D" parent="Table2" unique_id=1907323614]
+texture = ExtResource("18_table_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table2" unique_id=1918484209]
+shape = SubResource("shape_table")
+
+[node name="Table2ChairN" type="Sprite2D" parent="." unique_id=2046306195]
+position = Vector2(850, 400)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table2ChairS" type="Sprite2D" parent="." unique_id=743844408]
+position = Vector2(850, 500)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table3" type="StaticBody2D" parent="." unique_id=2145982775]
+position = Vector2(1350, 450)
+
+[node name="Sprite2D" type="Sprite2D" parent="Table3" unique_id=1270257647]
+texture = ExtResource("18_table_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table3" unique_id=816675847]
+shape = SubResource("shape_table")
+
+[node name="Table3ChairN" type="Sprite2D" parent="." unique_id=763411334]
+position = Vector2(1350, 400)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table3ChairS" type="Sprite2D" parent="." unique_id=1651414480]
+position = Vector2(1350, 500)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table4" type="StaticBody2D" parent="." unique_id=1735960528]
+position = Vector2(850, 780)
+
+[node name="Sprite2D" type="Sprite2D" parent="Table4" unique_id=2114072747]
+texture = ExtResource("18_table_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table4" unique_id=1694853644]
+shape = SubResource("shape_table")
+
+[node name="Table4ChairN" type="Sprite2D" parent="." unique_id=1656693395]
+position = Vector2(850, 730)
+texture = ExtResource("19_chair_tex")
+
+[node name="Table4ChairS" type="Sprite2D" parent="." unique_id=949760465]
+position = Vector2(850, 830)
+texture = ExtResource("19_chair_tex")
+
+[node name="Couch1" type="StaticBody2D" parent="." unique_id=30523356]
+position = Vector2(250, 900)
+
+[node name="Sprite2D" type="Sprite2D" parent="Couch1" unique_id=1914301276]
+texture = ExtResource("20_couch_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Couch1" unique_id=2059984193]
+shape = SubResource("shape_couch")
+
+[node name="Couch2" type="StaticBody2D" parent="." unique_id=312181879]
+position = Vector2(450, 900)
+
+[node name="Sprite2D" type="Sprite2D" parent="Couch2" unique_id=654245348]
+texture = ExtResource("20_couch_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Couch2" unique_id=1217097582]
+shape = SubResource("shape_couch")
+
+[node name="Bench" type="StaticBody2D" parent="." unique_id=668347584]
+position = Vector2(1000, 1000)
+
+[node name="Sprite2D" type="Sprite2D" parent="Bench" unique_id=1240157876]
+texture = ExtResource("30_bench_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bench" unique_id=1243693112]
+shape = SubResource("shape_bench")
+
+[node name="CurvedCouchA" type="StaticBody2D" parent="." unique_id=1745662263]
+position = Vector2(220, 430)
+
+[node name="Sprite2D" type="Sprite2D" parent="CurvedCouchA" unique_id=1609454076]
+texture = ExtResource("36_curvedcoucha_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CurvedCouchA" unique_id=1978127817]
+shape = SubResource("shape_curvedcoucha")
+
+[node name="CurvedCouchB" type="StaticBody2D" parent="." unique_id=1626239575]
+position = Vector2(220, 600)
+
+[node name="Sprite2D" type="Sprite2D" parent="CurvedCouchB" unique_id=906018449]
+texture = ExtResource("37_curvedcouchb_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CurvedCouchB" unique_id=233654677]
+shape = SubResource("shape_curvedcouchb")
+
+[node name="RoomDivider" type="StaticBody2D" parent="." unique_id=1932341574]
+position = Vector2(1480, 480)
+
+[node name="Sprite2D" type="Sprite2D" parent="RoomDivider" unique_id=247255266]
+texture = ExtResource("26_divider_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDivider" unique_id=1901982326]
+shape = SubResource("shape_divider")
+
+[node name="HoloTable" type="StaticBody2D" parent="." unique_id=1841408979]
+position = Vector2(1580, 560)
+
+[node name="Sprite2D" type="Sprite2D" parent="HoloTable" unique_id=1737507888]
+texture = ExtResource("27_holo_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HoloTable" unique_id=756851354]
+shape = SubResource("shape_holo")
+
+[node name="OwnerChair" type="StaticBody2D" parent="." unique_id=1544401829]
+position = Vector2(1580, 630)
+
+[node name="Sprite2D" type="Sprite2D" parent="OwnerChair" unique_id=1831490950]
+texture = ExtResource("28_ownerchair_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OwnerChair" unique_id=158504914]
+shape = SubResource("shape_ownerchair")
+
+[node name="LoungeSofa" type="StaticBody2D" parent="." unique_id=829548617]
+position = Vector2(1420, 700)
+
+[node name="Sprite2D" type="Sprite2D" parent="LoungeSofa" unique_id=1309335498]
+texture = ExtResource("29_loungesofa_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LoungeSofa" unique_id=2016360088]
+shape = SubResource("shape_loungesofa")

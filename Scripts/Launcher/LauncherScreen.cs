@@ -235,7 +235,7 @@ public partial class LauncherScreen : Control
 		_newGameButton.Pressed += OnStartPressed;
 		menu.AddChild(_newGameButton);
 
-		string saved = GameSession.DescribeAutosave();
+		string saved = StarCafeGame.Current.DescribeAutosave();
 		_continueButton = MenuButton(saved == null ? "Weiter" : $"Weiter  ·  {saved}");
 		_continueButton.Disabled = saved == null;
 		_continueButton.Pressed += OnContinuePressed;
@@ -341,13 +341,13 @@ public partial class LauncherScreen : Control
 
 	private void OnStartPressed()
 	{
-		GameSession.NewGame();
+		StarCafeGame.Current.NewGame();
 		GetTree().ChangeSceneToFile(GameScenePath);
 	}
 
 	private void OnContinuePressed()
 	{
-		if (!GameSession.LoadAutosave(out string problem))
+		if (!StarCafeGame.Current.Load(out string problem))
 		{
 			_continueButton.Text = problem;
 			_continueButton.Disabled = true;

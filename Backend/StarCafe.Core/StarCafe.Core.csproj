@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game logic of StarCafe. No Godot reference allowed here: it must build and test without the engine. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>StarCafe.Core</AssemblyName>
+    <RootNamespace>StarCafe.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The tests may look behind the facade; the Godot project may not. -->
+    <InternalsVisibleTo Include="StarCafe.Core.Tests" />
+  </ItemGroup>
+</Project>

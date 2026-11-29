@@ -1,89 +1,39 @@
 using Godot;
 
-/// <summary>Shows the date in the corner and the "Schichtende" screen when a week passes.</summary>
+/// <summary>
+/// Shows the date in the corner and the "Schichtende" screen when a week passes.
+/// The layout lives in Scenes/Ui/GameHud.tscn; this script fills the texts.
+/// </summary>
 public partial class GameHud : CanvasLayer
 {
-	private Label _date;
-	private Label _conjunction;
-	private Control _shiftEndScreen;
-	private Label _shiftEndTitle;
-	private Label _shiftEndText;
-	private Button _shiftEndContinue;
+	[Export] private Label _date;
+	[Export] private Label _conjunction;
+	[Export] private Control _shiftEndScreen;
+	[Export] private Label _shiftEndTitle;
+	[Export] private Label _shiftEndText;
+	[Export] private Button _shiftEndContinue;
 
 	public bool IsShowingShiftEnd => _shiftEndScreen != null && _shiftEndScreen.Visible;
 
 	public override void _Ready()
 	{
-		Layer = 20;
-		ProcessMode = ProcessModeEnum.Always;
-		BuildUi();
+		_shiftEndContinue.Pressed += CloseShiftEnd;
 		Refresh();
 	}
 
 	public override void _EnterTree()
 	{
-		GameSession.Clock.Changed += Refresh;
-		GameSession.ShiftEnded += OnShiftEnded;
+		StarCafeGame.Current.Clock.Changed += Refresh;
+		StarCafeGame.Current.ShiftEnded += OnShiftEnded;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.Clock.Changed -= Refresh;
-		GameSession.ShiftEnded -= OnShiftEnded;
+		StarCafeGame.Current.Clock.Changed -= Refresh;
+		StarCafeGame.Current.ShiftEnded -= OnShiftEnded;
 
 		if (IsShowingShiftEnd)
 			GetTree().Paused = false;
-	}
-
-	private void BuildUi()
-	{
-		var panel = new PanelContainer { Position = new Vector2(12, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
-		var hudStyle = UiTheme.Box(new Color(0.04f, 0.045f, 0.06f, 0.72f), new Color(0.58f, 0.47f, 0.27f, 0.7f), 1, 8, 12, 7);
-		panel.AddThemeStyleboxOverride("panel", hudStyle);
-		AddChild(panel);
-
-		var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-		panel.AddChild(column);
-
-		_date = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
-		_date.AddThemeColorOverride("font_color", UiKit.Amber);
-		column.AddChild(_date);
-
-		_conjunction = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
-		_conjunction.AddThemeFontSizeOverride("font_size", 13);
-		column.AddChild(_conjunction);
-
-		_shiftEndScreen = new Control { Visible = false, Theme = UiTheme.Get() };
-		_shiftEndScreen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_shiftEndScreen);
-
-		var dim = new ColorRect { Color = new Color(0, 0, 0, 0.82f), MouseFilter = Control.MouseFilterEnum.Stop };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_shiftEndScreen.AddChild(dim);
-
-		var center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_shiftEndScreen.AddChild(center);
-
-		var box = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
-		box.AddThemeConstantOverride("separation", 14);
-		center.AddChild(box);
-
-		_shiftEndTitle = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-		_shiftEndTitle.AddThemeFontSizeOverride("font_size", 30);
-		_shiftEndTitle.AddThemeColorOverride("font_color", UiKit.Amber);
-		box.AddChild(_shiftEndTitle);
-
-		_shiftEndText = new Label
-		{
-			HorizontalAlignment = HorizontalAlignment.Center,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart
-		};
-		box.AddChild(_shiftEndText);
-
-		_shiftEndContinue = new Button { Text = "Nächste Schicht", ThemeTypeVariation = UiTheme.PrimaryButton, CustomMinimumSize = new Vector2(220, 44), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-		_shiftEndContinue.Pressed += CloseShiftEnd;
-		box.AddChild(_shiftEndContinue);
 	}
 
 	private void Refresh()
@@ -91,8 +41,8 @@ public partial class GameHud : CanvasLayer
 		if (_date == null)
 			return;
 
-		GameClock clock = GameSession.Clock;
-		_date.Text = GameSession.DescribeDate();
+		GameClock clock = StarCafeGame.Current.Clock;
+		_date.Text = StarCafeGame.Current.DescribeDate();
 
 		if (clock.ConjunctionShift)
 		{
@@ -118,7 +68,7 @@ public partial class GameHud : CanvasLayer
 			: $"\n\nBis zur nächsten Konjunktion: {summary.DaysUntilConjunction} Tage.";
 		if (summary.StandingChanged)
 			text += "\n\nMit der Zeit verblasst manches Ansehen, und alte Wunden heilen.";
-		var ledger = GameSession.LastShiftLedger;
+		var ledger = StarCafeGame.Current.LastShiftLedger;
 		if (ledger.Count > 0)
 		{
 			int income = 0, expenses = 0;
@@ -129,10 +79,10 @@ public partial class GameHud : CanvasLayer
 				else
 					expenses -= entry.Amount;
 			}
-			text += $"\n\nKASSE: Einnahmen ₡{income}" + (expenses > 0 ? $", Ausgaben ₡{expenses}" : "") + $"  ·  Stand ₡{PlayerState.Credits}";
+			text += $"\n\nKASSE: Einnahmen ₡{income}" + (expenses > 0 ? $", Ausgaben ₡{expenses}" : "") + $"  ·  Stand ₡{StarCafeGame.Current.Credits}";
 		}
 
-		var news = GameSession.LastShiftRadio;
+		var news = StarCafeGame.Current.LastShiftRadio;
 		if (GameSettings.RadioEnabled && news.Count > 0)
 		{
 			text += "\n\nGALAKTISCHES RADIO";
@@ -152,6 +102,6 @@ public partial class GameHud : CanvasLayer
 	{
 		_shiftEndScreen.Visible = false;
 		GetTree().Paused = false;
-		GameSession.BeginShift();
+		StarCafeGame.Current.BeginShift();
 	}
 }

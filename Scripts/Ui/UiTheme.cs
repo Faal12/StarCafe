@@ -9,6 +9,10 @@ public static class UiTheme
 	public const string BigButton = "BigButton";
 	public const string PrimaryButton = "PrimaryButton";
 
+	/// <summary>Flat cyan "holo glass" buttons of the bar, order and inventory screens (same look as <see cref="Holo.Button"/>).</summary>
+	public const string HoloButton = "HoloButton";
+	public const string HoloPrimaryButton = "HoloPrimaryButton";
+
 	public static readonly Color Background = new(0.04f, 0.045f, 0.06f);
 	public static readonly Color Card = new(0.085f, 0.095f, 0.12f, 0.98f);
 	public static readonly Color Field = new(0.055f, 0.062f, 0.08f);
@@ -35,7 +39,22 @@ public static class UiTheme
 		return new FontVariation { BaseFont = system, SpacingGlyph = glyphSpacing };
 	}
 
-	public static Theme Get() => _theme ??= Build();
+	/// <summary>The theme file the screens use. Open it in the Godot editor to change the look without touching code.</summary>
+	public const string ThemePath = "res://Themes/StarCafe.tres";
+
+	/// <summary>
+	/// The look of the game: the theme file if it exists (so it can be edited in the editor), else the one built in code.
+	/// The colours and fonts above are still used by code that draws its own widgets.
+	/// </summary>
+	public static Theme Get() => _theme ??= LoadFile() ?? Build();
+
+	private static Theme LoadFile() => ResourceLoader.Exists(ThemePath) ? ResourceLoader.Load<Theme>(ThemePath) : null;
+
+	/// <summary>Writes the theme built in code to <see cref="ThemePath"/> (used once to create the file, and to reset it).</summary>
+	public static Error SaveThemeFile()
+	{
+		return ResourceSaver.Save(Build(), ThemePath);
+	}
 
 	private static Theme Build()
 	{
@@ -51,10 +70,32 @@ public static class UiTheme
 		BuildPopups(theme);
 		BuildPanels(theme);
 		BuildBars(theme);
+		BuildHolo(theme);
 		return theme;
 	}
 
 	// ---------- pieces
+
+	/// <summary>Copies the look of <see cref="Holo.Button"/> into two button variations, so scenes can use it without code.</summary>
+	private static void BuildHolo(Theme theme)
+	{
+		foreach (bool primary in new[] { false, true })
+		{
+			string type = primary ? HoloPrimaryButton : HoloButton;
+			Button sample = Holo.Button("", primary);
+			theme.SetTypeVariation(type, "Button");
+			foreach (string style in new[] { "normal", "hover", "pressed", "focus", "disabled" })
+			{
+				theme.SetStylebox(style, type, sample.GetThemeStylebox(style));
+			}
+			foreach (string color in new[] { "font_color", "font_hover_color", "font_disabled_color" })
+			{
+				theme.SetColor(color, type, sample.GetThemeColor(color));
+			}
+			theme.SetFontSize("font_size", type, sample.GetThemeFontSize("font_size"));
+			sample.Free();
+		}
+	}
 
 	private static void BuildLabels(Theme theme)
 	{

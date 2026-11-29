@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://dwnh4wps0srrg" path="res://Assets/Ship/floor_hall.png" id="5_floor_tex"]
+[ext_resource type="Texture2D" uid="uid://db1210e0t1cnk" path="res://Assets/Ship/wall_top.png" id="6_wall_top_tex"]
+[ext_resource type="Texture2D" uid="uid://bkxdy740h4sbt" path="res://Assets/Ship/wall_bottom.png" id="7_wall_bottom_tex"]
+[ext_resource type="Texture2D" uid="uid://dgd35on2kyjlr" path="res://Assets/Ship/wall_left.png" id="8_wall_left_tex"]
+[ext_resource type="Texture2D" uid="uid://dn3apj74ntjop" path="res://Assets/Ship/wall_right.png" id="9_wall_right_tex"]
+[ext_resource type="Texture2D" uid="uid://bx1fug0dhxvr0" path="res://Assets/Ship/bar_screen.png" id="10b_barscreen_tex"]
+[ext_resource type="Texture2D" uid="uid://bf1a5riijyji2" path="res://Assets/Ship/door_airlock.png" id="15_door_tex"]
+[ext_resource type="Texture2D" uid="uid://s31aj8xv6aln" path="res://Assets/Ship/elevator_door.png" id="16_elevator_tex"]
+
+[sub_resource type="RectangleShape2D" id="shape_top_wall"]
+size = Vector2(1872, 96)
+
+[sub_resource type="RectangleShape2D" id="shape_bottom_wall"]
+size = Vector2(1872, 96)
+
+[sub_resource type="RectangleShape2D" id="shape_side_wall"]
+size = Vector2(96, 1152)
+
+[sub_resource type="RectangleShape2D" id="shape_elevator"]
+size = Vector2(110, 70)
+
+[node name="Hall" type="Node2D" groups=["DepthContainer"]]
+
+[node name="Floor" type="Sprite2D" parent="." unique_id=1572768887]
+position = Vector2(936, 576)
+texture = ExtResource("5_floor_tex")
+
+[node name="TopWall" type="StaticBody2D" parent="." unique_id=2003707611]
+position = Vector2(936, 48)
+
+[node name="Sprite2D" type="Sprite2D" parent="TopWall" unique_id=1008116186]
+texture = ExtResource("6_wall_top_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall" unique_id=1708326376]
+shape = SubResource("shape_top_wall")
+
+[node name="BottomWall" type="StaticBody2D" parent="." unique_id=1562071041]
+position = Vector2(936, 1104)
+
+[node name="Sprite2D" type="Sprite2D" parent="BottomWall" unique_id=197917904]
+texture = ExtResource("7_wall_bottom_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall" unique_id=313070770]
+shape = SubResource("shape_bottom_wall")
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=704237097]
+position = Vector2(48, 576)
+
+[node name="Sprite2D" type="Sprite2D" parent="LeftWall" unique_id=579695512]
+texture = ExtResource("8_wall_left_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=127437826]
+shape = SubResource("shape_side_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=896817889]
+position = Vector2(1824, 576)
+
+[node name="Sprite2D" type="Sprite2D" parent="RightWall" unique_id=960781539]
+texture = ExtResource("9_wall_right_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=923023069]
+shape = SubResource("shape_side_wall")
+
+[node name="EntranceDoor" type="Sprite2D" parent="." unique_id=1565809738]
+position = Vector2(936, 1104)
+texture = ExtResource("15_door_tex")
+
+[node name="BarScreen" type="Sprite2D" parent="." unique_id=2025961048]
+position = Vector2(933, -77)
+scale = Vector2(1, 0.9742857)
+texture = ExtResource("10b_barscreen_tex")
+
+[node name="Elevator" type="StaticBody2D" parent="." unique_id=1945557689]
+position = Vector2(1650, 950)
+
+[node name="Sprite2D" type="Sprite2D" parent="Elevator" unique_id=1152358240]
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("16_elevator_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Elevator" unique_id=1566141437]
+shape = SubResource("shape_elevator")

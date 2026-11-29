@@ -10,11 +10,11 @@ public partial class SlotControl : PanelContainer
 
 	public override Variant _GetDragData(Vector2 atPosition)
 	{
-		if (PlayerState.Inventory[SlotIndex] == null)
+		if (StarCafeGame.Current.Inventory[SlotIndex] == null)
 		{
 			return default;
 		}
-		Control preview = Holo.ItemIcon(PlayerState.Inventory[SlotIndex], 40f);
+		Control preview = Holo.ItemIcon(StarCafeGame.Current.Inventory[SlotIndex], 40f);
 		preview.Modulate = new Color(1f, 1f, 1f, 0.8f);
 		SetDragPreview(preview);
 		return SlotIndex;
@@ -27,7 +27,7 @@ public partial class SlotControl : PanelContainer
 
 	public override void _DropData(Vector2 atPosition, Variant data)
 	{
-		PlayerState.Inventory.Swap(data.AsInt32(), SlotIndex);
+		StarCafeGame.Current.Inventory.Swap(data.AsInt32(), SlotIndex);
 	}
 
 	public override void _GuiInput(InputEvent @event)
@@ -42,6 +42,7 @@ public partial class SlotControl : PanelContainer
 /// <summary>
 /// Hotbar (8 slots, keys 1–8), credits, toasts and the inventory panel (Tab).
 /// Minimal holo look. Hidden while dialogues/events/bar are open.
+/// The layout lives in Scenes/Ui/InventoryHud.tscn; the slots are added by code.
 /// </summary>
 public partial class InventoryHud : CanvasLayer
 {
@@ -49,23 +50,23 @@ public partial class InventoryHud : CanvasLayer
 
 	private static InventoryHud _instance;
 
-	private Control _hud;
+	[Export] private Control _hud;
 
-	private HBoxContainer _hotbar;
+	[Export] private HBoxContainer _hotbar;
 
-	private Label _selectedName;
+	[Export] private Label _selectedName;
 
-	private Label _credits;
+	[Export] private Label _credits;
 
-	private VBoxContainer _toasts;
+	[Export] private VBoxContainer _toasts;
 
-	private Control _panel;
+	[Export] private Control _panel;
 
-	private GridContainer _grid;
+	[Export] private GridContainer _grid;
 
-	private VBoxContainer _details;
+	[Export] private VBoxContainer _details;
 
-	private Label _panelCredits;
+	[Export] private Label _panelCredits;
 
 	private int _detailSlot = -1;
 
@@ -80,25 +81,29 @@ public partial class InventoryHud : CanvasLayer
 	public override void _Ready()
 	{
 		_instance = this;
-		Layer = 15;
-		ProcessMode = ProcessModeEnum.Always;
-		BuildHud();
-		BuildPanel();
+		for (int i = 0; i < Inventory.HotbarSize; i++)
+		{
+			_hotbar.AddChild(MakeSlot(i, showNumber: true));
+		}
+		for (int i = 0; i < Inventory.Size; i++)
+		{
+			_grid.AddChild(MakeSlot(i, showNumber: i < Inventory.HotbarSize));
+		}
 		Refresh();
 	}
 
 	public override void _EnterTree()
 	{
-		PlayerState.Inventory.Changed += Refresh;
-		PlayerState.CreditsChanged += OnCredits;
-		PlayerState.RecipeDiscovered += OnRecipe;
+		StarCafeGame.Current.Inventory.Changed += Refresh;
+		StarCafeGame.Current.CreditsChanged += OnCredits;
+		StarCafeGame.Current.RecipeDiscovered += OnRecipe;
 	}
 
 	public override void _ExitTree()
 	{
-		PlayerState.Inventory.Changed -= Refresh;
-		PlayerState.CreditsChanged -= OnCredits;
-		PlayerState.RecipeDiscovered -= OnRecipe;
+		StarCafeGame.Current.Inventory.Changed -= Refresh;
+		StarCafeGame.Current.CreditsChanged -= OnCredits;
+		StarCafeGame.Current.RecipeDiscovered -= OnRecipe;
 		if (_instance == this)
 		{
 			_instance = null;
@@ -139,7 +144,7 @@ public partial class InventoryHud : CanvasLayer
 			int number = (int)key.PhysicalKeycode - (int)Key.Key1;
 			if (!key.CtrlPressed && number >= 0 && number < Inventory.HotbarSize)
 			{
-				PlayerState.Inventory.Selected = number;
+				StarCafeGame.Current.Inventory.Selected = number;
 				GetViewport().SetInputAsHandled();
 			}
 		}
@@ -147,11 +152,11 @@ public partial class InventoryHud : CanvasLayer
 		{
 			if (wheel.ButtonIndex == MouseButton.WheelDown)
 			{
-				PlayerState.Inventory.Selected = (PlayerState.Inventory.Selected + 1) % Inventory.HotbarSize;
+				StarCafeGame.Current.Inventory.Selected = (StarCafeGame.Current.Inventory.Selected + 1) % Inventory.HotbarSize;
 			}
 			else if (wheel.ButtonIndex == MouseButton.WheelUp)
 			{
-				PlayerState.Inventory.Selected = (PlayerState.Inventory.Selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize;
+				StarCafeGame.Current.Inventory.Selected = (StarCafeGame.Current.Inventory.Selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize;
 			}
 		}
 	}
@@ -163,7 +168,7 @@ public partial class InventoryHud : CanvasLayer
 		GetTree().Paused = IsPanelOpen;
 		if (IsPanelOpen)
 		{
-			_detailSlot = PlayerState.Inventory.Selected;
+			_detailSlot = StarCafeGame.Current.Inventory.Selected;
 			Refresh();
 		}
 	}
@@ -199,102 +204,6 @@ public partial class InventoryHud : CanvasLayer
 		tween.TweenCallback(Callable.From(label.QueueFree));
 	}
 
-	private void BuildHud()
-	{
-		_hud = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-		_hud.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_hud);
-
-		// Credits, top right.
-		PanelContainer creditBox = new PanelContainer();
-		StyleBoxFlat creditStyle = Holo.Panel(6);
-		creditStyle.SetContentMarginAll(8);
-		creditStyle.ContentMarginLeft = 14;
-		creditStyle.ContentMarginRight = 14;
-		creditBox.AddThemeStyleboxOverride("panel", creditStyle);
-		creditBox.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-		creditBox.Position = new Vector2(-150f, 12f);
-		creditBox.GrowHorizontal = Control.GrowDirection.Begin;
-		_hud.AddChild(creditBox);
-		_credits = new Label();
-		_credits.AddThemeFontOverride("font", UiTheme.HeadingFont);
-		_credits.AddThemeFontSizeOverride("font_size", 18);
-		_credits.AddThemeColorOverride("font_color", Holo.Accent);
-		creditBox.AddChild(_credits);
-
-		// Hotbar, bottom centre.
-		VBoxContainer bottom = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
-		bottom.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-		bottom.GrowHorizontal = Control.GrowDirection.Both;
-		bottom.GrowVertical = Control.GrowDirection.Begin;
-		bottom.Position = new Vector2(0f, -12f);
-		bottom.AddThemeConstantOverride("separation", 4);
-		_hud.AddChild(bottom);
-		_toasts = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
-		bottom.AddChild(_toasts);
-		_selectedName = Holo.Caption("", 11);
-		_selectedName.HorizontalAlignment = HorizontalAlignment.Center;
-		_selectedName.AddThemeColorOverride("font_color", Holo.Text);
-		_selectedName.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
-		_selectedName.AddThemeConstantOverride("outline_size", 4);
-		bottom.AddChild(_selectedName);
-		_hotbar = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-		_hotbar.AddThemeConstantOverride("separation", 6);
-		bottom.AddChild(_hotbar);
-		for (int i = 0; i < Inventory.HotbarSize; i++)
-		{
-			_hotbar.AddChild(MakeSlot(i, showNumber: true));
-		}
-	}
-
-	private void BuildPanel()
-	{
-		_panel = new Control { Visible = false };
-		_panel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_panel);
-		ColorRect dim = new ColorRect { Color = new Color(0f, 0.02f, 0.04f, 0.55f) };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_panel.AddChild(dim);
-		CenterContainer center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_panel.AddChild(center);
-		PanelContainer box = new PanelContainer { CustomMinimumSize = new Vector2(760f, 0f) };
-		box.AddThemeStyleboxOverride("panel", Holo.Panel(16));
-		center.AddChild(box);
-		VBoxContainer column = new VBoxContainer();
-		column.AddThemeConstantOverride("separation", 10);
-		box.AddChild(column);
-		HBoxContainer header = new HBoxContainer();
-		column.AddChild(header);
-		Label title = Holo.Caption("Inventar", 13);
-		title.AddThemeColorOverride("font_color", Holo.Accent);
-		title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		header.AddChild(title);
-		_panelCredits = Holo.Caption("", 13);
-		_panelCredits.AddThemeColorOverride("font_color", Holo.Accent);
-		header.AddChild(_panelCredits);
-		HBoxContainer body = new HBoxContainer();
-		body.AddThemeConstantOverride("separation", 18);
-		column.AddChild(body);
-		VBoxContainer left = new VBoxContainer();
-		left.AddThemeConstantOverride("separation", 6);
-		body.AddChild(left);
-		left.AddChild(Holo.Caption("Schnellleiste 1–8  ·  Rucksack", 10));
-		_grid = new GridContainer { Columns = 6 };
-		_grid.AddThemeConstantOverride("h_separation", 6);
-		_grid.AddThemeConstantOverride("v_separation", 6);
-		left.AddChild(_grid);
-		for (int i = 0; i < Inventory.Size; i++)
-		{
-			_grid.AddChild(MakeSlot(i, showNumber: i < Inventory.HotbarSize));
-		}
-		Label hint = Holo.Caption("Ziehen zum Umsortieren  ·  Tab schließt", 10);
-		left.AddChild(hint);
-		_details = new VBoxContainer { CustomMinimumSize = new Vector2(330f, 0f) };
-		_details.AddThemeConstantOverride("separation", 6);
-		body.AddChild(_details);
-	}
-
 	private SlotControl MakeSlot(int index, bool showNumber)
 	{
 		SlotControl slot = new SlotControl { SlotIndex = index, CustomMinimumSize = new Vector2(SlotSize, SlotSize) };
@@ -302,7 +211,7 @@ public partial class InventoryHud : CanvasLayer
 		{
 			if (i < Inventory.HotbarSize)
 			{
-				PlayerState.Inventory.Selected = i;
+				StarCafeGame.Current.Inventory.Selected = i;
 			}
 			_detailSlot = i;
 			Refresh();
@@ -316,18 +225,18 @@ public partial class InventoryHud : CanvasLayer
 		{
 			return;
 		}
-		_credits.Text = $"₡ {PlayerState.Credits}";
-		_panelCredits.Text = $"₡ {PlayerState.Credits}";
+		_credits.Text = $"₡ {StarCafeGame.Current.Credits}";
+		_panelCredits.Text = $"₡ {StarCafeGame.Current.Credits}";
 		foreach (Node child in _hotbar.GetChildren())
 		{
-			FillSlot((SlotControl)child, highlight: ((SlotControl)child).SlotIndex == PlayerState.Inventory.Selected, showNumber: true);
+			FillSlot((SlotControl)child, highlight: ((SlotControl)child).SlotIndex == StarCafeGame.Current.Inventory.Selected, showNumber: true);
 		}
 		foreach (Node child in _grid.GetChildren())
 		{
 			SlotControl slot = (SlotControl)child;
 			FillSlot(slot, highlight: slot.SlotIndex == _detailSlot, showNumber: slot.SlotIndex < Inventory.HotbarSize);
 		}
-		ItemStack selected = PlayerState.Inventory.SelectedStack;
+		ItemStack selected = StarCafeGame.Current.Inventory.SelectedStack;
 		_selectedName.Text = selected?.DisplayName.ToUpperInvariant() ?? "";
 		FillDetails();
 	}
@@ -341,7 +250,7 @@ public partial class InventoryHud : CanvasLayer
 		slot.AddThemeStyleboxOverride("panel", Holo.Slot(highlight));
 		Control layer = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
 		slot.AddChild(layer);
-		ItemStack stack = PlayerState.Inventory[slot.SlotIndex];
+		ItemStack stack = StarCafeGame.Current.Inventory[slot.SlotIndex];
 		if (stack != null)
 		{
 			Control icon = Holo.ItemIcon(stack, 36f);
@@ -371,7 +280,7 @@ public partial class InventoryHud : CanvasLayer
 	private void FillDetails()
 	{
 		UiKit.ClearChildren(_details);
-		ItemStack stack = _detailSlot >= 0 ? PlayerState.Inventory[_detailSlot] : null;
+		ItemStack stack = _detailSlot >= 0 ? StarCafeGame.Current.Inventory[_detailSlot] : null;
 		if (stack == null)
 		{
 			_details.AddChild(Holo.Caption("Leerer Platz", 12));

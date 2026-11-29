@@ -1,39 +1,32 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
-/// A guest in the tavern (placeholder figure). Walks in, sits down, wants to order (!),
-/// waits for the drink (…), drinks and leaves. Interact with E.
-/// Waiting too long makes them leave annoyed. Everything they experience is recorded as a deed.
+/// The figure of a guest in the tavern (placeholder). It only draws and moves what the backend decided
+/// (<see cref="GuestModel"/> in <see cref="GuestSimulation"/>): walks in, sits down, shows ! … ☺,
+/// walks out. Interact with E to take the order or serve a drink.
 /// </summary>
 public partial class Guest : Node2D
 {
-	public enum State { Arriving, WantsToOrder, WaitingForDrink, Drinking, Leaving }
-
 	private const float WalkSpeed = 120f;
 
 	private const float InteractRadius = 62f;
 
-	private const double OrderPatience = 75.0;
+	public GuestModel Model { get; private set; }
 
-	private const double DrinkPatience = 160.0;
+	public string Id => Model.Id;
 
-	private const double DrinkingTime = 8.0;
+	public string DisplayName => Model.DisplayName;
 
-	public string Id { get; private set; } = System.Guid.NewGuid().ToString("N").Substring(0, 8);
+	public SpeciesDef Species => Model.Species;
 
-	public string DisplayName { get; private set; } = "Gast";
+	public string Faction => Model.Faction;
 
-	public SpeciesDef Species { get; private set; }
+	public GuestOrder Order => Model.Order;
 
-	public string Faction { get; private set; } = "";
+	public GuestState Current => Model.State;
 
-	public GuestOrder Order { get; private set; }
-
-	public State Current { get; private set; } = State.Arriving;
-
-	public int SeatIndex { get; private set; } = -1;
+	public int SeatIndex => Model.SeatIndex;
 
 	private Label _bubble;
 
@@ -43,25 +36,14 @@ public partial class Guest : Node2D
 
 	private Label _prompt;
 
-	private double _patience;
-
-	private double _patienceMax;
-
 	private bool _playerInRange;
 
-	public System.Action<Guest> Left;
+	/// <summary>Result glyph shown above the head while the guest drinks.</summary>
+	private string _reaction = "";
 
-	public void Setup(string name, SpeciesDef species, string faction, GuestOrder order, int seat)
+	public void Setup(GuestModel model)
 	{
-		DisplayName = name;
-		Species = species;
-		Faction = faction;
-		Order = order;
-		Order.GuestId = Id;
-		Order.GuestName = name;
-		Order.Species = species;
-		Order.Faction = faction;
-		SeatIndex = seat;
+		Model = model;
 	}
 
 	public override void _Ready()
@@ -89,34 +71,45 @@ public partial class Guest : Node2D
 		AddChild(_prompt);
 		Area2D area = new Area2D { CollisionMask = 1, Monitorable = false };
 		area.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = InteractRadius }, Position = new Vector2(0f, -10f) });
-		area.BodyEntered += body => { if (body.IsInGroup("Player")) { _playerInRange = true; UpdatePrompt(); } };
-		area.BodyExited += body => { if (body.IsInGroup("Player")) { _playerInRange = false; UpdatePrompt(); } };
+		area.BodyEntered += body => { if (body.IsInGroup("Player")) { _playerInRange = true; Refresh(); } };
+		area.BodyExited += body => { if (body.IsInGroup("Player")) { _playerInRange = false; Refresh(); } };
 		AddChild(area);
-		UpdateBubble();
+		Refresh();
 	}
 
-	/// <summary>Walks along the given points, then sits and wants to order.</summary>
+	/// <summary>Walks along the given points, then sits down and tells the backend.</summary>
 	public void WalkIn(IReadOnlyList<Vector2> path)
 	{
-		Walk(path, () => SetState(State.WantsToOrder));
+		Walk(path, () => StarCafeGame.Current.Guests.Seated(Model));
+	}
+
+	/// <summary>Walks out through the airlock and fades away.</summary>
+	public void WalkOut(bool annoyed)
+	{
+		if (annoyed)
+		{
+			InventoryHud.Toast($"{DisplayName} ist verärgert gegangen.", new Color(1f, 0.6f, 0.5f));
+		}
+		Refresh();
+		Walk(GuestDirector.ExitPath(Position), () =>
+		{
+			Tween fade = CreateTween();
+			fade.TweenProperty(this, "modulate:a", 0f, 0.4);
+			fade.TweenCallback(Callable.From(QueueFree));
+		});
 	}
 
 	public override void _Process(double delta)
 	{
 		ZIndex = Mathf.Clamp(Mathf.RoundToInt(Position.Y), -3999, 4000);
-		if (Current is State.WantsToOrder or State.WaitingForDrink)
+		if (Current is GuestState.WantsToOrder or GuestState.WaitingForDrink)
 		{
-			_patience -= delta;
-			float left = (float)Mathf.Clamp(_patience / _patienceMax, 0, 1);
+			float left = (float)Model.PatienceFraction;
 			_patienceFill.Size = new Vector2(40f * left, 4f);
 			Color color = left > 0.5f ? Holo.Accent : (left > 0.25f ? Holo.Strong : new Color(1f, 0.4f, 0.35f));
 			StyleBoxFlat fill = new StyleBoxFlat { BgColor = color };
 			fill.SetCornerRadiusAll(2);
 			_patienceFill.AddThemeStyleboxOverride("panel", fill);
-			if (_patience <= 0)
-			{
-				LeaveAnnoyed();
-			}
 		}
 	}
 
@@ -126,115 +119,35 @@ public partial class Guest : Node2D
 		{
 			return;
 		}
-		if (Current == State.WantsToOrder)
+		if (Current == GuestState.WantsToOrder)
 		{
 			GetViewport().SetInputAsHandled();
-			OrderPanel.ShowOrder(this, AcceptOrder);
+			OrderPanel.ShowOrder(this, () => StarCafeGame.Current.Guests.AcceptOrder(Model));
 		}
-		else if (Current == State.WaitingForDrink)
+		else if (Current == GuestState.WaitingForDrink)
 		{
 			GetViewport().SetInputAsHandled();
 			TryServe();
 		}
 	}
 
-	private void AcceptOrder()
-	{
-		if (Current != State.WantsToOrder)
-		{
-			return;
-		}
-		BarPanel.OpenOrders.Add(Order);
-		SetState(State.WaitingForDrink);
-		PlayerState.Record("bestellung_aufgenommen", $"Bestellung von {DisplayName} aufgenommen.", Tags());
-	}
-
-	/// <summary>Serves the selected drink (or one made for this guest, or any drink).</summary>
 	private void TryServe()
 	{
-		Inventory inventory = PlayerState.Inventory;
-		int slot = -1;
-		if (inventory.SelectedStack?.ItemId == "getraenk")
-		{
-			slot = inventory.Selected;
-		}
-		else
-		{
-			var drinks = inventory.All().Where(s => s.Stack.ItemId == "getraenk").ToList();
-			var mine = drinks.FirstOrDefault(s => s.Stack.Get("fuer") == Id);
-			slot = mine.Stack != null ? mine.Slot : (drinks.Count > 0 ? drinks[0].Slot : -1);
-		}
-		if (slot < 0)
+		ServeResult result = StarCafeGame.Current.Guests.Serve(Model);
+		if (!result.Served)
 		{
 			OrderPanel.ShowWaiting(this);
 			return;
 		}
-		ItemStack drink = inventory.TakeSlot(slot);
-		DrinkRating rating = DrinkMixer.Rate(Order, drink);
-		BarPanel.OpenOrders.Remove(Order);
-		if (rating.Tip > 0)
-		{
-			PlayerState.AddCredits(rating.Tip, "Trinkgeld von " + DisplayName);
-		}
-		if (EventLibrary.TryFaction(Faction, out Faction faction))
-		{
-			if (rating.Score >= 90)
-			{
-				ReputationService.State.Change(faction, 1, $"{DisplayName} war begeistert ({drink.DisplayName})", applyRivalry: false);
-			}
-			else if (rating.Score < 40)
-			{
-				ReputationService.State.Change(faction, -1, $"{DisplayName} war enttäuscht ({drink.DisplayName})", applyRivalry: false);
-			}
-		}
-		List<string> tags = Tags();
-		tags.Add("rezept:" + (drink.Get("recipe") is { Length: > 0 } r ? r : "eigenkreation"));
-		tags.Add("bewertung:" + rating.Band);
-		foreach (string effect in (drink.Get("effekte") ?? "").Split(',', System.StringSplitOptions.RemoveEmptyEntries))
-		{
-			tags.Add("wirkung:" + effect);
-		}
-		PlayerState.Record("serviert", $"{drink.DisplayName} an {DisplayName} serviert ({rating.Band}).", tags);
-		OrderPanel.ShowRating(this, drink.DisplayName, rating);
-		SetState(State.Drinking);
-		_bubble.Text = rating.Band switch
+		OrderPanel.ShowRating(this, result.Drink.DisplayName, result.Rating);
+		_reaction = result.Rating.Band switch
 		{
 			"perfekt" => "♥",
 			"gut" => "☺",
 			"mittel" => "~",
 			_ => "✗",
 		};
-		GetTree().CreateTimer(DrinkingTime, processAlways: false).Timeout += Leave;
-	}
-
-	private void LeaveAnnoyed()
-	{
-		BarPanel.OpenOrders.Remove(Order);
-		if (EventLibrary.TryFaction(Faction, out Faction faction))
-		{
-			ReputationService.State.Change(faction, -1, $"{DisplayName} hat zu lange gewartet", applyRivalry: false);
-		}
-		PlayerState.Record("warten_lassen", $"{DisplayName} ist nach langem Warten gegangen.", Tags());
-		InventoryHud.Toast($"{DisplayName} ist verärgert gegangen.", new Color(1f, 0.6f, 0.5f));
-		Leave();
-	}
-
-	/// <summary>Leaves through the airlock.</summary>
-	public void Leave()
-	{
-		if (Current == State.Leaving)
-		{
-			return;
-		}
-		BarPanel.OpenOrders.Remove(Order);
-		SetState(State.Leaving);
-		Left?.Invoke(this);
-		Walk(GuestDirector.ExitPath(Position), () =>
-		{
-			Tween fade = CreateTween();
-			fade.TweenProperty(this, "modulate:a", 0f, 0.4);
-			fade.TweenCallback(Callable.From(QueueFree));
-		});
+		Refresh();
 	}
 
 	private void Walk(IReadOnlyList<Vector2> path, System.Action done)
@@ -249,48 +162,33 @@ public partial class Guest : Node2D
 		tween.TweenCallback(Callable.From(done));
 	}
 
-	private void SetState(State state)
+	/// <summary>Redraws bubble and prompt after the backend changed the guest.</summary>
+	public void Refresh()
 	{
-		Current = state;
-		_patienceMax = state == State.WantsToOrder ? OrderPatience : DrinkPatience;
-		_patience = _patienceMax;
-		UpdateBubble();
-		UpdatePrompt();
-	}
-
-	private void UpdateBubble()
-	{
-		_patienceBar.Visible = Current is State.WantsToOrder or State.WaitingForDrink;
+		if (_bubble == null)
+		{
+			return;
+		}
+		_patienceBar.Visible = Current is GuestState.WantsToOrder or GuestState.WaitingForDrink;
 		switch (Current)
 		{
-		case State.WantsToOrder:
+		case GuestState.WantsToOrder:
 			_bubble.Text = "!";
 			_bubble.AddThemeColorOverride("font_color", Holo.Strong);
 			break;
-		case State.WaitingForDrink:
+		case GuestState.WaitingForDrink:
 			_bubble.Text = "…";
 			_bubble.AddThemeColorOverride("font_color", Holo.Accent);
 			break;
-		case State.Arriving:
-		case State.Leaving:
+		case GuestState.Drinking:
+			_bubble.Text = _reaction;
+			break;
+		case GuestState.Arriving:
+		case GuestState.Leaving:
 			_bubble.Text = "";
 			break;
 		}
-	}
-
-	private void UpdatePrompt()
-	{
-		_prompt.Visible = _playerInRange && (Current == State.WantsToOrder || Current == State.WaitingForDrink);
-		_prompt.Text = Current == State.WantsToOrder ? "[E] Bestellung" : "[E] Servieren";
-	}
-
-	private List<string> Tags()
-	{
-		List<string> tags = new List<string> { "gast:" + DisplayName, "spezies:" + (Species?.Id ?? "?") };
-		if (!string.IsNullOrEmpty(Faction))
-		{
-			tags.Add("fraktion:" + Faction);
-		}
-		return tags;
+		_prompt.Visible = _playerInRange && (Current == GuestState.WantsToOrder || Current == GuestState.WaitingForDrink);
+		_prompt.Text = Current == GuestState.WantsToOrder ? "[E] Bestellung" : "[E] Servieren";
 	}
 }

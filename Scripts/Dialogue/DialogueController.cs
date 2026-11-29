@@ -7,7 +7,10 @@ public partial class DialogueController : CanvasLayer
 	[Export] private Label _dialogueLabel;
 	[Export] private LineEdit _inputField;
 	[Export] private Button _sendButton;
-	[Export] private Player _player;
+	// The player is its own scene; it is found by group on first use.
+	private Player _player;
+
+	private Player PlayerNode => _player ??= GetTree().GetFirstNodeInGroup("Player") as Player;
 
 	[Export] private Control _dimBackground;
 	[Export] private TextureRect _playerPortraitBig;
@@ -91,8 +94,8 @@ public partial class DialogueController : CanvasLayer
 		entrance.TweenProperty(_npcPortraitBig, "position", _npcRestPosition, EntranceSeconds)
 			.SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
 
-		if (_player != null)
-			_player.CanMove = false;
+		if (PlayerNode != null)
+			PlayerNode.CanMove = false;
 	}
 
 	public void CloseDialogue()
@@ -106,8 +109,8 @@ public partial class DialogueController : CanvasLayer
 		_playerPortraitBig.Visible = false;
 		_npcPortraitBig.Visible = false;
 
-		if (_player != null)
-			_player.CanMove = true;
+		if (PlayerNode != null)
+			PlayerNode.CanMove = true;
 	}
 
 	public override void _UnhandledInput(InputEvent @event)

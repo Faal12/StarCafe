@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[node name="WorldSpots" type="Node2D"]
+
+[node name="Tresen" type="Marker2D" parent="."]
+position = Vector2(700, 300)
+
+[node name="TresenRechts" type="Marker2D" parent="."]
+position = Vector2(1180, 300)
+
+[node name="Tisch1" type="Marker2D" parent="."]
+position = Vector2(430, 480)
+
+[node name="Tisch2" type="Marker2D" parent="."]
+position = Vector2(930, 480)
+
+[node name="Tisch3" type="Marker2D" parent="."]
+position = Vector2(1270, 480)
+
+[node name="Tisch4" type="Marker2D" parent="."]
+position = Vector2(930, 810)
+
+[node name="Sitzecke" type="Marker2D" parent="."]
+position = Vector2(350, 780)
+
+[node name="Schleuse" type="Marker2D" parent="."]
+position = Vector2(1060, 1050)
+
+[node name="Kapitaensecke" type="Marker2D" parent="."]
+position = Vector2(1500, 660)
+
+[node name="Technikecke" type="Marker2D" parent="."]
+position = Vector2(1700, 720)
+
+[node name="Aufzug" type="Marker2D" parent="."]
+position = Vector2(1560, 980)
+
+[node name="Wand" type="Marker2D" parent="."]
+position = Vector2(620, 150)
+
+[node name="Mitte" type="Marker2D" parent="."]
+position = Vector2(936, 640)

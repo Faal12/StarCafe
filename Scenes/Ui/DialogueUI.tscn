@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://yt2akma8kjuq" path="res://Scripts/Dialogue/DialogueController.cs" id="3_dialogue_script"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/player_fullbody.png" id="14b_player_fullbody_tex"]
+
+[node name="DialogueUI" type="CanvasLayer" unique_id=1869773562 groups=["DialogueUI"] node_paths=PackedStringArray("_panel", "_nameLabel", "_dialogueLabel", "_inputField", "_sendButton", "_dimBackground", "_playerPortraitBig", "_npcPortraitBig", "_npcEmotion")]
+script = ExtResource("3_dialogue_script")
+_panel = NodePath("Panel")
+_nameLabel = NodePath("Panel/NameLabel")
+_dialogueLabel = NodePath("Panel/DialogueLabel")
+_inputField = NodePath("Panel/InputField")
+_sendButton = NodePath("Panel/SendButton")
+
+_dimBackground = NodePath("DimBackground")
+_playerPortraitBig = NodePath("PlayerPortraitBig")
+_npcPortraitBig = NodePath("NpcPortraitBig")
+_npcEmotion = NodePath("NpcPortraitBig/Emotion")
+
+[node name="DimBackground" type="ColorRect" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="PlayerPortraitBig" type="TextureRect" parent="."]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 413.0
+offset_bottom = 648.0
+texture = ExtResource("14b_player_fullbody_tex")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NpcPortraitBig" type="TextureRect" parent="."]
+offset_left = 784.0
+offset_top = 113.0
+offset_right = 1102.0
+offset_bottom = 648.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Emotion" type="TextureRect" parent="NpcPortraitBig"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Panel" type="Panel" parent="." unique_id=1909741969]
+offset_left = 40.0
+offset_top = 518.0
+offset_right = 1112.0
+offset_bottom = 648.0
+
+[node name="NameLabel" type="Label" parent="Panel" unique_id=806357499]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 6.0
+offset_right = 300.0
+offset_bottom = 28.0
+text = "NPC"
+
+[node name="DialogueLabel" type="Label" parent="Panel" unique_id=1405595196]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 30.0
+offset_right = 1056.0
+offset_bottom = 92.0
+autowrap_mode = 3
+
+[node name="InputField" type="LineEdit" parent="Panel" unique_id=2042570676]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 96.0
+offset_right = 860.0
+offset_bottom = 124.0
+
+[node name="SendButton" type="Button" parent="Panel" unique_id=1558333463]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 96.0
+offset_right = 1056.0
+offset_bottom = 124.0
+text = "Senden"

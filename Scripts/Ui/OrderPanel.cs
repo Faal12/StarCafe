@@ -4,37 +4,35 @@ using Godot;
 /// <summary>
 /// Small holo card at a guest's table: take the order, ask for details, see the verdict
 /// after serving. Lines are voiced with the guest's own voice. Pauses the game while open.
+/// The layout lives in Scenes/Ui/OrderPanel.tscn; the buttons are added by code per situation.
 /// </summary>
 public partial class OrderPanel : CanvasLayer
 {
 	private static OrderPanel _instance;
 
-	private Control _root;
+	[Export] private Control _root;
 
-	private PanelContainer _portrait;
+	[Export] private PanelContainer _portrait;
 
-	private Label _initial;
+	[Export] private Label _initial;
 
-	private Label _name;
+	[Export] private Label _name;
 
-	private Label _sub;
+	[Export] private Label _sub;
 
-	private Label _text;
+	[Export] private Label _text;
 
-	private Label _hint;
+	[Export] private Label _hint;
 
-	private Label _extra;
+	[Export] private Label _extra;
 
-	private HBoxContainer _buttons;
+	[Export] private HBoxContainer _buttons;
 
 	public static bool IsOpen { get; private set; }
 
 	public override void _Ready()
 	{
 		_instance = this;
-		Layer = 28;
-		ProcessMode = ProcessModeEnum.Always;
-		Build();
 		_root.Visible = false;
 	}
 
@@ -190,47 +188,5 @@ public partial class OrderPanel : CanvasLayer
 		IsOpen = false;
 		_root.Visible = false;
 		GetTree().Paused = false;
-	}
-
-	private void Build()
-	{
-		_root = new Control { Theme = UiTheme.Get() };
-		_root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		AddChild(_root);
-		ColorRect dim = new ColorRect { Color = new Color(0f, 0.02f, 0.04f, 0.45f), MouseFilter = Control.MouseFilterEnum.Stop };
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(dim);
-		CenterContainer center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_root.AddChild(center);
-		PanelContainer frame = new PanelContainer { CustomMinimumSize = new Vector2(600f, 0f) };
-		frame.AddThemeStyleboxOverride("panel", Holo.Panel(14));
-		center.AddChild(frame);
-		HBoxContainer row = new HBoxContainer();
-		row.AddThemeConstantOverride("separation", 16);
-		frame.AddChild(row);
-		_portrait = new PanelContainer { CustomMinimumSize = new Vector2(96f, 120f), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
-		row.AddChild(_portrait);
-		_initial = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-		_initial.AddThemeFontOverride("font", UiTheme.TitleFont);
-		_initial.AddThemeFontSizeOverride("font_size", 54);
-		_portrait.AddChild(_initial);
-		VBoxContainer body = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		body.AddThemeConstantOverride("separation", 6);
-		row.AddChild(body);
-		_name = Holo.Text_("", 18, Holo.Text);
-		_name.AddThemeFontOverride("font", UiTheme.HeadingFont);
-		body.AddChild(_name);
-		_sub = Holo.Caption("", 10);
-		body.AddChild(_sub);
-		_text = Holo.Text_("", 16, Holo.Text);
-		body.AddChild(_text);
-		_hint = Holo.Text_("", 14, Holo.Accent);
-		body.AddChild(_hint);
-		_extra = Holo.Text_("", 12, Holo.TextDim);
-		body.AddChild(_extra);
-		_buttons = new HBoxContainer();
-		_buttons.AddThemeConstantOverride("separation", 8);
-		body.AddChild(_buttons);
 	}
 }

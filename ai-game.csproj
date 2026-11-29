@@ -5,4 +5,9 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>aigame</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The backend is its own library (Backend/StarCafe.Core); the Godot project must not compile its files twice. -->
+    <Compile Remove="Backend/**" />
+    <ProjectReference Include="Backend/StarCafe.Core/StarCafe.Core.csproj" />
+  </ItemGroup>
 </Project>

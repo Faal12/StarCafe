@@ -81,7 +81,7 @@ public sealed class GeneratorTask : GameTask
 			InventoryHud.Toast("Der Brutknoten klebt am Generator – erst weg damit!", new Color(1f, 0.6f, 0.5f));
 			return;
 		}
-		if (PlayerState.Inventory.Count("rohrzange") == 0)
+		if (StarCafeGame.Current.Inventory.Count("rohrzange") == 0)
 		{
 			InventoryHud.Toast("Ohne Rohrzange geht nichts. Die Werkzeugkiste steht am Aufzug.", Holo.Strong);
 			VoiceQueue.Enqueue(FlokiAdvisor.Name, "Mit bloßen Händen? Mutig. Dumm, aber mutig. Werkzeugkiste, links hinten.");
@@ -126,7 +126,7 @@ public sealed class GeneratorTask : GameTask
 			PlayerCombat.Instance.Fainted -= OnFainted;
 		}
 		DeckManager.SetPower(true);
-		WorldService.State.Apply(new WorldEffectDef { Type = "animation", Animation = "flash" }, GameSession.Clock.Week);
+		StarCafeGame.Current.World.Apply(new WorldEffectDef { Type = "animation", Animation = "flash" }, StarCafeGame.Current.Clock.Week);
 		VoiceQueue.Enqueue(FlokiAdvisor.Name, success
 			? "Licht! Die restlichen Viecher kriechen zurück in die Rohre. Ich hasse Rohre."
 			: "Notstrom an. Ich habe das geregelt. Wie immer. Bitte nicht klatschen.");

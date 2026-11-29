@@ -3,7 +3,7 @@ using Godot;
 
 /// <summary>
 /// Lives in the tavern scene. At the start of every shift it plans a few events
-/// (see <see cref="EventService.EventsPerShift"/>) and triggers them after a delay,
+/// (see <see cref="StarCafeGame.EventsPerShift"/>) and triggers them after a delay,
 /// whenever no dialogue, menu or other event is open.
 /// Debug builds: Ctrl+Shift+E (action "debug_event") triggers a random event immediately (ignores cooldowns).
 /// </summary>
@@ -31,25 +31,25 @@ public partial class EventDirector : Node
 
 	public override void _Ready()
 	{
-		_panel = new EventPanel();
+		_panel = GD.Load<PackedScene>("res://Scenes/Ui/EventPanel.tscn").Instantiate<EventPanel>();
 		AddChild(_panel);
 		StartShift();
 	}
 
 	public override void _EnterTree()
 	{
-		GameSession.ShiftStarted += StartShift;
+		StarCafeGame.Current.ShiftStarted += StartShift;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.ShiftStarted -= StartShift;
+		StarCafeGame.Current.ShiftStarted -= StartShift;
 	}
 
 	private void StartShift()
 	{
 		_usedThisShift.Clear();
-		_remaining = EventService.EventsPerShift(GameSession.Clock.ConjunctionShift);
+		_remaining = StarCafeGame.Current.EventsPerShift();
 		_timer = GD.RandRange(FirstDelayMin, FirstDelayMax);
 	}
 
@@ -94,7 +94,7 @@ public partial class EventDirector : Node
 		string forced = ignoreCooldown ? OS.GetEnvironment("STARCAFE_EVENT") : "";
 		GameEventDef def = !string.IsNullOrWhiteSpace(forced)
 			? System.Linq.Enumerable.FirstOrDefault(EventLibrary.Events, e => e.Id == forced.Trim())
-			: EventService.Pick(ignoreCooldown, ignoreCooldown ? null : _usedThisShift);
+			: StarCafeGame.Current.PickEvent(ignoreCooldown, ignoreCooldown ? null : _usedThisShift);
 		if (def == null)
 		{
 			return false;
@@ -107,6 +107,6 @@ public partial class EventDirector : Node
 	private bool IsBusy()
 	{
 		// No events while a task runs, below deck, or during the elevator ride.
-		return EventPanel.IsOpen || DialogueController.IsOpen || GetTree().Paused || TaskService.IsActive || !DeckManager.InTavern || DeckManager.IsTraveling;
+		return EventPanel.IsOpen || DialogueController.IsOpen || GetTree().Paused || StarCafeGame.Current.IsTaskActive || !DeckManager.InTavern || DeckManager.IsTraveling;
 	}
 }

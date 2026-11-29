@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[node name="GuestSeats" type="Node2D"]
+
+[node name="Seat1" type="Marker2D" parent="."]
+position = Vector2(272, 470)
+
+[node name="Seat2" type="Marker2D" parent="."]
+position = Vector2(428, 470)
+
+[node name="Seat3" type="Marker2D" parent="."]
+position = Vector2(772, 470)
+
+[node name="Seat4" type="Marker2D" parent="."]
+position = Vector2(928, 470)
+
+[node name="Seat5" type="Marker2D" parent="."]
+position = Vector2(1272, 470)
+
+[node name="Seat6" type="Marker2D" parent="."]
+position = Vector2(1426, 470)
+
+[node name="Seat7" type="Marker2D" parent="."]
+position = Vector2(772, 800)
+
+[node name="Seat8" type="Marker2D" parent="."]
+position = Vector2(928, 800)
+
+[node name="Seat9" type="Marker2D" parent="."]
+position = Vector2(250, 850)
+
+[node name="Seat10" type="Marker2D" parent="."]
+position = Vector2(450, 850)
