@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Events;
+
 /// <summary>
 /// Loads all event files from res://Data/Events/*.json once and validates them.
 /// Broken events are skipped and reported in <see cref="Problems"/> and the Godot output.

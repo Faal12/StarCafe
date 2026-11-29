@@ -64,7 +64,7 @@ Debug: **Strg+Umschalt+E** löst sofort ein Ereignis aus (nicht F8 – das beend
 * **Szenen (`*.tscn`) nur in Godot bearbeiten** und nicht gleichzeitig von zwei Personen ändern, sonst gibt es
   Merge-Konflikte. Menüs und Oberflächen werden bewusst **im Code** gebaut (`Scripts/Ui`), nicht als Szene.
 * Neue Grafiken nur einchecken, wenn das Spiel sie wirklich benutzt. Rohdateien und große Quellbilder bleiben lokal.
-* **Frontend und Backend sind getrennt** (siehe `Docs/Architektur_Front_Back.md`): In `Backend/` darf kein Godot vorkommen. Das Frontend ruft das Backend nur über dessen öffentliche Klassen auf.
+* **Frontend und Backend sind getrennt** (siehe `Docs/Architektur_Front_Back.md`): In `Backend/` darf kein Godot vorkommen. Das Frontend ruft das Backend nur über die Fassade `StarCafeGame.Current` auf (die Dienste dahinter sind `internal`, der Compiler erzwingt es). Neue Backend-Namensräume in `Scripts/GlobalUsings.cs` eintragen.
 * Vor dem Push: Projekt in Godot starten, `dotnet build` im Projektordner und `dotnet test Backend/StarCafe.Core.Tests` müssen ohne Fehler laufen.
 
 ## Demo-Build (Windows)

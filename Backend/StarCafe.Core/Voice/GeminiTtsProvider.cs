@@ -7,6 +7,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 /// <summary>Gemini neural voices (same API key as the dialogue AI). Uses the Interactions endpoint of the TTS models.</summary>
 public sealed class GeminiTtsProvider : ITtsProvider
 {

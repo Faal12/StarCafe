@@ -110,7 +110,7 @@ public partial class BarPanel : CanvasLayer
 
 	private static bool HasDrinkFor(GuestOrder order)
 	{
-		return PlayerState.Inventory.All().Any(s => s.Stack.ItemId == "getraenk" && s.Stack.Get("fuer") == order.GuestId);
+		return StarCafeGame.Current.Inventory.All().Any(s => s.Stack.ItemId == "getraenk" && s.Stack.Get("fuer") == order.GuestId);
 	}
 
 	private void ShowMix()
@@ -198,7 +198,7 @@ public partial class BarPanel : CanvasLayer
 		foreach (IngredientDef ingredient in BarLibrary.Ingredients)
 		{
 			bool limited = !string.IsNullOrEmpty(ingredient.RequiresItem);
-			int have = limited ? PlayerState.Inventory.Count(ingredient.RequiresItem) - _mixer.Ingredients.Count(i => i == ingredient.Id) : int.MaxValue;
+			int have = limited ? StarCafeGame.Current.Inventory.Count(ingredient.RequiresItem) - _mixer.Ingredients.Count(i => i == ingredient.Id) : int.MaxValue;
 			Button tile = Holo.Button("");
 			tile.CustomMinimumSize = new Vector2(140f, 62f);
 			tile.TooltipText = ingredient.Description + (ingredient.Alcohol ? "\n(alkoholisch)" : "");
@@ -321,7 +321,7 @@ public partial class BarPanel : CanvasLayer
 			_result.Text = "Eigenkreation";
 			_result.AddThemeColorOverride("font_color", Holo.Text);
 		}
-		else if (PlayerState.KnowsRecipe(recipe.Id))
+		else if (StarCafeGame.Current.KnowsRecipe(recipe.Id))
 		{
 			_result.Text = "✓ " + recipe.Name;
 			_result.AddThemeColorOverride("font_color", Holo.Accent);
@@ -337,7 +337,7 @@ public partial class BarPanel : CanvasLayer
 	private void RefreshBook()
 	{
 		UiKit.ClearChildren(_book);
-		int known = BarLibrary.Recipes.Count(r => PlayerState.KnowsRecipe(r.Id));
+		int known = BarLibrary.Recipes.Count(r => StarCafeGame.Current.KnowsRecipe(r.Id));
 		_book.AddChild(Holo.Caption($"{known} von {BarLibrary.Recipes.Count} Rezepten entdeckt", 11));
 		foreach (RecipeDef recipe in BarLibrary.Recipes)
 		{
@@ -348,7 +348,7 @@ public partial class BarPanel : CanvasLayer
 			VBoxContainer box = new VBoxContainer();
 			box.AddThemeConstantOverride("separation", 3);
 			card.AddChild(box);
-			if (PlayerState.KnowsRecipe(recipe.Id))
+			if (StarCafeGame.Current.KnowsRecipe(recipe.Id))
 			{
 				HBoxContainer head = new HBoxContainer();
 				Label name = Holo.Text_(recipe.Name, 16, Holo.Accent);
@@ -380,7 +380,7 @@ public partial class BarPanel : CanvasLayer
 		{
 			return;
 		}
-		if (!PlayerState.Inventory.HasFreeSlot)
+		if (!StarCafeGame.Current.Inventory.HasFreeSlot)
 		{
 			_message.Text = "Kein Platz auf dem Tablett (Inventar voll).";
 			return;
@@ -390,18 +390,18 @@ public partial class BarPanel : CanvasLayer
 			IngredientDef ingredient = BarLibrary.Ingredient(id);
 			if (!string.IsNullOrEmpty(ingredient?.RequiresItem))
 			{
-				PlayerState.Inventory.TryRemove(ingredient.RequiresItem);
+				StarCafeGame.Current.Inventory.TryRemove(ingredient.RequiresItem);
 			}
-			int cost = Economy.IngredientCost(ingredient);
+			int cost = StarCafeGame.Current.IngredientCost(ingredient);
 			if (cost > 0)
 			{
-				PlayerState.AddCredits(-cost, "Einkauf: " + ingredient.Name);
+				StarCafeGame.Current.AddCredits(-cost, "Einkauf: " + ingredient.Name);
 			}
 		}
 		RecipeDef recipe = _mixer.Recipe;
-		bool isNew = recipe != null && PlayerState.LearnRecipe(recipe);
+		bool isNew = recipe != null && StarCafeGame.Current.LearnRecipe(recipe);
 		ItemStack drink = _mixer.MakeDrink(_selectedOrder);
-		PlayerState.Inventory.TryAdd(drink);
+		StarCafeGame.Current.Inventory.TryAdd(drink);
 		_message.Text = (isNew ? "Neues Rezept: " + recipe.Name + "! " : "") + drink.DisplayName + " steht auf dem Tablett" + (_selectedOrder != null ? " – für " + _selectedOrder.GuestName + "." : ".");
 		if (isNew)
 		{

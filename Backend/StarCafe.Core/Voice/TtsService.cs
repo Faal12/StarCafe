@@ -7,6 +7,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 public sealed record VoiceInfo(string Id, string Name, string Language);
 
 /// <summary>A line of speech that is ready to play. Wav is null for the Windows system voice, which speaks by itself.</summary>

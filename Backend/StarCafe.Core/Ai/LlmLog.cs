@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Ai;
+
 public enum LlmLogKind
 {
 	Anfrage,

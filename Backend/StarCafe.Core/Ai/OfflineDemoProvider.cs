@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Ai;
+
 public sealed class OfflineDemoProvider : ILlmProvider
 {
     private const int FakeLatencyMs = 350;

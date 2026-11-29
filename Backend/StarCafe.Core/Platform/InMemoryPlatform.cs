@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace StarCafe.Core.Platform;
+
 /// <summary>Platform without any engine: files live in memory, the log is collected. For tests and tools.</summary>
 public sealed class InMemoryPlatform : IPlatform
 {

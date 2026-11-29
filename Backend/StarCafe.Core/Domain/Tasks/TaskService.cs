@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Tasks;
+
 // EventTaskDef and TaskStep live in Backend/StarCafe.Core/Domain/Tasks/TaskModels.cs.
 
 /// <summary>A running task: steps, timer, success/failure.</summary>
@@ -63,7 +65,7 @@ public abstract class GameTask
 }
 
 /// <summary>Runs at most one task at a time and turns its result into the event's final outcome.</summary>
-public static class TaskService
+internal static class TaskService
 {
 	public static GameTask Active { get; private set; }
 

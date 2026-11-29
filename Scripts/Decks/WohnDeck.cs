@@ -39,10 +39,10 @@ public partial class WohnDeck : Node2D
 		DeckBuilder.Block(this, new Rect2(1270f, 2100f, 90f, 120f), new Color(0.3f, 0.32f, 0.36f), "SPIND", labelSize: 10);
 		DeckBuilder.Block(this, new Rect2(1060f, 2140f, 180f, 110f), new Color(0.32f, 0.4f, 0.55f), "BETT", labelSize: 12);
 		Interactable bed = DeckBuilder.Use(this, BedSpot, "[E] Schlafen (Schicht beenden)", 75f);
-		bed.IsAvailable = () => !TaskService.IsActive;
+		bed.IsAvailable = () => !StarCafeGame.Current.IsTaskActive;
 		bed.Used += () =>
 		{
-			GameSession.EndShift();
+			StarCafeGame.Current.EndShift();
 		};
 		DeckBuilder.Glow(this, new Vector2(1150f, 2250f), new Color(1f, 0.8f, 0.55f), 3f, 0.6f);
 	}

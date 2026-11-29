@@ -42,12 +42,12 @@ public partial class WorldStage : Node2D
 
 	public override void _EnterTree()
 	{
-		WorldService.State.Changed += OnChanged;
+		StarCafeGame.Current.World.Changed += OnChanged;
 	}
 
 	public override void _ExitTree()
 	{
-		WorldService.State.Changed -= OnChanged;
+		StarCafeGame.Current.World.Changed -= OnChanged;
 	}
 
 	public override void _Process(double delta)
@@ -57,7 +57,7 @@ public partial class WorldStage : Node2D
 		{
 			return;
 		}
-		while (WorldService.State.TryTakeAnimation(out WorldAnimation animation))
+		while (StarCafeGame.Current.World.TryTakeAnimation(out WorldAnimation animation))
 		{
 			Play(animation);
 		}
@@ -88,7 +88,7 @@ public partial class WorldStage : Node2D
 	private void Sync(bool animate)
 	{
 		HashSet<string> wanted = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
-		foreach (WorldItem item in WorldService.State.Items)
+		foreach (WorldItem item in StarCafeGame.Current.World.Items)
 		{
 			wanted.Add(item.Id);
 			if (_shown.TryGetValue(item.Id, out var shown))

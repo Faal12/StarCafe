@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Bar;
+
 // Loader for the bar data (res://Data/Bar/*.json). The pure data types live in Backend/StarCafe.Core/Domain/Bar/BarModels.cs.
 
 /// <summary>Loads and validates the bar data once.</summary>

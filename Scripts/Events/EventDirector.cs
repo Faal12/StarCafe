@@ -3,7 +3,7 @@ using Godot;
 
 /// <summary>
 /// Lives in the tavern scene. At the start of every shift it plans a few events
-/// (see <see cref="EventService.EventsPerShift"/>) and triggers them after a delay,
+/// (see <see cref="StarCafeGame.EventsPerShift"/>) and triggers them after a delay,
 /// whenever no dialogue, menu or other event is open.
 /// Debug builds: Ctrl+Shift+E (action "debug_event") triggers a random event immediately (ignores cooldowns).
 /// </summary>
@@ -107,6 +107,6 @@ public partial class EventDirector : Node
 	private bool IsBusy()
 	{
 		// No events while a task runs, below deck, or during the elevator ride.
-		return EventPanel.IsOpen || DialogueController.IsOpen || GetTree().Paused || TaskService.IsActive || !DeckManager.InTavern || DeckManager.IsTraveling;
+		return EventPanel.IsOpen || DialogueController.IsOpen || GetTree().Paused || StarCafeGame.Current.IsTaskActive || !DeckManager.InTavern || DeckManager.IsTraveling;
 	}
 }

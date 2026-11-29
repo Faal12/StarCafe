@@ -43,7 +43,7 @@ public partial class PauseMenu : CanvasLayer
 
 	private void Open()
 	{
-		_dateLabel.Text = GameSession.DescribeDate();
+		_dateLabel.Text = StarCafeGame.Current.DescribeDate();
 		_root.Visible = true;
 		GetTree().Paused = true;
 		_resumeButton.GrabFocus();
@@ -120,7 +120,7 @@ public partial class PauseMenu : CanvasLayer
 	private void OnEndShiftPressed()
 	{
 		Close();
-		GameSession.EndShift();
+		StarCafeGame.Current.EndShift();
 	}
 
 	private void OnToLauncherPressed()

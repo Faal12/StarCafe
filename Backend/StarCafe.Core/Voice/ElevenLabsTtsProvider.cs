@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 /// <summary>
 /// Cloud voices from ElevenLabs. There is no fixed voice list: each slot takes a voice ID from the account.
 /// Note: written against the public API documentation, not yet tried with a real key.

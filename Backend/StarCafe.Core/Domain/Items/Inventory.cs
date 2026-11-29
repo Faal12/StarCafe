@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Items;
+
 // Pure item data (ItemDef, ItemFile) lives in Backend/StarCafe.Core/Domain/Items/ItemModels.cs.
 
 public static class ItemLibrary

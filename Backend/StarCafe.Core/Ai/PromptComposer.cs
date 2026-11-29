@@ -1,5 +1,7 @@
 using System.Text;
 
+namespace StarCafe.Core.Ai;
+
 public static class PromptComposer
 {
     public static string Compose(IPersona persona)

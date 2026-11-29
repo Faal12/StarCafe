@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Items;
+
 /// <summary>Item definition from res://Data/Items/items.json.</summary>
 public sealed class ItemDef
 {

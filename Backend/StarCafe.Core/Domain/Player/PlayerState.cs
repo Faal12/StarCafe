@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace StarCafe.Core.Domain.Session;
+
 /// <summary>
 /// Something the player did that the world may remember later ("Gedächtnis", phase 4):
 /// served a drink, let a guest wait, spilled a tray, stole, lied, fought …
@@ -43,7 +45,7 @@ public sealed class PlayerSnapshot
 }
 
 /// <summary>Credits, inventory, known recipes and the deed log of the player.</summary>
-public static class PlayerState
+internal static class PlayerState
 {
 	public const int StartCredits = 50;
 

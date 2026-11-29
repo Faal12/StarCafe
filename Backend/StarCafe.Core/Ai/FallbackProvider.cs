@@ -1,5 +1,7 @@
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Ai;
+
 public sealed class FallbackProvider : ILlmProvider
 {
     private readonly ILlmProvider _primary;

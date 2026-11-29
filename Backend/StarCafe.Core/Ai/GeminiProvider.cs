@@ -8,6 +8,8 @@ using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Ai;
+
 public sealed class GeminiProvider : ILlmProvider
 {
     private static readonly System.Net.Http.HttpClient _httpClient =

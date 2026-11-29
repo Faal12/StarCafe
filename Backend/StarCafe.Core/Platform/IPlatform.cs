@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Platform;
+
 /// <summary>
 /// Everything the backend needs from the outside world. The Godot project implements it
 /// (Scripts/Platform/GodotPlatform.cs); tests use <see cref="InMemoryPlatform"/>.

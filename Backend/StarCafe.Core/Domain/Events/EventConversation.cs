@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Domain.Events;
+
 /// <summary>One step of an event conversation: what the speaker says and, if reached, the outcome.</summary>
 public sealed record ConversationStep(string SpeakerLine, EventOutcomeDef Outcome, string Notice);
 

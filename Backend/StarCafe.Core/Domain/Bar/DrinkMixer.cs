@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
+namespace StarCafe.Core.Domain.Bar;
+
 /// <summary>What a guest ordered (one order per guest).</summary>
 public sealed class GuestOrder
 {

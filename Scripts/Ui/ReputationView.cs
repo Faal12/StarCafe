@@ -7,12 +7,12 @@ public partial class ReputationView : VBoxContainer
 
 	public override void _EnterTree()
 	{
-		ReputationService.State.Changed += Rebuild;
+		StarCafeGame.Current.Reputation.Changed += Rebuild;
 	}
 
 	public override void _ExitTree()
 	{
-		ReputationService.State.Changed -= Rebuild;
+		StarCafeGame.Current.Reputation.Changed -= Rebuild;
 	}
 
 	public override void _Ready()
@@ -25,7 +25,7 @@ public partial class ReputationView : VBoxContainer
 	private void Rebuild()
 	{
 		UiKit.ClearChildren(this);
-		ReputationState state = ReputationService.State;
+		ReputationState state = StarCafeGame.Current.Reputation;
 
 		AddChild(UiKit.Header("Gastrecht"));
 		AddChild(BuildGastrechtRow(state));

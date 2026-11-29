@@ -17,8 +17,8 @@ public sealed class GodotPlatform : IPlatform
 		GamePlatform.Install(new GodotPlatform());
 
 		// Frontend parts the backend calls through events and registries.
-		TaskService.Register("generator", () => new GeneratorTask());
-		TaskService.OutcomeReached += EventPanel.ShowAftermath;
+		StarCafeGame.RegisterTask("generator", () => new GeneratorTask());
+		StarCafeGame.TaskOutcomeReached += EventPanel.ShowAftermath;
 	}
 
 	public IFileStore Files { get; } = new GodotFiles();

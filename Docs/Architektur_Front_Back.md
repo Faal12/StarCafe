@@ -1,6 +1,6 @@
 # StarCafe – Architektur: Frontend und Backend trennen
 
-> **Status:** Schritt 0 bis 2 sind umgesetzt und gepusht, Schritt 3 ist zur Hälfte umgesetzt (3a: Fassade und Gäste-Simulation, siehe Abschnitt 8). Schritt 4 folgt nach Freigabe durch das Team (Branch `refactor/backend-frontend`, Stand 2026-11-29).
+> **Status:** Schritt 0 bis 2 sind umgesetzt und gepusht, Schritt 3 ist umgesetzt (3a: Fassade und Gäste-Simulation, 3b: Statik hinter die Fassade, Namensräume; siehe Abschnitt 8). Schritt 4 folgt nach Freigabe durch das Team (Branch `refactor/backend-frontend`, Stand 2026-11-29).
 > **Neue Regel für alle:** Das Spiel besteht aus **Backend** (Regeln, Daten, KI) und **Frontend** (alles, was man sieht und hört).
 > Beide werden getrennt entwickelt, damit das Frontend (Godot-Szenen, Oberfläche, Grafik) parallel zum Backend arbeiten kann,
 > ohne sich gegenseitig die Dateien zu überschreiben.
@@ -137,8 +137,14 @@ public sealed class StarCafeGame
 `GuestSimulation` meldet dem Frontend über Ereignisse, was zu zeichnen ist (`GuestArrived`, `GuestChanged`, `GuestLeft`);
 das Frontend meldet zurück, was passiert ist (`Seated`, `AcceptOrder`, `Serve`). Die Figur (`Guest`) kennt keine Regeln mehr.
 
-**Noch offen (Schritt 3b):** Die Fassade reicht heute an die statischen Dienste (`GameSession`, `PlayerState` …) weiter, weil 21 UI-Dateien sie noch direkt aufrufen.
-Wenn diese Dateien auf die Fassade umgestellt sind, werden die Dienste in die Fassade hineingezogen und der Konstruktor bekommt die `IPlatform` (Zielbild: `new StarCafeGame(platform)`).
+**Schritt 3b (erledigt):** Die Dienste mit Spielzustand (`GameSession`, `PlayerState`, `ReputationService`, `WorldService`, `EventService`, `TaskService`, `Economy`) sind jetzt `internal`.
+Das Godot-Projekt kann sie nicht mehr aufrufen, der Compiler meldet es; alles läuft über `StarCafeGame` (Tests dürfen per `InternalsVisibleTo` dahinter schauen).
+Weiterhin öffentlich, weil sie Katalog oder Einstellung sind und keinen Spielstand halten: `BarLibrary`, `ItemLibrary`, `EventLibrary` (Daten aus `Data/*.json`),
+`GameSettings`, `LauncherConfig`, `TtsService`, `VoiceQueue`, `LlmProviderFactory`, `FlokiAdvisor`, `EventConversation`. Sie gehen später (Schritt 5, falls gewünscht) ebenfalls in die Fassade.
+Offen bleibt das Zielbild `new StarCafeGame(platform)` statt `StarCafeGame.Current`: Die Dienste sind noch statisch, also gibt es nur ein Spiel pro Prozess.
+
+**Namensräume:** `StarCafe.Core` (Fassade), `.Platform`, `.Ai`, `.Voice`, `.Domain.Bar | Items | Tasks | Events | Reputation | Calendar | World | Session | Money | Guests | Settings`.
+Die Dateien `Backend/StarCafe.Core/GlobalUsings.cs`, `Scripts/GlobalUsings.cs` und `Backend/StarCafe.Core.Tests/GlobalUsings.cs` machen sie überall sichtbar; neue Namensräume dort eintragen.
 
 ## 6. Zuständigkeiten
 
@@ -171,7 +177,7 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 * `StarCafeGame`: die Fassade (siehe 5.2)
 * `Platform`: `IPlatform` (alle Schnittstellen), `GamePlatform`, `InMemoryPlatform`, `ConfigIo`
 
-Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieben werden muss. Namensräume folgen in Schritt 3b.
+Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieben werden muss. Namensräume siehe 5.2.
 
 ### 7.2 Bewusst im Frontend geblieben (haben Knoten, Physik oder Szenen)
 
@@ -198,7 +204,7 @@ Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieb
 | **1. Backend-Projekt anlegen** (erledigt) | `Backend/StarCafe.Core`, `ProjectReference` und `<Compile Remove="Backend/**" />` im Godot-Projekt, `Backend/.gdignore`, reine Datentypen aus gemischten Dateien herausgelöst (`BarModels`, `ItemModels`, `TaskModels`, `LlmProviderKind`), 12 Dateien verschoben. Namensräume folgen später (alles liegt noch im globalen Namensraum) | `dotnet build` ohne Fehler, Tavern startet headless |
 | **2. Nähte entkoppeln** (erledigt) | Schnittstellen aus 5.1, `GodotPlatform` im Frontend, alle Dateien ohne Knoten ins Backend, Tests in `Backend/StarCafe.Core.Tests` (inzwischen 24 Tests, laufen ohne Godot: `dotnet test Backend/StarCafe.Core.Tests`) | Backend baut ohne Godot-Referenz; Spiel startet, der Windows-Export startet |
 | **3a. Fassade und Gäste** (erledigt) | `StarCafeGame` als Eingang ins Backend; `GuestSimulation` und `Tray` aus `Guest`, `GuestDirector` und `TrayBalance` ins Backend; `GuestDirector`, `EventDirector` und `BarPanel` nutzen die Fassade | 24 Tests laufen ohne Godot; Gäste bestellen, warten, werden bedient und gehen wie vorher |
-| **3b. Statik ersetzen** | Die übrigen UI-Dateien (21 greifen noch direkt auf `GameSession`, `PlayerState`, `ReputationService`, `WorldService`, `GameSettings`, `TtsService` zu) auf die Fassade umstellen; danach die statischen Dienste in die Fassade hineinziehen; Namensräume | Keine UI-Datei ruft mehr `*Service`/`*State` direkt |
+| **3b. Statik hinter die Fassade** (erledigt) | 16 Frontend-Dateien auf `StarCafeGame` umgestellt; Dienste mit Spielzustand `internal`; Namensräume | Der Compiler verbietet dem Frontend den Zugriff auf `*Service`/`*State`; Export-Build startet |
 | **4. Szenen teilen** | `Tavern.tscn` → `Scenes/Tavern.tscn`, `Decks/…`; Oberfläche schrittweise aus Code in Szenen + `Theme.tres` | Hauke kann Oberfläche im Editor bearbeiten |
 
 Jeder Schritt ist ein eigener Pull Request und endet mit „Spiel startet, Build ohne Fehler, Tests grün“.

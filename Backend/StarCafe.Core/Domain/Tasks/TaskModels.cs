@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Tasks;
+
 /// <summary>
 /// An outcome of a conversation can start a task (JSON "task" in an outcome):
 /// { "id": "generator", "title": "Strom wiederherstellen", "timeLimit": 150,

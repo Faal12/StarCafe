@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Events;
+
 // Data model for events. Filled from res://Data/Events/*.json (see Data/Events/README.md).
 // Property names map to camelCase JSON keys (case-insensitive).
 //

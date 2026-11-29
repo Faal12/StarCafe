@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Bar;
+
 // Data for the bar mini-game, loaded from res://Data/Bar/*.json (see Data/Bar/README.md).
 
 /// <summary>Taste profile of a drink: three axes.</summary>

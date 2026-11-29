@@ -1,5 +1,7 @@
 using System;
 
+namespace StarCafe.Core.Domain.Reputation;
+
 public enum Faction
 {
 	Imperium,

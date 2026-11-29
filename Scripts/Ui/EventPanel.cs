@@ -143,7 +143,7 @@ public partial class EventPanel : CanvasLayer
 		VoiceQueue.Enqueue(LauncherConfig.NarratorSlot, def.Text);
 		AppendSpeaker(def.Opening);
 		VoiceQueue.Enqueue(def.Speaker.Name, def.Opening);
-		if (!string.IsNullOrWhiteSpace(def.Floki) && EventService.ShouldFlokiComment())
+		if (!string.IsNullOrWhiteSpace(def.Floki) && StarCafeGame.Current.ShouldFlokiComment())
 		{
 			SayFloki(def.Floki);
 		}
@@ -285,7 +285,7 @@ public partial class EventPanel : CanvasLayer
 
 	private void ShowResolution(EventOutcomeDef outcome)
 	{
-		EventResolution resolution = EventService.Resolve(_conversation.Def, outcome);
+		EventResolution resolution = StarCafeGame.Current.ResolveEvent(_conversation.Def, outcome);
 		foreach (Node child in _outcomeList.GetChildren())
 		{
 			if (child is Label label)
@@ -380,7 +380,7 @@ public partial class EventPanel : CanvasLayer
 		_pendingTask = null;
 		if (task.HasValue)
 		{
-			TaskService.Start(task.Value.Def, task.Value.Task);
+			StarCafeGame.Current.StartTask(task.Value.Def, task.Value.Task);
 		}
 		Action onClosed = _onClosed;
 		_onClosed = null;

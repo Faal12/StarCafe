@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 /// <summary>
 /// Plays voice lines one after another (narrator, speaker, Floki …) instead of cutting each other off.
 /// Lines are synthesized as soon as they are queued, so the next one is usually ready when the

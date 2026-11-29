@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 public enum TtsProviderKind
 {
 	Piper,

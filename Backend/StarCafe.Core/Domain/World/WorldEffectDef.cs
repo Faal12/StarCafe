@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.World;
+
 /// <summary>
 /// One consequence of an event outcome in the tavern (JSON: "world": [ ... ]).
 /// Types:

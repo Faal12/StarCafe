@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Settings;
+
 public enum CommentFrequency { Aus, Selten, Normal, Oft }
 public enum HumorHardness { Mild, Normal, Hart }
 public enum ViolenceLevel { Angedeutet, Normal }

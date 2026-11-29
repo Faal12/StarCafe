@@ -1,5 +1,7 @@
 using System;
 
+namespace StarCafe.Core.Domain.Session;
+
 /// <summary>What the player sees after ending a shift.</summary>
 public sealed record ShiftSummary(ShiftEnd Time, int Week, int DaysUntilConjunction, bool StandingChanged, bool Saved);
 
@@ -7,7 +9,7 @@ public sealed record ShiftSummary(ShiftEnd Time, int Week, int DaysUntilConjunct
 /// The running game: the calendar, the reputation, ending a shift and the autosave.
 /// Static like the other services, so scenes can come and go.
 /// </summary>
-public static class GameSession
+internal static class GameSession
 {
 	private const string AutosavePath = "user://autosave.json";
 

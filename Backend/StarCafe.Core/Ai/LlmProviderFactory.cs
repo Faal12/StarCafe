@@ -1,3 +1,5 @@
+namespace StarCafe.Core.Ai;
+
 public static class LlmProviderFactory
 {
     // Built per request so changes in the launcher apply to the very next message.

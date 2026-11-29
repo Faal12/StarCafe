@@ -1,5 +1,7 @@
 using System;
 
+namespace StarCafe.Core.Platform;
+
 /// <summary>
 /// Holds the platform the backend runs on. The Godot project installs its own at start-up;
 /// without one, an in-memory platform is used, so the backend also works in tests.

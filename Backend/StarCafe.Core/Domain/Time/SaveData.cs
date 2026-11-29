@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
+namespace StarCafe.Core.Domain.Calendar;
+
 public sealed class EventSnapshot
 {
 	public string Subject { get; set; }

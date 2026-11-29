@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Reputation;
+
 public enum ReputationLevel
 {
 	Feind,
@@ -342,7 +344,7 @@ public sealed class ReputationState
 	}
 }
 
-public static class ReputationService
+internal static class ReputationService
 {
 	public static readonly ReputationState State = new();
 }

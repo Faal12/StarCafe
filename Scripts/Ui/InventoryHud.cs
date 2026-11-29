@@ -10,11 +10,11 @@ public partial class SlotControl : PanelContainer
 
 	public override Variant _GetDragData(Vector2 atPosition)
 	{
-		if (PlayerState.Inventory[SlotIndex] == null)
+		if (StarCafeGame.Current.Inventory[SlotIndex] == null)
 		{
 			return default;
 		}
-		Control preview = Holo.ItemIcon(PlayerState.Inventory[SlotIndex], 40f);
+		Control preview = Holo.ItemIcon(StarCafeGame.Current.Inventory[SlotIndex], 40f);
 		preview.Modulate = new Color(1f, 1f, 1f, 0.8f);
 		SetDragPreview(preview);
 		return SlotIndex;
@@ -27,7 +27,7 @@ public partial class SlotControl : PanelContainer
 
 	public override void _DropData(Vector2 atPosition, Variant data)
 	{
-		PlayerState.Inventory.Swap(data.AsInt32(), SlotIndex);
+		StarCafeGame.Current.Inventory.Swap(data.AsInt32(), SlotIndex);
 	}
 
 	public override void _GuiInput(InputEvent @event)
@@ -89,16 +89,16 @@ public partial class InventoryHud : CanvasLayer
 
 	public override void _EnterTree()
 	{
-		PlayerState.Inventory.Changed += Refresh;
-		PlayerState.CreditsChanged += OnCredits;
-		PlayerState.RecipeDiscovered += OnRecipe;
+		StarCafeGame.Current.Inventory.Changed += Refresh;
+		StarCafeGame.Current.CreditsChanged += OnCredits;
+		StarCafeGame.Current.RecipeDiscovered += OnRecipe;
 	}
 
 	public override void _ExitTree()
 	{
-		PlayerState.Inventory.Changed -= Refresh;
-		PlayerState.CreditsChanged -= OnCredits;
-		PlayerState.RecipeDiscovered -= OnRecipe;
+		StarCafeGame.Current.Inventory.Changed -= Refresh;
+		StarCafeGame.Current.CreditsChanged -= OnCredits;
+		StarCafeGame.Current.RecipeDiscovered -= OnRecipe;
 		if (_instance == this)
 		{
 			_instance = null;
@@ -139,7 +139,7 @@ public partial class InventoryHud : CanvasLayer
 			int number = (int)key.PhysicalKeycode - (int)Key.Key1;
 			if (!key.CtrlPressed && number >= 0 && number < Inventory.HotbarSize)
 			{
-				PlayerState.Inventory.Selected = number;
+				StarCafeGame.Current.Inventory.Selected = number;
 				GetViewport().SetInputAsHandled();
 			}
 		}
@@ -147,11 +147,11 @@ public partial class InventoryHud : CanvasLayer
 		{
 			if (wheel.ButtonIndex == MouseButton.WheelDown)
 			{
-				PlayerState.Inventory.Selected = (PlayerState.Inventory.Selected + 1) % Inventory.HotbarSize;
+				StarCafeGame.Current.Inventory.Selected = (StarCafeGame.Current.Inventory.Selected + 1) % Inventory.HotbarSize;
 			}
 			else if (wheel.ButtonIndex == MouseButton.WheelUp)
 			{
-				PlayerState.Inventory.Selected = (PlayerState.Inventory.Selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize;
+				StarCafeGame.Current.Inventory.Selected = (StarCafeGame.Current.Inventory.Selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize;
 			}
 		}
 	}
@@ -163,7 +163,7 @@ public partial class InventoryHud : CanvasLayer
 		GetTree().Paused = IsPanelOpen;
 		if (IsPanelOpen)
 		{
-			_detailSlot = PlayerState.Inventory.Selected;
+			_detailSlot = StarCafeGame.Current.Inventory.Selected;
 			Refresh();
 		}
 	}
@@ -302,7 +302,7 @@ public partial class InventoryHud : CanvasLayer
 		{
 			if (i < Inventory.HotbarSize)
 			{
-				PlayerState.Inventory.Selected = i;
+				StarCafeGame.Current.Inventory.Selected = i;
 			}
 			_detailSlot = i;
 			Refresh();
@@ -316,18 +316,18 @@ public partial class InventoryHud : CanvasLayer
 		{
 			return;
 		}
-		_credits.Text = $"₡ {PlayerState.Credits}";
-		_panelCredits.Text = $"₡ {PlayerState.Credits}";
+		_credits.Text = $"₡ {StarCafeGame.Current.Credits}";
+		_panelCredits.Text = $"₡ {StarCafeGame.Current.Credits}";
 		foreach (Node child in _hotbar.GetChildren())
 		{
-			FillSlot((SlotControl)child, highlight: ((SlotControl)child).SlotIndex == PlayerState.Inventory.Selected, showNumber: true);
+			FillSlot((SlotControl)child, highlight: ((SlotControl)child).SlotIndex == StarCafeGame.Current.Inventory.Selected, showNumber: true);
 		}
 		foreach (Node child in _grid.GetChildren())
 		{
 			SlotControl slot = (SlotControl)child;
 			FillSlot(slot, highlight: slot.SlotIndex == _detailSlot, showNumber: slot.SlotIndex < Inventory.HotbarSize);
 		}
-		ItemStack selected = PlayerState.Inventory.SelectedStack;
+		ItemStack selected = StarCafeGame.Current.Inventory.SelectedStack;
 		_selectedName.Text = selected?.DisplayName.ToUpperInvariant() ?? "";
 		FillDetails();
 	}
@@ -341,7 +341,7 @@ public partial class InventoryHud : CanvasLayer
 		slot.AddThemeStyleboxOverride("panel", Holo.Slot(highlight));
 		Control layer = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
 		slot.AddChild(layer);
-		ItemStack stack = PlayerState.Inventory[slot.SlotIndex];
+		ItemStack stack = StarCafeGame.Current.Inventory[slot.SlotIndex];
 		if (stack != null)
 		{
 			Control icon = Holo.ItemIcon(stack, 36f);
@@ -371,7 +371,7 @@ public partial class InventoryHud : CanvasLayer
 	private void FillDetails()
 	{
 		UiKit.ClearChildren(_details);
-		ItemStack stack = _detailSlot >= 0 ? PlayerState.Inventory[_detailSlot] : null;
+		ItemStack stack = _detailSlot >= 0 ? StarCafeGame.Current.Inventory[_detailSlot] : null;
 		if (stack == null)
 		{
 			_details.AddChild(Holo.Caption("Leerer Platz", 12));

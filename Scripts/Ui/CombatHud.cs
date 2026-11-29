@@ -62,19 +62,19 @@ public partial class CombatHud : CanvasLayer
 	{
 		if (!Engine.IsEditorHint())
 		{
-			TaskService.Update(GetTree().Paused ? 0 : delta);
+			StarCafeGame.Current.UpdateTask(GetTree().Paused ? 0 : delta);
 		}
 		PlayerCombat combat = PlayerCombat.Instance;
 		bool covered = DialogueController.IsOpen || EventPanel.IsOpen || BarPanel.IsOpen || OrderPanel.IsOpen;
 		if (combat != null)
 		{
-			bool show = !covered && (DeckManager.Current == DeckManager.Technikdeck || combat.Health < PlayerCombat.MaxHealth || combat.Energy < PlayerCombat.MaxEnergy - 1f || TaskService.IsActive);
+			bool show = !covered && (DeckManager.Current == DeckManager.Technikdeck || combat.Health < PlayerCombat.MaxHealth || combat.Energy < PlayerCombat.MaxEnergy - 1f || StarCafeGame.Current.IsTaskActive);
 			_bars.Visible = show;
 			SetFill(_healthFill, combat.Health / PlayerCombat.MaxHealth);
 			SetFill(_energyFill, combat.Energy / PlayerCombat.MaxEnergy);
 			_healthText.Text = Mathf.CeilToInt(combat.Health).ToString();
 		}
-		GameTask task = TaskService.Active;
+		GameTask task = StarCafeGame.Current.ActiveTask;
 		_taskBox.Visible = task != null && !covered;
 		if (task != null)
 		{

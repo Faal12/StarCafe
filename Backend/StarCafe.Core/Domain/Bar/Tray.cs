@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 
+namespace StarCafe.Core.Domain.Bar;
+
 /// <summary>
 /// Rules of the "Tablett" mini-game: while drinks are on the tray every sudden start, stop or turn adds sloshing,
 /// walking evenly lets it calm down, walking carefully is gentler, and more drinks make the tray touchier.

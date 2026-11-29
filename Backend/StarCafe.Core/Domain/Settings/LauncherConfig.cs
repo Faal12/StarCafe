@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System;
 
+namespace StarCafe.Core.Domain.Settings;
+
 public static class LauncherConfig
 {
 	public const string DefaultGeminiModel = "gemini-3.6-flash";

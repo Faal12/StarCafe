@@ -1,3 +1,5 @@
+namespace StarCafe.Core.Domain.Money;
+
 /// <summary>
 /// PLATZHALTER für die Wirtschaft – bewusst noch nicht aktiv, damit nichts vergessen wird.
 /// Jede Stelle, an der später Geld fließen soll, ruft schon hier an; die Preise sind 0
@@ -11,7 +13,7 @@
 /// - Miete/Liegegebühr am Kreuzweg, Löhne für Personal (Akt II)
 /// - Verkauf von Gegenständen (Wert steht in Data/Items/items.json, "value")
 /// </summary>
-public static class Economy
+internal static class Economy
 {
 	/// <summary>Zutaten kosten Geld beim Mixen. Noch aus.</summary>
 	public const bool IngredientCostsActive = false;

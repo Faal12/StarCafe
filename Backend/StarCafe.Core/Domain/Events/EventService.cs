@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace StarCafe.Core.Domain.Events;
+
 /// <summary>What happened after an outcome was reached, ready to show in the event panel.</summary>
 public sealed record EventResolution(string Result, string EffectsLine, string Floki, bool HasRadio, string WorldLine);
 
 /// <summary>Picks eligible events and applies the effects of a choice.</summary>
-public static class EventService
+internal static class EventService
 {
 	public static readonly EventState State = new EventState();
 

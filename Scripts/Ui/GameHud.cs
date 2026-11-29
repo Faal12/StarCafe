@@ -22,14 +22,14 @@ public partial class GameHud : CanvasLayer
 
 	public override void _EnterTree()
 	{
-		GameSession.Clock.Changed += Refresh;
-		GameSession.ShiftEnded += OnShiftEnded;
+		StarCafeGame.Current.Clock.Changed += Refresh;
+		StarCafeGame.Current.ShiftEnded += OnShiftEnded;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.Clock.Changed -= Refresh;
-		GameSession.ShiftEnded -= OnShiftEnded;
+		StarCafeGame.Current.Clock.Changed -= Refresh;
+		StarCafeGame.Current.ShiftEnded -= OnShiftEnded;
 
 		if (IsShowingShiftEnd)
 			GetTree().Paused = false;
@@ -91,8 +91,8 @@ public partial class GameHud : CanvasLayer
 		if (_date == null)
 			return;
 
-		GameClock clock = GameSession.Clock;
-		_date.Text = GameSession.DescribeDate();
+		GameClock clock = StarCafeGame.Current.Clock;
+		_date.Text = StarCafeGame.Current.DescribeDate();
 
 		if (clock.ConjunctionShift)
 		{
@@ -118,7 +118,7 @@ public partial class GameHud : CanvasLayer
 			: $"\n\nBis zur nächsten Konjunktion: {summary.DaysUntilConjunction} Tage.";
 		if (summary.StandingChanged)
 			text += "\n\nMit der Zeit verblasst manches Ansehen, und alte Wunden heilen.";
-		var ledger = GameSession.LastShiftLedger;
+		var ledger = StarCafeGame.Current.LastShiftLedger;
 		if (ledger.Count > 0)
 		{
 			int income = 0, expenses = 0;
@@ -129,10 +129,10 @@ public partial class GameHud : CanvasLayer
 				else
 					expenses -= entry.Amount;
 			}
-			text += $"\n\nKASSE: Einnahmen ₡{income}" + (expenses > 0 ? $", Ausgaben ₡{expenses}" : "") + $"  ·  Stand ₡{PlayerState.Credits}";
+			text += $"\n\nKASSE: Einnahmen ₡{income}" + (expenses > 0 ? $", Ausgaben ₡{expenses}" : "") + $"  ·  Stand ₡{StarCafeGame.Current.Credits}";
 		}
 
-		var news = GameSession.LastShiftRadio;
+		var news = StarCafeGame.Current.LastShiftRadio;
 		if (GameSettings.RadioEnabled && news.Count > 0)
 		{
 			text += "\n\nGALAKTISCHES RADIO";
@@ -152,6 +152,6 @@ public partial class GameHud : CanvasLayer
 	{
 		_shiftEndScreen.Visible = false;
 		GetTree().Paused = false;
-		GameSession.BeginShift();
+		StarCafeGame.Current.BeginShift();
 	}
 }

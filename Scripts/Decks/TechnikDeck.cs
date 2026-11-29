@@ -59,7 +59,7 @@ public partial class TechnikDeck : Node2D
 		GeneratorUse = DeckBuilder.Use(this, GeneratorCenter + new Vector2(0f, 110f), "[E] Generator", 80f, new Vector2(0f, -40f));
 		GeneratorUse.Used += () =>
 		{
-			if (!TaskService.IsActive)
+			if (!StarCafeGame.Current.IsTaskActive)
 			{
 				InventoryHud.Toast("Der Generator brummt zufrieden.", Holo.TextDim);
 			}
@@ -73,12 +73,12 @@ public partial class TechnikDeck : Node2D
 		// Toolbox with the pipe wrench.
 		DeckBuilder.Block(this, new Rect2(140f, 3560f, 80f, 50f), new Color(0.65f, 0.3f, 0.18f), "WERKZEUG", labelSize: 9);
 		Interactable toolbox = DeckBuilder.Use(this, new Vector2(180f, 3650f), "[E] Werkzeugkiste", 70f);
-		toolbox.IsAvailable = () => !WorldService.State.HasFlag("rohrzange_genommen");
+		toolbox.IsAvailable = () => !StarCafeGame.Current.World.HasFlag("rohrzange_genommen");
 		toolbox.Used += () =>
 		{
-			if (PlayerState.Inventory.TryAdd(new ItemStack { ItemId = "rohrzange" }))
+			if (StarCafeGame.Current.Inventory.TryAdd(new ItemStack { ItemId = "rohrzange" }))
 			{
-				WorldService.State.Apply(new WorldEffectDef { Type = "flag", Id = "rohrzange_genommen" }, GameSession.Clock.Week);
+				StarCafeGame.Current.World.Apply(new WorldEffectDef { Type = "flag", Id = "rohrzange_genommen" }, StarCafeGame.Current.Clock.Week);
 				InventoryHud.Toast("Rohrzange genommen – Werkzeug und Waffe.", Holo.Accent);
 				VoiceQueue.Enqueue(FlokiAdvisor.Name, "Eine Rohrzange. Repariert Rohre. Und Meinungen.");
 			}
@@ -100,7 +100,7 @@ public partial class TechnikDeck : Node2D
 		Interactable door = DeckBuilder.Use(this, new Vector2(900f, 3950f), "[E] Versiegelte Tür", 70f);
 		door.Used += () =>
 		{
-			bool seal = WorldService.State.HasFlag("spant_geoeffnet");
+			bool seal = StarCafeGame.Current.World.HasFlag("spant_geoeffnet");
 			InventoryHud.Toast(seal ? "Das Lerchen-Siegel passt in die Vertiefung … aber das Schloss klemmt noch." : "Versiegelt. In der Mitte eine Vertiefung in Form einer Lerche.", Holo.Strong);
 			VoiceQueue.Enqueue(FlokiAdvisor.Name, seal ? "Das Siegel passt! Jetzt fehlt nur noch … alles andere." : "Die Tür. Mein Lieblingsrätsel. Ich hasse sie.");
 		};

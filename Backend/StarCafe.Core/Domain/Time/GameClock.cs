@@ -1,5 +1,7 @@
 using System;
 
+namespace StarCafe.Core.Domain.Calendar;
+
 /// <summary>What happened when a shift ended.</summary>
 public sealed record ShiftEnd(int OldDay, int NewDay, bool ConjunctionStarts);
 

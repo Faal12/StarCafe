@@ -1,5 +1,7 @@
 using System;
 
+namespace StarCafe.Core.Platform;
+
 /// <summary>Reads typed, range-checked values from a settings file.</summary>
 public static class ConfigIo
 {

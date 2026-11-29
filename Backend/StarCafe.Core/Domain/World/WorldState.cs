@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace StarCafe.Core.Domain.World;
+
 /// <summary>A prop or character currently placed in the tavern (saved with the game).</summary>
 public sealed class WorldItem
 {
@@ -192,7 +194,7 @@ public sealed class WorldState
 }
 
 /// <summary>The one world state of the running game.</summary>
-public static class WorldService
+internal static class WorldService
 {
 	public static readonly WorldState State = new WorldState();
 }

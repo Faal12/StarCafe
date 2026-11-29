@@ -7,6 +7,8 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Voice;
+
 /// <summary>
 /// Offline neural voices through the Piper command line program.
 /// Files live in ./voices (piper/piper.exe and models/*.onnx), fetched by Tools/get_voices.py.

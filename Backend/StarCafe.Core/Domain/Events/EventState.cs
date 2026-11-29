@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+namespace StarCafe.Core.Domain.Events;
+
 /// <summary>A line for the Galactic Radio.</summary>
 public sealed class RadioNews
 {

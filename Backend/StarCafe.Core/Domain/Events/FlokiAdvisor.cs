@@ -2,6 +2,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+namespace StarCafe.Core.Domain.Events;
+
 /// <summary>
 /// Floki listens to event conversations through the headset. He comments on his own
 /// (frequency from the "Kommentare" setting) or gives a hint when the player asks.

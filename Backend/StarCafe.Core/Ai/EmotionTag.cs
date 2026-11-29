@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 
+namespace StarCafe.Core.Ai;
+
 /// <summary>
 /// The AI starts each reply with a mood tag like "[genervt]". This splits it off
 /// so the tag drives the portrait and never shows up in text or speech.
