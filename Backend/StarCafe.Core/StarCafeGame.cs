@@ -34,6 +34,12 @@ public sealed class StarCafeGame
 
 	// ---- state (read) ----
 
+	/// <summary>The house rules in force this week (the rule book on the counter shows them).</summary>
+	public IReadOnlyList<HouseRule> ActiveHouseRules => HouseRules.Active(Clock.Week);
+
+	/// <summary>What happened at the bar in the running (or just ended) shift.</summary>
+	public BarShiftStats BarStats => Guests.Stats;
+
 	public GameClock Clock => GameSession.Clock;
 
 	public ReputationState Reputation => ReputationService.State;

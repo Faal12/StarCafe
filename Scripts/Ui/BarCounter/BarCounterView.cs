@@ -27,7 +27,8 @@ public partial class BarCounterView : CanvasLayer
 	public const float ShelfLeft = 40f;
 	public const float ShelfRight = 740f;
 	public const float CounterTop = 540f;
-	public static readonly Rect2 SinkRect = new Rect2(950f, 500f, 90f, 40f);
+	/// <summary>The sink is at the far left, away from the serving glass on the right: serving can no longer end in the sink by accident.</summary>
+	public static readonly Rect2 SinkRect = new Rect2(300f, 500f, 90f, 40f);
 	public static readonly Vector2 BurnerPos = new Vector2(720f, CounterTop);
 	public static readonly Vector2 GlassPos = new Vector2(1090f, CounterTop - 36f);
 
@@ -46,6 +47,18 @@ public partial class BarCounterView : CanvasLayer
 	public DrinkMixer Mixer { get; } = new DrinkMixer();
 
 	public GuestOrder SelectedOrder { get; private set; }
+
+	/// <summary>The prop under the mouse (gets a white ring), null while something is held.</summary>
+	public BarProp Hovered { get; private set; }
+
+	/// <summary>The prop in your hand.</summary>
+	public BarProp HeldProp => _held;
+
+	/// <summary>The drink in the shaker would break a house rule for the guest of the selected slip (shaker glows red).</summary>
+	public bool MixBreaksRule { get; private set; }
+
+	/// <summary>Plays a bar sound (see <see cref="BarSfx"/>).</summary>
+	public void Sfx(BarSfx.Kind kind, float volume = 1f, float pitch = 1f) => BarSfx.Play(this, kind, volume, pitch);
 
 	/// <summary>Shaker sits on the burner and heats up (for the backdrop flames).</summary>
 	public bool Heating { get; private set; }
@@ -71,6 +84,7 @@ public partial class BarCounterView : CanvasLayer
 	private Label _bookRight;
 	private Label _bookPage;
 	private int _bookIndex;
+	private bool _rulesMode;
 
 	private BarProp _held;
 	private Vector2 _mouse;
@@ -87,6 +101,22 @@ public partial class BarCounterView : CanvasLayer
 	private float _lastSign;
 	private ulong _lastFlipMs;
 	private string _blockedMessage;
+	private float _glugTimer;
+	private float _steamTimer;
+	private float _frostTimer;
+	private Label _helpLabel;
+
+	// the four places to look at (BarSpot) and the bar that switches between them
+	private Control _viewHost;
+	private Control _tresenView;
+	private ShelfView _shelfView;
+	private BoardView _boardView;
+	private WindowView _windowView;
+	private readonly Dictionary<BarSpot, Button> _tabButtons = new();
+	private Label _title;
+	private PanelContainer _chip;
+	private Label _chipLabel;
+	private BarSpot _spot = BarSpot.Tresen;
 
 	public override void _Ready()
 	{
@@ -124,6 +154,7 @@ public partial class BarCounterView : CanvasLayer
 		BuildWorld();
 		_root.Visible = true;
 		_book.Visible = false;
+		SwitchTo(BarSpot.Tresen, instant: true);
 		SetPlayerFree(false);
 		_messageLabel.Text = "Zieh die Flaschen mit der Maus. Esc: zurück in den Schankraum.";
 		_root.Modulate = new Color(1f, 1f, 1f, 0f);
@@ -158,6 +189,25 @@ public partial class BarCounterView : CanvasLayer
 
 	public override void _Input(InputEvent @event)
 	{
+		if (IsOpen && !_book.Visible && @event is InputEventKey { Pressed: true, Echo: false } key)
+		{
+			BarSpot? target = key.Keycode switch
+			{
+				Key.Key1 => BarSpot.Tresen,
+				Key.Key2 => BarSpot.Regal,
+				Key.Key3 => BarSpot.Brett,
+				Key.Key4 => BarSpot.Fenster,
+				Key.Left or Key.A => (BarSpot)Mathf.Max(0, (int)_spot - 1),
+				Key.Right or Key.D => (BarSpot)Mathf.Min(3, (int)_spot + 1),
+				_ => null,
+			};
+			if (target.HasValue)
+			{
+				SwitchTo(target.Value);
+				GetViewport().SetInputAsHandled();
+				return;
+			}
+		}
 		if (!IsOpen || !@event.IsActionPressed("ui_cancel"))
 		{
 			return;
@@ -210,7 +260,6 @@ public partial class BarCounterView : CanvasLayer
 		Add(_shaker, new Vector2(860f, CounterTop - 54f));
 		Add(IceBucketProp.Create(), new Vector2(570f, CounterTop - 28f));
 		Add(SpoonProp.Create(), new Vector2(640f, CounterTop - 47f));
-		Add(RecipeBookProp.Create(), new Vector2(410f, CounterTop - 18f));
 		List<GuestOrder> orders = StarCafeGame.Current.Guests.OpenOrders.ToList();
 		orders.Insert(0, null);
 		for (int i = 0; i < orders.Count; i++)
@@ -241,7 +290,7 @@ public partial class BarCounterView : CanvasLayer
 
 	private void OnContainerInput(InputEvent @event)
 	{
-		if (!IsOpen || _book.Visible)
+		if (!IsOpen || _book.Visible || _spot != BarSpot.Tresen)
 		{
 			return;
 		}
@@ -266,6 +315,25 @@ public partial class BarCounterView : CanvasLayer
 		}
 	}
 
+	/// <summary>The topmost prop at a point of the counter view, or null.</summary>
+	private BarProp PropAt(Vector2 point)
+	{
+		if (_world == null)
+		{
+			return null;
+		}
+		PhysicsPointQueryParameters2D query = new PhysicsPointQueryParameters2D { Position = point, CollideWithBodies = true, CollideWithAreas = false };
+		BarProp best = null;
+		foreach (Godot.Collections.Dictionary hit in _world.World2D.DirectSpaceState.IntersectPoint(query, 16))
+		{
+			if (hit["collider"].AsGodotObject() is BarProp prop && (best == null || prop.ZIndex > best.ZIndex))
+			{
+				best = prop;
+			}
+		}
+		return best;
+	}
+
 	private void Pick()
 	{
 		_pickPending = false;
@@ -287,6 +355,7 @@ public partial class BarCounterView : CanvasLayer
 			return;
 		}
 		_held = best;
+		Sfx(BarSfx.Kind.Tick, 0.7f, 0.9f + 0.2f * GD.Randf());
 		_held.Held = true;
 		_held.ZIndex = _z++;
 		_held.Sleeping = false;
@@ -304,6 +373,7 @@ public partial class BarCounterView : CanvasLayer
 			return;
 		}
 		BarProp prop = _held;
+		Sfx(BarSfx.Kind.Drop, 0.6f, 0.9f + 0.2f * GD.Randf());
 		_held.Held = false;
 		_held.TiltTarget = 0f;
 		_held = null;
@@ -327,6 +397,7 @@ public partial class BarCounterView : CanvasLayer
 		{
 			Pick();
 		}
+		Hovered = _held == null && _spot == BarSpot.Tresen ? PropAt(_mouse) : null;
 		if (_held != null && GodotObject.IsInstanceValid(_held))
 		{
 			Vector2 target = _mouse + _grabOffset;
@@ -386,6 +457,12 @@ public partial class BarCounterView : CanvasLayer
 				return;
 			}
 			_fx.Spawn(bottle.Spout, mouth, new Color(bottle.Liquid, 0.9f));
+			_glugTimer -= dt;
+			if (_glugTimer <= 0f)
+			{
+				_glugTimer = 0.33f;
+				Sfx(BarSfx.Kind.Glug, 0.8f, 0.9f + 0.25f * GD.Randf());
+			}
 			_pourTimer += dt;
 			if (_pourTimer >= PourTime)
 			{
@@ -405,6 +482,12 @@ public partial class BarCounterView : CanvasLayer
 		else
 		{
 			_fx.Spawn(held.Spout, mouth, new Color(0.85f, 0.95f, 1f, 0.95f));
+			_frostTimer -= dt;
+			if (_frostTimer <= 0f)
+			{
+				_frostTimer = 0.06f;
+				_fx.Frost(held.Spout);
+			}
 			_pourTimer += dt;
 			if (_pourTimer >= PourTime)
 			{
@@ -441,9 +524,8 @@ public partial class BarCounterView : CanvasLayer
 		Vector2 pos = shaker.GlobalPosition;
 		float dxGlass = pos.X - GlassPos.X;
 		// The zones must not overlap: sink up to x ≈ 1050, glass to the right of it.
-		float split = SinkRect.End.X + 10f;
-		bool overGlass = pos.X > split && pos.Y < GlassPos.Y - 40f && pos.Y > GlassPos.Y - 320f;
-		bool overSink = pos.X > SinkRect.Position.X - 20f && pos.X <= split && pos.Y < CounterTop - 70f;
+		bool overGlass = Mathf.Abs(dxGlass) < 95f && pos.Y < GlassPos.Y - 40f && pos.Y > GlassPos.Y - 320f;
+		bool overSink = pos.X > SinkRect.Position.X - 25f && pos.X < SinkRect.End.X + 25f && pos.Y < CounterTop - 70f;
 		if (overGlass || overSink)
 		{
 			shaker.TiltTarget = overGlass ? (dxGlass < 0f ? 1.9f : -1.9f) : 2.3f;
@@ -461,10 +543,14 @@ public partial class BarCounterView : CanvasLayer
 			{
 				if (_blockedMessage == null)
 				{
-					_blockedMessage = "Erst zubereiten: schütteln, rühren, Brenner oder Eis.";
+					_blockedMessage = "Erst zubereiten: schütteln, rühren, Platte oder Eis.";
 					_messageLabel.Text = _blockedMessage;
 				}
 				return;
+			}
+			if (!overGlass && _pourTimer == 0f)
+			{
+				_messageLabel.Text = "Das ist die Spüle: hier wird ausgegossen. Zum Servieren den Shaker über das Glas rechts halten.";
 			}
 			_fx.Spawn(shaker.Spout, overGlass ? GlassPos : new Vector2(pos.X, CounterTop), MixColor());
 			_pourTimer += dt;
@@ -526,6 +612,16 @@ public partial class BarCounterView : CanvasLayer
 			_heatedThisVisit = false;
 			return;
 		}
+		_steamTimer -= dt;
+		if (_steamTimer <= 0f)
+		{
+			_steamTimer = 0.07f;
+			_fx.Steam(_shaker.GlobalPosition + new Vector2(0f, -60f));
+		}
+		if (_heatTimer == 0f)
+		{
+			Sfx(BarSfx.Kind.Sizzle, 0.7f);
+		}
 		_heatTimer += dt;
 		if (_heatTimer >= HeatTime && !_heatedThisVisit)
 		{
@@ -542,6 +638,8 @@ public partial class BarCounterView : CanvasLayer
 			return;
 		}
 		Mixer.Method = method;
+		Sfx(method switch { "schuetteln" => BarSfx.Kind.Rattle, "erhitzen" => BarSfx.Kind.Sizzle, "ruehren" => BarSfx.Kind.Stir, _ => BarSfx.Kind.Clink }, 0.8f);
+		_fx.Sparkle(at, Holo.Accent, 8);
 		MethodDef def = BarLibrary.Method(method);
 		FloatText((def?.Name ?? method) + "!", at, Holo.Accent);
 		_messageLabel.Text = def?.Description ?? "";
@@ -551,12 +649,16 @@ public partial class BarCounterView : CanvasLayer
 	{
 		GuestOrder order = SelectedOrder != null && StarCafeGame.Current.Guests.OpenOrders.Contains(SelectedOrder) ? SelectedOrder : null;
 		Color color = MixColor();
+		bool breaksRule = MixBreaksRule;
 		MixResult result = BarService.Finish(Mixer, order);
 		_messageLabel.Text = result.Message;
 		if (!result.Ok)
 		{
+			Sfx(BarSfx.Kind.Buzz, 0.7f);
 			return;
 		}
+		Sfx(breaksRule ? BarSfx.Kind.Buzz : BarSfx.Kind.Ding, breaksRule ? 0.8f : 0.9f);
+		_fx.Sparkle(GlassPos + new Vector2(0f, -20f), breaksRule ? new Color(1f, 0.45f, 0.35f) : color.Lightened(0.4f), breaksRule ? 10 : 24);
 		GlassFill = color;
 		FloatText(result.Drink.DisplayName, GlassPos + new Vector2(0f, -70f), color.Lightened(0.4f));
 		InventoryHud.Toast(result.Message, Holo.Accent);
@@ -566,6 +668,7 @@ public partial class BarCounterView : CanvasLayer
 
 	public void SelectOrder(GuestOrder order)
 	{
+		Sfx(BarSfx.Kind.Page, 0.7f);
 		SelectedOrder = order;
 		_messageLabel.Text = order == null ? "Der nächste Drink ist für niemanden – zum Ausprobieren." : "Der nächste Drink ist für " + order.GuestName + ".";
 	}
@@ -607,8 +710,13 @@ public partial class BarCounterView : CanvasLayer
 		{
 			bool gone = !StarCafeGame.Current.Guests.OpenOrders.Contains(SelectedOrder);
 			string hint = SelectedOrder.HintRevealed && !string.IsNullOrWhiteSpace(SelectedOrder.Template.Hint) ? "\nNachgefragt: " + SelectedOrder.Template.Hint : "";
-			_orderLabel.Text = (SelectedOrder.GuestName + (gone ? "  (gegangen)" : "")).ToUpperInvariant() + "\n„" + SelectedOrder.Template.Text + "“" + hint;
+			string card = HouseRules.CardHint(StarCafeGame.Current.Clock.Week, SelectedOrder.OnDuty) is string note ? "\nGastkarte: " + note : "";
+			_orderLabel.Text = (SelectedOrder.GuestName + (gone ? "  (gegangen)" : "")).ToUpperInvariant() + "\n„" + SelectedOrder.Template.Text + "“" + hint + card;
 		}
+		_chip.Visible = _spot != BarSpot.Tresen;
+		_chipLabel.Text = SelectedOrder == null
+			? "Nächster Drink: für niemanden"
+			: "Nächster Drink für: " + SelectedOrder.GuestName + (SelectedOrder.OnDuty ? "  ·  IM DIENST" : "");
 		_mixLabel.Text = Mixer.IsEmpty
 			? "Shaker: leer"
 			: "Shaker: " + string.Join(" + ", Mixer.Ingredients.Select(i => BarLibrary.Ingredient(i)?.Name ?? i)) + $"  ({Mixer.Ingredients.Count}/{DrinkMixer.MaxIngredients})";
@@ -620,6 +728,32 @@ public partial class BarCounterView : CanvasLayer
 			string.IsNullOrEmpty(Mixer.Method) ? "Noch nicht zubereitet." :
 			recipe == null ? "Eigenkreation." :
 			StarCafeGame.Current.KnowsRecipe(recipe.Id) ? "✓ " + recipe.Name : "Das kommt dir bekannt vor … ein Rezept?";
+		// Live check against the house rules: the drink in the shaker, for the guest behind the selected slip.
+		HouseRule broken = Mixer.IsEmpty ? null : HouseRules.Violation(StarCafeGame.Current.Clock.Week, SelectedOrder?.OnDuty ?? false, SelectedOrder, Mixer.MakeDrink(SelectedOrder));
+		MixBreaksRule = broken != null;
+		_helpLabel.Text = HintText();
+		if (broken != null)
+		{
+			_resultLabel.Text += "\n⚠ Verstößt gegen die Hausordnung: " + broken.Title;
+		}
+	}
+
+	/// <summary>What to do next, depending on what is in the shaker (the guide for the first shifts; stays short later).</summary>
+	private string HintText()
+	{
+		if (MixBreaksRule)
+		{
+			return "⚠ Dieser Drink verstößt gegen die Hausordnung. Ausgießen (über die Spüle) oder anders mixen – oder den Gast beim Tisch abweisen.";
+		}
+		if (Mixer.IsEmpty)
+		{
+			return "1  Zieh eine Flasche mit der Maus über den Shaker – sie kippt und gießt ein (bis zu 4 Zutaten). Zettel anklicken: für wen mixt du?";
+		}
+		if (string.IsNullOrEmpty(Mixer.Method))
+		{
+			return "2  Zubereiten: Shaker schütteln · Löffel im Shaker hin und her · Shaker auf die Platte · Eiskübel über den Shaker.";
+		}
+		return "3  Fertig! Kipp den Shaker über das Glas (SERVIEREN). Über die Spüle gießt du ihn aus. Dann trag den Drink zum Gast.";
 	}
 
 	private static string Bar(string name, int value)
@@ -628,15 +762,137 @@ public partial class BarCounterView : CanvasLayer
 		return name + " " + new string('▮', v) + new string('▯', DrinkMixer.AxisMax - v) + " " + v;
 	}
 
+	private Control ViewOf(BarSpot spot) => spot switch
+	{
+		BarSpot.Tresen => _tresenView,
+		BarSpot.Regal => _shelfView,
+		BarSpot.Brett => _boardView,
+		_ => _windowView,
+	};
+
+	private static string TitleOf(BarSpot spot) => spot switch
+	{
+		BarSpot.Tresen => "AM TRESEN",
+		BarSpot.Regal => "IM REGAL",
+		BarSpot.Brett => "AM BRETT",
+		_ => "AM FENSTER",
+	};
+
+	/// <summary>Looks at another place: slides and fades over, lights the tab, drops what you were holding.</summary>
+	public void SwitchTo(BarSpot spot, bool instant = false)
+	{
+		if (!instant && spot == _spot)
+		{
+			return;
+		}
+		if (_held != null)
+		{
+			Release();
+		}
+		_pickPending = false;
+		Hovered = null;
+		Control from = ViewOf(_spot);
+		Control to = ViewOf(spot);
+		int direction = spot >= _spot ? 1 : -1;
+		_spot = spot;
+		_title.Text = TitleOf(spot);
+		foreach ((BarSpot s, Button button) in _tabButtons)
+		{
+			button.AddThemeStyleboxOverride("normal", Holo.Slot(s == spot));
+		}
+		switch (spot)
+		{
+		case BarSpot.Regal:
+			_shelfView.Refresh();
+			break;
+		case BarSpot.Brett:
+			_boardView.Refresh();
+			if (!instant)
+			{
+				_boardView.Replay();
+			}
+			break;
+		case BarSpot.Fenster:
+			_windowView.Refresh();
+			break;
+		}
+		if (instant)
+		{
+			foreach (BarSpot s in System.Enum.GetValues<BarSpot>())
+			{
+				Control view = ViewOf(s);
+				view.Visible = s == spot;
+				view.Position = Vector2.Zero;
+				view.Modulate = Colors.White;
+			}
+			return;
+		}
+		Sfx(BarSfx.Kind.Page, 0.5f);
+		to.Visible = true;
+		to.Position = new Vector2(direction * 90f, 0f);
+		to.Modulate = new Color(1f, 1f, 1f, 0f);
+		Tween tween = CreateTween().SetParallel();
+		tween.TweenProperty(to, "position", Vector2.Zero, 0.25).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+		tween.TweenProperty(to, "modulate:a", 1f, 0.25);
+		tween.TweenProperty(from, "position", new Vector2(-direction * 90f, 0f), 0.2);
+		tween.TweenProperty(from, "modulate:a", 0f, 0.2);
+		tween.Chain().TweenCallback(Callable.From(() =>
+		{
+			if (from != ViewOf(_spot))
+			{
+				from.Visible = false;
+				from.Position = Vector2.Zero;
+			}
+		}));
+	}
+
 	public void OpenBook()
 	{
+		Sfx(BarSfx.Kind.Page, 0.8f);
+		_rulesMode = false;
 		_book.Visible = true;
 		_bookIndex = 0;
 		ShowBookPages();
 	}
 
+	/// <summary>The house rules of this week (the rule book on the counter).</summary>
+	public void OpenRules()
+	{
+		Sfx(BarSfx.Kind.Page, 0.8f);
+		_rulesMode = true;
+		_book.Visible = true;
+		_bookIndex = 0;
+		ShowBookPages();
+	}
+
+	private void ShowRulePages()
+	{
+		int week = StarCafeGame.Current.Clock.Week;
+		List<HouseRule> rules = StarCafeGame.Current.ActiveHouseRules.ToList();
+		string Page(int index)
+		{
+			if (index == 0)
+			{
+				string next = HouseRules.Next(week) is HouseRule upcoming ? $"\n\nAb Woche {upcoming.FromWeek} gilt außerdem:\n{upcoming.Title}" : "";
+				return $"HAUSORDNUNG\nWoche {week}\n\n" + (rules.Count == 0
+					? "Diese Woche gelten noch keine Regeln. Mixe, was bestellt wird."
+					: $"Es gelten {rules.Count} Regel(n). Vergleiche jede Bestellung mit der Gastkarte: Wer im Dienst ist, steht auf dem Zettel und über dem Gast. Verstöße kosten Trinkgeld, Ansehen und beim dritten Mal Bußgeld.") + next;
+			}
+			return index - 1 < rules.Count ? rules[index - 1].Title.ToUpperInvariant() + "\n\n" + rules[index - 1].Text + $"\n\nGilt seit Woche {rules[index - 1].FromWeek}." : "";
+		}
+		_bookLeft.Text = Page(_bookIndex);
+		_bookRight.Text = Page(_bookIndex + 1);
+		int pages = (rules.Count + 1 + 1) / 2;
+		_bookPage.Text = $"Seite {_bookIndex / 2 + 1} von {Mathf.Max(1, pages)}  ·  Verwarnungen in dieser Schicht: {StarCafeGame.Current.BarStats.RuleBreaks} von {BarShiftStats.WarningsBeforeFine}";
+	}
+
 	private void ShowBookPages()
 	{
+		if (_rulesMode)
+		{
+			ShowRulePages();
+			return;
+		}
 		List<RecipeDef> recipes = BarLibrary.Recipes;
 		_bookLeft.Text = RecipePage(_bookIndex < recipes.Count ? recipes[_bookIndex] : null);
 		_bookRight.Text = RecipePage(_bookIndex + 1 < recipes.Count ? recipes[_bookIndex + 1] : null);
@@ -679,10 +935,23 @@ public partial class BarCounterView : CanvasLayer
 		_root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_root);
 
+		_viewHost = new Control { ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore };
+		_viewHost.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		_root.AddChild(_viewHost);
+		_tresenView = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+		_tresenView.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		_viewHost.AddChild(_tresenView);
+		_shelfView = new ShelfView { Visible = false };
+		_viewHost.AddChild(_shelfView);
+		_boardView = new BoardView(OpenRules, OpenBook) { Visible = false };
+		_viewHost.AddChild(_boardView);
+		_windowView = new WindowView { Visible = false };
+		_viewHost.AddChild(_windowView);
+
 		_container = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Stop };
 		_container.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		_container.GuiInput += OnContainerInput;
-		_root.AddChild(_container);
+		_tresenView.AddChild(_container);
 
 		// title + back
 		// Kept small and above the bottles (top shelf bottles start at y ≈ 110).
@@ -693,15 +962,43 @@ public partial class BarCounterView : CanvasLayer
 		back.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
 		back.Pressed += Close;
 		top.AddChild(back);
-		Label title = Holo.Text_("AM TRESEN", 20, Holo.Accent);
+		Label title = _title = Holo.Text_("AM TRESEN", 20, Holo.Accent);
 		title.AutowrapMode = TextServer.AutowrapMode.Off;
 		title.CustomMinimumSize = Vector2.Zero;
 		top.AddChild(title);
 
+		// the four views: always visible, the current one lit, keys 1-4 and the arrow keys work too
+		HBoxContainer tabs = new HBoxContainer { Position = new Vector2(330f, 14f) };
+		tabs.AddThemeConstantOverride("separation", 6);
+		_root.AddChild(tabs);
+		foreach ((BarSpot spot, string label, string tip) in new[]
+		{
+			(BarSpot.Tresen, "1  Tresen", "Hier mixt du: Flaschen, Shaker, Glas, Bestellzettel."),
+			(BarSpot.Regal, "2  Regal", "Alle Zutaten im Überblick (nur ansehen)."),
+			(BarSpot.Brett, "3  Brett", "Hausordnung, Rezepte, offene Bestellungen, Schicht, Fahndung, Gerüchte."),
+			(BarSpot.Fenster, "4  Fenster", "Ein ruhiger Blick nach draußen und die Radio-Nachrichten."),
+		})
+		{
+			Button tab = Holo.Button(label);
+			tab.TooltipText = tip + "  (Taste " + label[0] + ", Pfeiltasten wechseln)";
+			BarSpot target = spot;
+			tab.Pressed += () => SwitchTo(target);
+			tabs.AddChild(tab);
+			_tabButtons[spot] = tab;
+		}
+
+		// the order you are mixing for stays visible in every view, so you never lose track of it
+		_chip = new PanelContainer { Position = new Vector2(840f, 14f), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+		_chip.AddThemeStyleboxOverride("panel", Holo.Panel(4));
+		_chipLabel = Holo.Text_("", 12, Holo.Text);
+		_chipLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		_chip.AddChild(_chipLabel);
+		_root.AddChild(_chip);
+
 		// holo display (right)
-		PanelContainer display = new PanelContainer { Position = new Vector2(790f, 18f), CustomMinimumSize = new Vector2(340f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
+		PanelContainer display = new PanelContainer { Position = new Vector2(790f, 62f), CustomMinimumSize = new Vector2(340f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
 		display.AddThemeStyleboxOverride("panel", Holo.Panel());
-		_root.AddChild(display);
+		_tresenView.AddChild(display);
 		VBoxContainer col = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
 		col.AddThemeConstantOverride("separation", 6);
 		display.AddChild(col);
@@ -722,18 +1019,18 @@ public partial class BarCounterView : CanvasLayer
 		col.AddChild(_messageLabel);
 
 		// how-to on the counter front
-		Label help = new Label
+		Label help = _helpLabel = new Label
 		{
 			Position = new Vector2(20f, 592f),
 			Size = new Vector2(1110f, 50f),
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			MouseFilter = Control.MouseFilterEnum.Ignore,
-			Text = "Flasche über den Shaker halten = eingießen · Shaker schütteln · Löffel im Shaker hin und her = rühren · Shaker auf den Brenner = erhitzen · "
-				+ "Eiskübel über den Shaker = auf Eis · Shaker über das Glas = servieren · über die Spüle = ausgießen · Zettel und Buch anklicken"
+			Text = "Flasche über den Shaker halten = eingießen · Shaker schütteln · Löffel im Shaker hin und her = rühren · Shaker auf die Platte = erhitzen · "
+				+ "Eiskübel über den Shaker = auf Eis · Shaker über das Glas = servieren · über die Spüle = ausgießen · Zettel anklicken"
 		};
 		help.AddThemeFontSizeOverride("font_size", 12);
-		help.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.75f, 0.75f));
-		_root.AddChild(help);
+		help.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.75f, 0.9f));
+		_tresenView.AddChild(help);
 
 		BuildBook();
 	}
@@ -774,9 +1071,13 @@ public partial class BarCounterView : CanvasLayer
 		_bookPage.AddThemeColorOverride("font_color", new Color(0.95f, 0.85f, 0.6f));
 		nav.AddChild(_bookPage);
 		Button next = Holo.Button("▶");
-		next.Pressed += () => { if (_bookIndex + 2 < BarLibrary.Recipes.Count) { _bookIndex += 2; ShowBookPages(); } };
+		next.Pressed += () =>
+		{
+			int count = _rulesMode ? StarCafeGame.Current.ActiveHouseRules.Count + 1 : BarLibrary.Recipes.Count;
+			if (_bookIndex + 2 < count) { _bookIndex += 2; ShowBookPages(); }
+		};
 		nav.AddChild(next);
-		Button close = Holo.Button("Buch schließen");
+		Button close = Holo.Button("Schließen");
 		close.Pressed += () => _book.Visible = false;
 		nav.AddChild(close);
 	}

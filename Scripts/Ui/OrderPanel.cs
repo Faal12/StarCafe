@@ -71,9 +71,9 @@ public partial class OrderPanel : CanvasLayer
 	}
 
 	/// <summary>Verdict after serving.</summary>
-	public static void ShowRating(Guest guest, string drinkName, DrinkRating rating)
+	public static void ShowRating(Guest guest, string drinkName, DrinkRating rating, ServeResult verdict = null)
 	{
-		_instance?.OpenRating(guest, drinkName, rating);
+		_instance?.OpenRating(guest, drinkName, rating, verdict);
 	}
 
 	private void OpenOrder(Guest guest, Action onAccept)
@@ -81,7 +81,7 @@ public partial class OrderPanel : CanvasLayer
 		Fill(guest);
 		_text.Text = "„" + guest.Order.Template.Text + "“";
 		SetHint(guest);
-		_extra.Text = "";
+		_extra.Text = CardNote(guest);
 		VoiceQueue.Clear();
 		VoiceQueue.Enqueue(guest.DisplayName, guest.Order.Template.Text);
 		UiKit.ClearChildren(_buttons);
@@ -93,6 +93,7 @@ public partial class OrderPanel : CanvasLayer
 			onAccept?.Invoke();
 		};
 		_buttons.AddChild(accept);
+		AddRefuseButton(guest);
 		Button later = Holo.Button("Später");
 		later.Pressed += Close;
 		_buttons.AddChild(later);
@@ -104,18 +105,19 @@ public partial class OrderPanel : CanvasLayer
 		Fill(guest);
 		_text.Text = "„Ich warte noch auf meinen Drink, Wirt.“";
 		SetHint(guest);
-		_extra.Text = "Bestellt: " + guest.Order.Template.Text + "\nAn der Bar (E) mixen, dann hierher bringen. Ein Getränk für diesen Gast wählst du in der Schnellleiste aus.";
+		_extra.Text = "Bestellt: " + guest.Order.Template.Text + "\nAn der Bar (E) mixen, dann hierher bringen. Ein Getränk für diesen Gast wählst du in der Schnellleiste aus." + CardNote(guest, "\n");
 		UiKit.ClearChildren(_buttons);
 		AddAskButton(guest);
 		Button ok = Holo.Button("Bin dran", primary: true);
 		ok.Pressed += Close;
 		_buttons.AddChild(ok);
+		AddRefuseButton(guest);
 		VoiceQueue.Clear();
 		VoiceQueue.Enqueue(guest.DisplayName, "Ich warte noch auf meinen Drink, Wirt.");
 		Open(ok);
 	}
 
-	private void OpenRating(Guest guest, string drinkName, DrinkRating rating)
+	private void OpenRating(Guest guest, string drinkName, DrinkRating rating, ServeResult verdict)
 	{
 		Fill(guest);
 		int stars = rating.Band switch
@@ -129,6 +131,22 @@ public partial class OrderPanel : CanvasLayer
 		_hint.Text = drinkName + "   " + new string('★', stars) + new string('☆', 3 - stars);
 		_hint.AddThemeColorOverride("font_color", stars >= 2 ? Holo.Accent : (stars == 1 ? Holo.Strong : new Color(1f, 0.55f, 0.5f)));
 		_extra.Text = rating.Tip > 0 ? $"Trinkgeld: ₡{rating.Tip}" : "Kein Trinkgeld.";
+		// Verdict sound: stamp, then bell for a good drink or the buzzer for a rule break / bad drink.
+		BarSfx.Play(this, BarSfx.Kind.Stamp, 0.9f);
+		BarSfx.Play(this, verdict?.Rule != null || stars == 0 ? BarSfx.Kind.Buzz : BarSfx.Kind.Ding, 0.7f);
+		if (verdict?.Rule != null)
+		{
+			// The harbour authority is not amused: the screen shakes.
+			if (GetTree().GetFirstNodeInGroup("Player") is Player player && player.Camera != null)
+			{
+				CombatFx.Shake(player.Camera, 5f, 5);
+			}
+			// A house rule was broken: the stamp of the harbour authority.
+			_hint.Text = "VERSTOSS: " + verdict.Rule.Title.ToUpperInvariant();
+			_hint.AddThemeColorOverride("font_color", new Color(1f, 0.45f, 0.4f));
+			_extra.Text = $"Verwarnung {verdict.Warnings} von {BarShiftStats.WarningsBeforeFine} in dieser Schicht. Kein Trinkgeld."
+				+ (verdict.Fine > 0 ? $"\nBußgeld der Hafenaufsicht: ₡{verdict.Fine}." : "");
+		}
 		UiKit.ClearChildren(_buttons);
 		Button ok = Holo.Button("Weiter", primary: true);
 		ok.Pressed += Close;
@@ -156,6 +174,30 @@ public partial class OrderPanel : CanvasLayer
 		_buttons.AddChild(ask);
 	}
 
+	/// <summary>Guest card: whether the guest is on duty and which house rule that touches (empty if nothing special).</summary>
+	private static string CardNote(Guest guest, string prefix = "")
+	{
+		string note = HouseRules.CardHint(StarCafeGame.Current.Clock.Week, guest.Model);
+		return note == null ? "" : prefix + "Gastkarte: IM DIENST – " + note;
+	}
+
+	private void AddRefuseButton(Guest guest)
+	{
+		if (StarCafeGame.Current.ActiveHouseRules.Count == 0)
+		{
+			return; // week 1: no rules yet, nothing to refuse for
+		}
+		Button refuse = Holo.Button("Verweigern");
+		refuse.TooltipText = "Den Gast nicht bedienen. Richtig, wenn die Hausordnung die Bestellung verbietet – sonst beleidigt es ihn.";
+		refuse.Pressed += () =>
+		{
+			Close();
+			RefuseResult result = StarCafeGame.Current.Guests.Refuse(guest.Model);
+			InventoryHud.Toast(result.Message, result.Justified ? Holo.Accent : new Color(1f, 0.6f, 0.5f));
+		};
+		_buttons.AddChild(refuse);
+	}
+
 	private void SetHint(Guest guest)
 	{
 		_hint.AddThemeColorOverride("font_color", Holo.Accent);
@@ -172,7 +214,7 @@ public partial class OrderPanel : CanvasLayer
 		_initial.Text = guest.DisplayName.Substring(0, 1).ToUpperInvariant();
 		_name.Text = guest.DisplayName;
 		string faction = EventLibrary.TryFaction(guest.Faction, out Faction f) ? FactionInfo.DisplayName(f) : "ohne Fraktion";
-		_sub.Text = $"{guest.Species?.Name ?? "Gast"}  ·  {faction}".ToUpperInvariant();
+		_sub.Text = ($"{guest.Species?.Name ?? "Gast"}  ·  {faction}" + (guest.Model.OnDuty ? "  ·  IM DIENST" : "")).ToUpperInvariant();
 	}
 
 	private void Open(Button focus)

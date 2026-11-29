@@ -32,6 +32,9 @@ public sealed class GuestModel
 
 	public GuestOrder Order { get; init; }
 
+	/// <summary>On duty (only guards and officials): no alcohol, only named recipes – see <see cref="HouseRules"/>.</summary>
+	public bool OnDuty { get; init; }
+
 	public int SeatIndex { get; init; } = -1;
 
 	public GuestState State { get; internal set; } = GuestState.Arriving;
@@ -53,15 +56,26 @@ public sealed class GuestModel
 		{
 			tags.Add("fraktion:" + Faction);
 		}
+		if (OnDuty)
+		{
+			tags.Add("im_dienst");
+		}
 		return tags;
 	}
 }
 
-/// <summary>Result of serving a guest. <see cref="Drink"/> is null if the player had nothing to serve.</summary>
-public sealed record ServeResult(ItemStack Drink, DrinkRating Rating)
+/// <summary>
+/// Result of serving a guest. <see cref="Drink"/> is null if the player had nothing to serve.
+/// <see cref="Rule"/> is the house rule the drink broke (then the rating has no tip), <see cref="Warnings"/> the warnings of this shift so far,
+/// <see cref="Fine"/> the fine that came with a third warning.
+/// </summary>
+public sealed record ServeResult(ItemStack Drink, DrinkRating Rating, HouseRule Rule = null, int Warnings = 0, int Fine = 0)
 {
 	public bool Served => Drink != null;
 }
+
+/// <summary>Result of refusing an order. <see cref="Justified"/>: no legal drink existed, the refusal was right.</summary>
+public sealed record RefuseResult(bool Justified, string Message);
 
 /// <summary>
 /// Everything that decides how guests behave during a shift: who arrives and when, how long they wait,
@@ -87,6 +101,12 @@ public sealed class GuestSimulation
 	private readonly List<GuestOrder> _openOrders = new List<GuestOrder>();
 
 	private double _spawnTimer;
+
+	/// <summary>What happened at the bar in this shift (reset when the shift starts).</summary>
+	public BarShiftStats Stats { get; } = new BarShiftStats();
+
+	/// <summary>Patience shrinks a little every week (down to 60 %): the bar gets busier, the guests less forgiving.</summary>
+	public static double PatienceFactor(int week) => Math.Max(0.6, 1.0 - 0.05 * Math.Max(0, week - 1));
 
 	public GuestSimulation()
 	{
@@ -125,6 +145,7 @@ public sealed class GuestSimulation
 	public void StartShift()
 	{
 		_spawnTimer = FirstGuestDelay;
+		Stats.Reset();
 	}
 
 	/// <summary>The shift is over: everyone is gone without any fuss.</summary>
@@ -173,7 +194,9 @@ public sealed class GuestSimulation
 		string name = UniqueName(role + " (" + species.Name + ")");
 		string faction = FactionPool[GamePlatform.Random.Range(0, FactionPool.Length - 1)];
 		GuestOrder order = new GuestOrder { Template = PickOrder(species) };
-		GuestModel guest = new GuestModel { DisplayName = name, Species = species, Faction = faction, Order = order, SeatIndex = seat };
+		bool onDuty = GamePlatform.Random.NextDouble() < HouseRules.DutyChance(faction);
+		order.OnDuty = onDuty;
+		GuestModel guest = new GuestModel { DisplayName = name, Species = species, Faction = faction, Order = order, SeatIndex = seat, OnDuty = onDuty };
 		order.GuestId = guest.Id;
 		order.GuestName = name;
 		order.Species = species;
@@ -225,12 +248,46 @@ public sealed class GuestSimulation
 		ItemStack drink = PlayerState.Inventory.TakeSlot(slot);
 		DrinkRating rating = DrinkMixer.Rate(guest.Order, drink);
 		_openOrders.Remove(guest.Order);
+		int week = GameSession.Clock.Week;
+		HouseRule broken = HouseRules.Violation(week, guest, drink);
+		int fine = 0;
+		if (broken != null)
+		{
+			// Rule broken: no tip, a warning, and the guest says so. The third warning of a shift costs a fine.
+			rating = new DrinkRating(Math.Min(rating.Score, 20), "schlecht", broken.Complaint, 0, rating.SpeciesProblem);
+			Stats.RuleBreaks++;
+			ReputationService.State.ChangeGastrecht(-2, "Verstoß gegen die Hausordnung: " + broken.Title);
+			if (EventLibrary.TryFaction(guest.Faction, out Faction offended))
+			{
+				ReputationService.State.Change(offended, -2, $"{guest.DisplayName}: {broken.Title}", applyRivalry: false);
+			}
+			if (Stats.RuleBreaks % BarShiftStats.WarningsBeforeFine == 0)
+			{
+				fine = BarShiftStats.FineAmount;
+				Stats.Fines += fine;
+				PlayerState.AddCredits(-fine, "Bußgeld der Hafenaufsicht (Hausordnung)");
+				MemoryService.ChangeWanted(5, "Wiederholte Verstöße gegen die Hausordnung");
+			}
+		}
+		else
+		{
+			Stats.Served++;
+			if (rating.Band == "perfekt")
+			{
+				Stats.Perfect++;
+			}
+			else if (rating.Band == "schlecht")
+			{
+				Stats.Bad++;
+			}
+		}
 		if (rating.Tip > 0)
 		{
 			PlayerState.AddCredits(rating.Tip, "Trinkgeld von " + guest.DisplayName);
+			Stats.Tips += rating.Tip;
 		}
 
-		if (EventLibrary.TryFaction(guest.Faction, out Faction faction))
+		if (broken == null && EventLibrary.TryFaction(guest.Faction, out Faction faction))
 		{
 			if (rating.Score >= 90)
 			{
@@ -250,10 +307,54 @@ public sealed class GuestSimulation
 			tags.Add("wirkung:" + effect);
 		}
 
+		if (broken != null)
+		{
+			tags.Add("verstoss:" + broken.Id);
+			PlayerState.Record("regelverstoss", $"{drink.DisplayName} an {guest.DisplayName} serviert – verstößt gegen: {broken.Title}.", tags, witnessed: true);
+		}
 		PlayerState.Record("serviert", $"{drink.DisplayName} an {guest.DisplayName} serviert ({rating.Band}).", tags);
 		SetState(guest, GuestState.Drinking);
 		guest.DrinkingLeft = DrinkingTime;
-		return new ServeResult(drink, rating);
+		return new ServeResult(drink, rating, broken, Stats.RuleBreaks, fine);
+	}
+
+	/// <summary>
+	/// The player refuses to serve this guest. Right if the order cannot be served without breaking a house rule
+	/// (<see cref="HouseRules.MustRefuse"/>): the house is respected. Wrong otherwise: the guest is insulted.
+	/// Either way the guest leaves.
+	/// </summary>
+	public RefuseResult Refuse(GuestModel guest)
+	{
+		if (guest.State is not (GuestState.WantsToOrder or GuestState.WaitingForDrink))
+		{
+			return new RefuseResult(false, "");
+		}
+		bool justified = HouseRules.MustRefuse(GameSession.Clock.Week, guest);
+		string tag = justified ? "zu_recht" : "ohne_grund";
+		if (justified)
+		{
+			Stats.RefusedRight++;
+			ReputationService.State.ChangeGastrecht(1, "Hausordnung eingehalten: " + guest.DisplayName + " abgewiesen");
+			if (EventLibrary.TryFaction(guest.Faction, out Faction respected))
+			{
+				ReputationService.State.Change(respected, 1, $"{guest.DisplayName}: Hausordnung eingehalten", applyRivalry: false);
+			}
+			PlayerState.Record("verweigert", $"{guest.DisplayName} zu Recht abgewiesen (Hausordnung).", guest.Tags().Append("verweigert:" + tag).ToList());
+		}
+		else
+		{
+			Stats.RefusedWrong++;
+			ReputationService.State.ChangeGastrecht(-1, "Gast ohne Grund abgewiesen: " + guest.DisplayName);
+			if (EventLibrary.TryFaction(guest.Faction, out Faction insulted))
+			{
+				ReputationService.State.Change(insulted, -1, $"{guest.DisplayName} wurde ohne Grund abgewiesen", applyRivalry: false);
+			}
+			PlayerState.Record("verweigert", $"{guest.DisplayName} ohne Grund abgewiesen.", guest.Tags().Append("verweigert:" + tag).ToList(), witnessed: true);
+		}
+		Leave(guest);
+		return new RefuseResult(justified, justified
+			? $"{guest.DisplayName} murrt, nickt aber: Hausordnung ist Hausordnung."
+			: $"{guest.DisplayName} fühlt sich beleidigt. Es gab keinen Grund, das Getränk zu verweigern.");
 	}
 
 	/// <summary>The guest goes now.</summary>
@@ -269,6 +370,7 @@ public sealed class GuestSimulation
 		_guests.Remove(guest);
 		if (annoyed)
 		{
+			Stats.Left++;
 			if (EventLibrary.TryFaction(guest.Faction, out Faction faction))
 			{
 				ReputationService.State.Change(faction, -1, $"{guest.DisplayName} hat zu lange gewartet", applyRivalry: false);
@@ -304,7 +406,7 @@ public sealed class GuestSimulation
 	private void SetState(GuestModel guest, GuestState state)
 	{
 		guest.State = state;
-		guest.PatienceMax = state == GuestState.WantsToOrder ? OrderPatience : DrinkPatience;
+		guest.PatienceMax = (state == GuestState.WantsToOrder ? OrderPatience : DrinkPatience) * PatienceFactor(GameSession.Clock.Week);
 		guest.Patience = guest.PatienceMax;
 		GuestChanged?.Invoke(guest);
 	}

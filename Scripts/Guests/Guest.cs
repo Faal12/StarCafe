@@ -69,6 +69,16 @@ public partial class Guest : Node2D
 		_prompt.AddThemeColorOverride("font_outline_color", Colors.Black);
 		_prompt.AddThemeConstantOverride("outline_size", 4);
 		AddChild(_prompt);
+		if (Model.OnDuty)
+		{
+			// Guest card in the world: guards and officials on duty (house rules apply to them).
+			Label duty = new Label { Text = "IM DIENST", Position = new Vector2(-40f, -102f), Size = new Vector2(80f, 14f), HorizontalAlignment = HorizontalAlignment.Center };
+			duty.AddThemeFontSizeOverride("font_size", 10);
+			duty.AddThemeColorOverride("font_color", new Color(1f, 0.5f, 0.45f));
+			duty.AddThemeColorOverride("font_outline_color", Colors.Black);
+			duty.AddThemeConstantOverride("outline_size", 4);
+			AddChild(duty);
+		}
 		Area2D area = new Area2D { CollisionMask = 1, Monitorable = false };
 		area.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = InteractRadius }, Position = new Vector2(0f, -10f) });
 		area.BodyEntered += body => { if (body.IsInGroup("Player")) { _playerInRange = true; Refresh(); } };
@@ -139,7 +149,7 @@ public partial class Guest : Node2D
 			OrderPanel.ShowWaiting(this);
 			return;
 		}
-		OrderPanel.ShowRating(this, result.Drink.DisplayName, result.Rating);
+		OrderPanel.ShowRating(this, result.Drink.DisplayName, result.Rating, result);
 		_reaction = result.Rating.Band switch
 		{
 			"perfekt" => "♥",

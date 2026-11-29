@@ -22,6 +22,9 @@ public sealed class GuestOrder
 
 	public bool HintRevealed { get; set; }
 
+	/// <summary>The guest is on duty (guards, officials): the house rules are stricter for them.</summary>
+	public bool OnDuty { get; set; }
+
 	public RecipeDef TargetRecipe => Template?.Kind == "rezept" ? BarLibrary.Recipe(Template.Recipe) : null;
 }
 
