@@ -3,9 +3,9 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Brings guests into the tavern during a shift: they enter through the airlock, walk along
-/// the middle aisle and take a free seat (Marker2D children of "GuestSeats").
-/// More guests during a conjunction. At the end of a shift everyone leaves.
+/// Frontend for the guest simulation (<see cref="GuestSimulation"/> in the backend): it draws a figure for every
+/// guest who arrives, lets it walk through the airlock and along the middle aisle to a free seat
+/// (Marker2D children of "GuestSeats") and out again. Who comes, when and what they want is decided by the backend.
 /// </summary>
 public partial class GuestDirector : Node2D
 {
@@ -33,25 +33,16 @@ public partial class GuestDirector : Node2D
 	/// <summary>The free aisle between the table rows.</summary>
 	public const float AisleY = 640f;
 
-	private static readonly string[] FactionPool =
-	{
-		"Silberkiel", "Silberkiel", "GraueHaende", "GraueHaende", "Sternenwacht", "Funkenwerkstatt", "Funkenwerkstatt",
-		"Weitwanderer", "Weitwanderer", "Soeldner", "Soeldner", "Imperium", "Rebellen", ""
-	};
-
 	private readonly List<Vector2> _seats = new List<Vector2>();
 
-	private readonly Dictionary<int, Guest> _occupied = new Dictionary<int, Guest>();
+	private readonly Dictionary<string, Guest> _figures = new Dictionary<string, Guest>();
 
-	private readonly RandomNumberGenerator _rng = new RandomNumberGenerator();
+	private static GuestSimulation Simulation => StarCafeGame.Current.Guests;
 
-	private double _timer;
-
-	public IEnumerable<Guest> Guests => _occupied.Values;
+	public IEnumerable<Guest> Guests => _figures.Values;
 
 	public override void _Ready()
 	{
-		_rng.Randomize();
 		BarLibrary.EnsureLoaded();
 		Node seats = GetNodeOrNull(SeatsPath);
 		if (seats != null)
@@ -68,60 +59,46 @@ public partial class GuestDirector : Node2D
 		{
 			GD.PushWarning("Gäste: keine Sitzplätze (Knoten GuestSeats) gefunden.");
 		}
-		_timer = FirstGuestDelay;
+
+		GuestSimulation simulation = Simulation;
+		simulation.SeatCount = _seats.Count;
+		simulation.MaxGuests = MaxGuests;
+		simulation.MaxGuestsConjunction = MaxGuestsConjunction;
+		simulation.FirstGuestDelay = FirstGuestDelay;
+		simulation.SpawnDelayMin = SpawnDelayMin;
+		simulation.SpawnDelayMax = SpawnDelayMax;
+		simulation.Clear();
+		simulation.StartShift();
 	}
 
 	public override void _EnterTree()
 	{
-		GameSession.ShiftEnded += OnShiftEnded;
-		GameSession.ShiftStarted += OnShiftStarted;
+		Simulation.GuestArrived += OnGuestArrived;
+		Simulation.GuestLeft += OnGuestLeft;
+		Simulation.GuestChanged += OnGuestChanged;
+		StarCafeGame.Current.ShiftEnded += OnShiftEnded;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.ShiftEnded -= OnShiftEnded;
-		GameSession.ShiftStarted -= OnShiftStarted;
-		BarPanel.OpenOrders.Clear();
+		Simulation.GuestArrived -= OnGuestArrived;
+		Simulation.GuestLeft -= OnGuestLeft;
+		Simulation.GuestChanged -= OnGuestChanged;
+		StarCafeGame.Current.ShiftEnded -= OnShiftEnded;
+		Simulation.Clear();
 	}
 
 	public override void _Process(double delta)
 	{
-		_timer -= delta;
-		if (_timer > 0)
-		{
-			return;
-		}
-		_timer = _rng.RandfRange(SpawnDelayMin, SpawnDelayMax) * (GameSession.Clock.ConjunctionShift ? 0.6f : 1f);
-		int limit = GameSession.Clock.ConjunctionShift ? MaxGuestsConjunction : MaxGuests;
 		// Nobody comes into a dark tavern.
-		if (_occupied.Count < limit && DeckManager.PowerOn)
-		{
-			SpawnGuest();
-		}
+		Simulation.Update(delta, DeckManager.PowerOn);
 	}
 
 	/// <summary>Spawns one guest right away (also used for testing).</summary>
 	public Guest SpawnGuest()
 	{
-		List<int> free = Enumerable.Range(0, _seats.Count).Where(i => !_occupied.ContainsKey(i)).ToList();
-		if (free.Count == 0 || BarLibrary.Species.Count == 0 || BarLibrary.Orders.Count == 0)
-		{
-			return null;
-		}
-		int seat = free[_rng.RandiRange(0, free.Count - 1)];
-		SpeciesDef species = PickSpecies();
-		string role = species.Roles.Count > 0 ? species.Roles[_rng.RandiRange(0, species.Roles.Count - 1)] : "Gast";
-		string name = UniqueName(role + " (" + species.Name + ")");
-		string faction = FactionPool[_rng.RandiRange(0, FactionPool.Length - 1)];
-		GuestOrder order = new GuestOrder { Template = PickOrder(species) };
-		Guest guest = new Guest { Position = Entrance };
-		guest.Setup(name, species, faction, order, seat);
-		guest.Left += g => _occupied.Remove(g.SeatIndex);
-		_occupied[seat] = guest;
-		AddChild(guest);
-		Vector2 target = _seats[seat];
-		guest.WalkIn(new[] { new Vector2(Entrance.X, AisleY), new Vector2(target.X, AisleY), target });
-		return guest;
+		GuestModel model = Simulation.Spawn();
+		return model != null && _figures.TryGetValue(model.Id, out Guest figure) ? figure : null;
 	}
 
 	/// <summary>Path from a seat back to the airlock.</summary>
@@ -130,55 +107,38 @@ public partial class GuestDirector : Node2D
 		return new[] { new Vector2(from.X, AisleY), new Vector2(Entrance.X, AisleY), Entrance };
 	}
 
+	private void OnGuestArrived(GuestModel model)
+	{
+		Guest guest = new Guest { Position = Entrance };
+		guest.Setup(model);
+		_figures[model.Id] = guest;
+		AddChild(guest);
+		Vector2 target = _seats[model.SeatIndex];
+		guest.WalkIn(new[] { new Vector2(Entrance.X, AisleY), new Vector2(target.X, AisleY), target });
+	}
+
+	private void OnGuestLeft(GuestModel model, bool annoyed)
+	{
+		if (_figures.Remove(model.Id, out Guest guest))
+		{
+			guest.WalkOut(annoyed);
+		}
+	}
+
+	private void OnGuestChanged(GuestModel model)
+	{
+		if (_figures.TryGetValue(model.Id, out Guest guest))
+		{
+			guest.Refresh();
+		}
+	}
+
 	private void OnShiftEnded(ShiftSummary summary)
 	{
-		foreach (Guest guest in _occupied.Values.ToList())
+		foreach (Guest guest in _figures.Values.ToList())
 		{
 			guest.QueueFree();
 		}
-		_occupied.Clear();
-		BarPanel.OpenOrders.Clear();
-	}
-
-	private void OnShiftStarted()
-	{
-		_timer = FirstGuestDelay;
-	}
-
-	private SpeciesDef PickSpecies()
-	{
-		int total = BarLibrary.Species.Sum(s => System.Math.Max(1, s.Weight));
-		int roll = _rng.RandiRange(1, total);
-		foreach (SpeciesDef species in BarLibrary.Species)
-		{
-			roll -= System.Math.Max(1, species.Weight);
-			if (roll <= 0)
-			{
-				return species;
-			}
-		}
-		return BarLibrary.Species[0];
-	}
-
-	/// <summary>An order this species can actually be satisfied with.</summary>
-	private OrderTemplate PickOrder(SpeciesDef species)
-	{
-		List<OrderTemplate> fitting = BarLibrary.Orders.Where(o => DrinkMixer.Compatible(o, species)).ToList();
-		if (fitting.Count == 0)
-		{
-			fitting = BarLibrary.Orders;
-		}
-		return fitting[_rng.RandiRange(0, fitting.Count - 1)];
-	}
-
-	private string UniqueName(string name)
-	{
-		string candidate = name;
-		int n = 2;
-		while (_occupied.Values.Any(g => g.DisplayName == candidate))
-		{
-			candidate = $"{name} {n++}";
-		}
-		return candidate;
+		_figures.Clear();
 	}
 }

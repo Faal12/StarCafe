@@ -217,3 +217,191 @@ public class VoiceTests
 		Assert.Equal("Schon wieder du?", text);
 	}
 }
+
+public class GuestTests
+{
+	public GuestTests()
+	{
+		_ = TestWorld.Platform;
+		GameSession.NewGame();
+	}
+
+	private static GuestSimulation NewSimulation(int seats)
+	{
+		// No automatic arrivals: the tests bring guests in themselves.
+		GuestSimulation simulation = new GuestSimulation { SeatCount = seats, FirstGuestDelay = 1e9, SpawnDelayMin = 1e9, SpawnDelayMax = 1e9 };
+		simulation.StartShift();
+		return simulation;
+	}
+
+	private static GuestModel SeatedAndOrdered(GuestSimulation simulation)
+	{
+		GuestModel guest = simulation.Spawn();
+		Assert.NotNull(guest);
+		simulation.Seated(guest);
+		simulation.AcceptOrder(guest);
+		return guest;
+	}
+
+	private static ItemStack Drink()
+	{
+		return new ItemStack { ItemId = "getraenk", Data = { ["recipe"] = BarLibrary.Recipes.First().Id, ["name"] = "Testdrink" } };
+	}
+
+	[Fact]
+	public void Spawn_NeedsAFreeSeat_AndBindsTheOrderToTheGuest()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 1);
+		GuestModel arrived = null;
+		simulation.GuestArrived += g => arrived = g;
+
+		GuestModel guest = simulation.Spawn();
+
+		Assert.Same(guest, arrived);
+		Assert.Equal(GuestState.Arriving, guest.State);
+		Assert.Equal(guest.Id, guest.Order.GuestId);
+		Assert.Null(simulation.Spawn()); // the only seat is taken
+	}
+
+	[Fact]
+	public void AcceptingAnOrder_ListsItAsOpen()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 2);
+		GuestModel guest = SeatedAndOrdered(simulation);
+
+		Assert.Equal(GuestState.WaitingForDrink, guest.State);
+		Assert.Contains(guest.Order, simulation.OpenOrders);
+	}
+
+	[Fact]
+	public void WaitingTooLong_MakesTheGuestLeaveAnnoyed_AndIsRemembered()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 2);
+		GuestModel guest = SeatedAndOrdered(simulation);
+		bool? annoyed = null;
+		simulation.GuestLeft += (_, a) => annoyed = a;
+
+		simulation.Update(GuestSimulation.DrinkPatience + 1, powerOn: true);
+
+		Assert.True(annoyed);
+		Assert.Empty(simulation.OpenOrders);
+		Assert.Empty(simulation.Guests);
+		Assert.Contains(PlayerState.Deeds, d => d.Kind == "warten_lassen");
+	}
+
+	[Fact]
+	public void ServingWithoutADrink_ChangesNothing()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 2);
+		GuestModel guest = SeatedAndOrdered(simulation);
+
+		ServeResult result = simulation.Serve(guest);
+
+		Assert.False(result.Served);
+		Assert.Equal(GuestState.WaitingForDrink, guest.State);
+		Assert.Contains(guest.Order, simulation.OpenOrders);
+	}
+
+	[Fact]
+	public void ServingADrink_RatesItTakesItAndLetsTheGuestDrinkThenLeave()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 2);
+		GuestModel guest = SeatedAndOrdered(simulation);
+		Assert.True(PlayerState.Inventory.TryAdd(Drink()));
+		bool? annoyed = null;
+		simulation.GuestLeft += (_, a) => annoyed = a;
+
+		ServeResult result = simulation.Serve(guest);
+
+		Assert.True(result.Served);
+		Assert.NotNull(result.Rating);
+		Assert.Equal(GuestState.Drinking, guest.State);
+		Assert.Empty(simulation.OpenOrders);
+		Assert.Equal(0, Tray.DrinkCount);
+		Assert.Contains(PlayerState.Deeds, d => d.Kind == "serviert");
+
+		simulation.Update(GuestSimulation.DrinkingTime + 1, powerOn: true);
+		Assert.False(annoyed); // left, but not annoyed
+		Assert.Empty(simulation.Guests);
+	}
+
+	[Fact]
+	public void NobodyArrivesInABlackout()
+	{
+		GuestSimulation simulation = new GuestSimulation { SeatCount = 3, FirstGuestDelay = 0 };
+		simulation.StartShift();
+
+		simulation.Update(1, powerOn: false);
+		Assert.Empty(simulation.Guests);
+
+		simulation.StartShift();
+		simulation.Update(1, powerOn: true);
+		Assert.Single(simulation.Guests);
+	}
+
+	[Fact]
+	public void TheFacade_ClearsTheGuestsWhenTheShiftEnds()
+	{
+		StarCafeGame game = StarCafeGame.Current;
+		game.Guests.SeatCount = 2;
+		Assert.NotNull(game.Guests.Spawn());
+
+		game.EndShift();
+
+		Assert.Empty(game.Guests.Guests);
+		Assert.Empty(game.Guests.OpenOrders);
+	}
+}
+
+public class TrayTests
+{
+	public TrayTests()
+	{
+		_ = TestWorld.Platform;
+		GameSession.NewGame();
+	}
+
+	[Fact]
+	public void EvenWalking_NeverSpills()
+	{
+		Tray tray = new Tray();
+		for (int i = 0; i < 600; i++)
+		{
+			Assert.False(tray.Step(0, drinks: 2, careful: false, delta: 0.016));
+		}
+		Assert.Equal(0, tray.Tilt);
+	}
+
+	[Fact]
+	public void ZigZagging_SpillsAndCarefulWalkingIsGentler()
+	{
+		Tray rough = new Tray();
+		Tray careful = new Tray();
+		int roughSteps = 0;
+		int carefulSteps = 0;
+		while (!rough.Step(400, 1, false, 0.016) && roughSteps < 10000)
+		{
+			roughSteps++;
+		}
+		while (!careful.Step(400, 1, true, 0.016) && carefulSteps < 10000)
+		{
+			carefulSteps++;
+		}
+		Assert.InRange(roughSteps, 1, 9999);
+		Assert.True(careful.Tilt < rough.Tilt || carefulSteps > roughSteps);
+	}
+
+	[Fact]
+	public void Spilling_LosesTheDrink_LeavesAPuddleAndIsRemembered()
+	{
+		Assert.True(PlayerState.Inventory.TryAdd(new ItemStack { ItemId = "getraenk", Data = { ["name"] = "Testdrink" } }));
+		Tray tray = new Tray();
+
+		ItemStack lost = tray.SpillOne(100, 200);
+
+		Assert.Equal("Testdrink", lost.DisplayName);
+		Assert.Equal(0, Tray.DrinkCount);
+		Assert.Contains(PlayerState.Deeds, d => d.Kind == "verschuettet");
+		Assert.Null(tray.SpillOne(0, 0)); // nothing left to spill
+	}
+}

@@ -2,10 +2,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// "Tablett" mini-game: while drinks are on the tray (in the inventory), every sudden start,
-/// stop or turn adds sloshing; walking evenly lets it calm down, Shift (walk_careful) is gentler.
-/// Zig-zagging builds it up fast. More drinks = touchier tray. Too much sloshing spills a drink:
-/// it is lost, a puddle stays on the floor for a week and the deed is remembered.
+/// "Tablett" mini-game, frontend part: reports how the player moves (Shift = walk_careful is gentler) and draws the
+/// wobble bar. The rules (sloshing, spilling, puddle, deed) are in <see cref="Tray"/> in the backend.
 /// </summary>
 public partial class TrayBalance : Node
 {
@@ -31,9 +29,9 @@ public partial class TrayBalance : Node
 
 	private Vector2 _lastVelocity;
 
-	private float _tilt;
+	private readonly Tray _tray = new Tray();
 
-	private int _spills;
+	private float _tilt => (float)_tray.Tilt;
 
 	private Control _hud;
 
@@ -52,24 +50,21 @@ public partial class TrayBalance : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		int drinks = PlayerState.Inventory.All().Count(s => s.Stack.ItemId == "getraenk");
+		int drinks = Tray.DrinkCount;
 		_hud.Visible = drinks > 0 && !DialogueController.IsOpen && !EventPanel.IsOpen;
 		if (_player == null || drinks == 0)
 		{
-			_tilt = 0f;
+			_tray.Reset();
 			_lastVelocity = _player?.Velocity ?? Vector2.Zero;
 			return;
 		}
 		Vector2 velocity = _player.Velocity;
 		Vector2 change = velocity - _lastVelocity;
 		_lastVelocity = velocity;
-		float factor = (1f + PerDrink * (drinks - 1)) * (Input.IsActionPressed("walk_careful") ? 0.5f : 1f);
-		if (change.LengthSquared() > 1f)
-		{
-			_tilt += change.Length() * Impulse * factor;
-		}
-		_tilt = Mathf.MoveToward(_tilt, 0f, Settle * (float)delta);
-		if (_tilt >= 1f)
+		_tray.Impulse = Impulse;
+		_tray.Settle = Settle;
+		_tray.PerDrink = PerDrink;
+		if (_tray.Step(change.Length(), drinks, Input.IsActionPressed("walk_careful"), delta))
 		{
 			Spill();
 		}
@@ -84,29 +79,13 @@ public partial class TrayBalance : Node
 
 	private void Spill()
 	{
-		_tilt = 0f;
-		var drink = PlayerState.Inventory.All().LastOrDefault(s => s.Stack.ItemId == "getraenk");
-		if (drink.Stack == null)
+		Vector2 at = _player.GlobalPosition + new Vector2(_rng.RandfRange(-12f, 12f), 6f);
+		ItemStack drink = _tray.SpillOne(at.X, at.Y);
+		if (drink == null)
 		{
 			return;
 		}
-		PlayerState.Inventory.TakeSlot(drink.Slot);
-		_spills++;
-		Vector2 at = _player.GlobalPosition + new Vector2(_rng.RandfRange(-12f, 12f), 6f);
-		WorldService.State.Apply(new WorldEffectDef
-		{
-			Type = "prop",
-			Id = $"pfuetze_{GameSession.Clock.Week}_{_spills}_{_rng.Randi() % 10000}",
-			Label = "Pfütze",
-			X = at.X,
-			Y = at.Y,
-			Color = "#7a5a3a",
-			Scale = 0.55f,
-			Weeks = 1,
-			Appear = "pop"
-		}, GameSession.Clock.Week);
-		PlayerState.Record("verschuettet", $"{drink.Stack.DisplayName} verschüttet.", new[] { "rezept:" + (drink.Stack.Get("recipe") ?? "") }, witnessed: true);
-		InventoryHud.Toast($"Verschüttet: {drink.Stack.DisplayName}!", new Color(1f, 0.55f, 0.45f));
+		InventoryHud.Toast($"Verschüttet: {drink.DisplayName}!", new Color(1f, 0.55f, 0.45f));
 		VoiceQueue.Enqueue(FlokiAdvisor.Name, SpillLines[_rng.RandiRange(0, SpillLines.Length - 1)]);
 	}
 

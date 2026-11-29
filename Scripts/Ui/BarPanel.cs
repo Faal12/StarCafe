@@ -47,8 +47,8 @@ public partial class BarPanel : CanvasLayer
 
 	public static bool IsOpen { get; private set; }
 
-	/// <summary>Accepted orders waiting for a drink (filled by guests).</summary>
-	public static readonly List<GuestOrder> OpenOrders = new List<GuestOrder>();
+	/// <summary>Accepted orders waiting for a drink (kept by the guest simulation in the backend).</summary>
+	public static IReadOnlyList<GuestOrder> OpenOrders => StarCafeGame.Current.Guests.OpenOrders;
 
 	public static void Open()
 	{

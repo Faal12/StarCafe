@@ -38,18 +38,18 @@ public partial class EventDirector : Node
 
 	public override void _EnterTree()
 	{
-		GameSession.ShiftStarted += StartShift;
+		StarCafeGame.Current.ShiftStarted += StartShift;
 	}
 
 	public override void _ExitTree()
 	{
-		GameSession.ShiftStarted -= StartShift;
+		StarCafeGame.Current.ShiftStarted -= StartShift;
 	}
 
 	private void StartShift()
 	{
 		_usedThisShift.Clear();
-		_remaining = EventService.EventsPerShift(GameSession.Clock.ConjunctionShift);
+		_remaining = StarCafeGame.Current.EventsPerShift();
 		_timer = GD.RandRange(FirstDelayMin, FirstDelayMax);
 	}
 
@@ -94,7 +94,7 @@ public partial class EventDirector : Node
 		string forced = ignoreCooldown ? OS.GetEnvironment("STARCAFE_EVENT") : "";
 		GameEventDef def = !string.IsNullOrWhiteSpace(forced)
 			? System.Linq.Enumerable.FirstOrDefault(EventLibrary.Events, e => e.Id == forced.Trim())
-			: EventService.Pick(ignoreCooldown, ignoreCooldown ? null : _usedThisShift);
+			: StarCafeGame.Current.PickEvent(ignoreCooldown, ignoreCooldown ? null : _usedThisShift);
 		if (def == null)
 		{
 			return false;

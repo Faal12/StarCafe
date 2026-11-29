@@ -1,6 +1,6 @@
 # StarCafe – Architektur: Frontend und Backend trennen
 
-> **Status:** Schritt 0 bis 2 sind umgesetzt (Branch `refactor/backend-frontend`, Stand 2026-11-29). Schritt 3 und 4 folgen nach Freigabe durch das Team.
+> **Status:** Schritt 0 bis 2 sind umgesetzt und gepusht, Schritt 3 ist zur Hälfte umgesetzt (3a: Fassade und Gäste-Simulation, siehe Abschnitt 8). Schritt 4 folgt nach Freigabe durch das Team (Branch `refactor/backend-frontend`, Stand 2026-11-29).
 > **Neue Regel für alle:** Das Spiel besteht aus **Backend** (Regeln, Daten, KI) und **Frontend** (alles, was man sieht und hört).
 > Beide werden getrennt entwickelt, damit das Frontend (Godot-Szenen, Oberfläche, Grafik) parallel zum Backend arbeiten kann,
 > ohne sich gegenseitig die Dateien zu überschreiben.
@@ -98,35 +98,47 @@ Der Zugriff im Backend geht über `GamePlatform.Files`, `.Random`, `.Log`, `.Env
 Aufgaben mit Szenen (z. B. `GeneratorTask`) bleiben im Frontend und melden sich beim Backend an: `TaskService.Register("generator", …)`;
 das Ergebnis einer Aufgabe kommt als Ereignis `TaskService.OutcomeReached` zurück (das Frontend zeigt dann `EventPanel.ShowAftermath`).
 
-### 5.2 Fassade `StarCafeGame` (Skizze)
+### 5.2 Fassade `StarCafeGame` (Stand Schritt 3a)
+
+Eingang ins Backend: `StarCafeGame.Current` (`Backend/StarCafe.Core/StarCafeGame.cs`). Die Fassade gehört dem Spiel, nicht der Szene; Szenen kommen und gehen.
 
 ```csharp
 public sealed class StarCafeGame
 {
-    public StarCafeGame(IPlatform platform);          // Dateien, Zufall, Log, Umgebung
+    public static StarCafeGame Current { get; }
 
-    // Zustand (nur lesen)
+    public GuestSimulation Guests { get; }        // Gäste: Ankunft, Geduld, Bestellung, Servieren
+
+    // Zustand (lesen)
     public GameClock Clock { get; }
     public ReputationState Reputation { get; }
-    public IReadOnlyList<WorldItem> World { get; }
+    public WorldState World { get; }
+    public int Credits { get; }
+    public Inventory Inventory { get; }
+    public IReadOnlyCollection<string> KnownRecipes { get; }
 
-    // Befehle (Frontend ruft auf)
+    // Befehle
     public void NewGame();
-    public bool Load();                                // Autosave
-    public ShiftSummary EndShift();                    // Woche vergeht, Speichern
-    public GameEventDef PickEvent();                   // Ereignis für die laufende Schicht
-    public Task<ConversationStep> SayAsync(EventConversation c, string playerText);
-    public EventResolution Resolve(GameEventDef def, EventOutcomeDef outcome);
-    public DrinkRating RateDrink(GuestOrder order, DrinkRecipe drink);
+    public bool Load(out string problem);          // Autosave
+    public bool Save();
+    public void BeginShift();
+    public ShiftSummary EndShift();                // Woche vergeht, Speichern
+    public GameEventDef PickEvent(bool ignoreCooldown, ISet<string> exclude);
+    public int EventsPerShift();
+    public EventResolution ResolveEvent(GameEventDef def, EventOutcomeDef outcome);
 
-    // Meldungen (Frontend abonniert)
+    // Meldungen
+    public event Action ShiftStarted;
     public event Action<ShiftSummary> ShiftEnded;
-    public event Action ReputationChanged;
-    public event Action<RadioNews> RadioNews;
+    public event Action<int, string> CreditsChanged;
 }
 ```
 
-Das Godot-Projekt erzeugt **ein** `StarCafeGame` (Autoload `GameHost`) und gibt es an die Szenen weiter. Alles, was heute `static` ist, wird zu einem Teil dieser Instanz.
+`GuestSimulation` meldet dem Frontend über Ereignisse, was zu zeichnen ist (`GuestArrived`, `GuestChanged`, `GuestLeft`);
+das Frontend meldet zurück, was passiert ist (`Seated`, `AcceptOrder`, `Serve`). Die Figur (`Guest`) kennt keine Regeln mehr.
+
+**Noch offen (Schritt 3b):** Die Fassade reicht heute an die statischen Dienste (`GameSession`, `PlayerState` …) weiter, weil 21 UI-Dateien sie noch direkt aufrufen.
+Wenn diese Dateien auf die Fassade umgestellt sind, werden die Dienste in die Fassade hineingezogen und der Konstruktor bekommt die `IPlatform` (Zielbild: `new StarCafeGame(platform)`).
 
 ## 6. Zuständigkeiten
 
@@ -139,7 +151,7 @@ Das Godot-Projekt erzeugt **ein** `StarCafeGame` (Autoload `GameHost`) und gibt 
 
 ## 7. Wo gehört welche Datei hin?
 
-Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schritt 2: **43 Dateien im Backend**, 39 Skripte im Frontend.
+Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schritt 2: **43 Dateien im Backend**, 39 Skripte im Frontend. Nach Schritt 3a: **46 Dateien im Backend** (neu: `StarCafeGame`, `GuestSimulation`, `Tray`), 39 Skripte im Frontend.
 
 ### 7.1 Im Backend (`Backend/StarCafe.Core`)
 
@@ -154,17 +166,20 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 * `Domain/Settings`: `GameSettings`, `LauncherConfig`, `LlmProviderKind`
 * `Ai`: `ILlmProvider`, `GeminiProvider`, `OfflineDemoProvider`, `FallbackProvider`, `LlmProviderFactory`, `PromptComposer`, `EmotionTag`, `LlmLog`
 * `Voice`: `ITtsProvider` (mit `WavFile`), `TtsService`, `VoiceQueue`, `PiperTtsProvider`, `GeminiTtsProvider`, `ElevenLabsTtsProvider`
+* `Domain/Guests`: `GuestSimulation` (mit `GuestModel`, `ServeResult`): Ankunft, Geduld, Bestellung, Servieren, Bewertung, Trinkgeld, Ruf und Gedächtnis
+* `Domain/Bar`: zusätzlich `Tray` (Regeln des Tablett-Minispiels: Schwappen, Verschütten, Pfütze)
+* `StarCafeGame`: die Fassade (siehe 5.2)
 * `Platform`: `IPlatform` (alle Schnittstellen), `GamePlatform`, `InMemoryPlatform`, `ConfigIo`
 
-Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieben werden muss. Namensräume und die Fassade folgen in Schritt 3.
+Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieben werden muss. Namensräume folgen in Schritt 3b.
 
 ### 7.2 Bewusst im Frontend geblieben (haben Knoten, Physik oder Szenen)
 
 | Datei | Warum | Plan |
 |---|---|---|
-| `Bar/TrayBalance`, `Bar/BarStation` | `Vector2`, Physik, Knoten | Rechenregeln später ins Backend, Anzeige bleibt |
-| `Guests/GuestDirector`, `Guests/Guest` | erzeugt Knoten | Ankunft, Geduld, Bestellung als `GuestSimulation` ins Backend (Schritt 3) |
-| `Events/EventDirector` | `Node` | bleibt, ruft die Fassade auf |
+| `Bar/TrayBalance`, `Bar/BarStation` | `Vector2`, Physik, Knoten | nur noch Anzeige und Eingabe; die Regeln stehen in `Tray` (Backend) |
+| `Guests/GuestDirector`, `Guests/Guest` | erzeugen und bewegen Figuren | nur noch Anzeige; Verhalten steht in `GuestSimulation` (Backend) |
+| `Events/EventDirector` | `Node` | bleibt, ruft die Fassade `StarCafeGame` auf |
 | `Tasks/GeneratorTask` | Monster, Decks, Minispiele | bleibt, meldet sich über `TaskService.Register` an |
 | `Voice` (Wiedergabe) | `AudioStreamPlayer` | `GodotSpeech` in `GodotPlatform` |
 
@@ -172,8 +187,8 @@ Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieb
 
 `Ui/*` (inkl. `UiTheme`, `UiKit`, `SpaceBackground`, `EventPanel`, `BarPanel`, `OrderPanel`, `InventoryHud`, `GameHud`, `CombatHud`, `PauseMenu`, `ReputationView`, `SettingsView`, `Holo`) ·
 `Launcher/LauncherScreen`, `LauncherPanel` · `Player/Player` · `Combat/*` (PlayerCombat, Enemy, Monsters, CombatFx) ·
-`Decks/*` · `Minigames/*` · `Dialogue/DialogueController` · `Npc/*` · `World/WorldStage` · `Guests/Guest` ·
-`Bar/BarStation` · `Core/DepthSorter` · `Main.cs`, `Main.tscn`, alle `.tscn`.
+`Decks/*` · `Minigames/*` · `Dialogue/DialogueController` · `Npc/*` · `World/WorldStage` · `Guests/Guest`, `Guests/GuestDirector` (Figuren) ·
+`Bar/BarStation`, `Bar/TrayBalance` (Anzeige) · · `Core/DepthSorter` · `Main.cs`, `Main.tscn`, alle `.tscn`.
 
 ## 8. Umbau in Schritten (nach Freigabe)
 
@@ -181,8 +196,9 @@ Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieb
 |---|---|---|
 | **0. Git einrichten** (erledigt) | Frisches Klonen von `origin/main`, neuer Branch `refactor/backend-frontend`, `main` unberührt | Build läuft |
 | **1. Backend-Projekt anlegen** (erledigt) | `Backend/StarCafe.Core`, `ProjectReference` und `<Compile Remove="Backend/**" />` im Godot-Projekt, `Backend/.gdignore`, reine Datentypen aus gemischten Dateien herausgelöst (`BarModels`, `ItemModels`, `TaskModels`, `LlmProviderKind`), 12 Dateien verschoben. Namensräume folgen später (alles liegt noch im globalen Namensraum) | `dotnet build` ohne Fehler, Tavern startet headless |
-| **2. Nähte entkoppeln** (erledigt) | Schnittstellen aus 5.1, `GodotPlatform` im Frontend, alle Dateien ohne Knoten ins Backend, Tests in `Backend/StarCafe.Core.Tests` (14 Tests, laufen ohne Godot: `dotnet test Backend/StarCafe.Core.Tests`) | Backend baut ohne Godot-Referenz; Spiel startet, der Windows-Export startet |
-| **3. Fassade** | `StarCafeGame` einführen, Statik schrittweise ersetzen, Szenen auf die Fassade umstellen | Keine UI-Datei ruft mehr `*Service`/`*State` direkt |
+| **2. Nähte entkoppeln** (erledigt) | Schnittstellen aus 5.1, `GodotPlatform` im Frontend, alle Dateien ohne Knoten ins Backend, Tests in `Backend/StarCafe.Core.Tests` (inzwischen 24 Tests, laufen ohne Godot: `dotnet test Backend/StarCafe.Core.Tests`) | Backend baut ohne Godot-Referenz; Spiel startet, der Windows-Export startet |
+| **3a. Fassade und Gäste** (erledigt) | `StarCafeGame` als Eingang ins Backend; `GuestSimulation` und `Tray` aus `Guest`, `GuestDirector` und `TrayBalance` ins Backend; `GuestDirector`, `EventDirector` und `BarPanel` nutzen die Fassade | 24 Tests laufen ohne Godot; Gäste bestellen, warten, werden bedient und gehen wie vorher |
+| **3b. Statik ersetzen** | Die übrigen UI-Dateien (21 greifen noch direkt auf `GameSession`, `PlayerState`, `ReputationService`, `WorldService`, `GameSettings`, `TtsService` zu) auf die Fassade umstellen; danach die statischen Dienste in die Fassade hineinziehen; Namensräume | Keine UI-Datei ruft mehr `*Service`/`*State` direkt |
 | **4. Szenen teilen** | `Tavern.tscn` → `Scenes/Tavern.tscn`, `Decks/…`; Oberfläche schrittweise aus Code in Szenen + `Theme.tres` | Hauke kann Oberfläche im Editor bearbeiten |
 
 Jeder Schritt ist ein eigener Pull Request und endet mit „Spiel startet, Build ohne Fehler, Tests grün“.
