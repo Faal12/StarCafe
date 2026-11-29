@@ -6,12 +6,14 @@ using System.Collections.Generic;
 /// Every object is sorted by the y of its footprint (collision bottom, or sprite bottom), the floor stays
 /// behind everything, and moving actors get a soft ground shadow and are re-sorted every frame.
 /// Must be a child of the node whose children it sorts, and come after them in the scene.
+/// Scenes that bundle props join the group "DepthContainer"; their children are sorted one by one.
 /// </summary>
 public partial class DepthSorter : Node
 {
 	private const int FloorZ = -4000;
 
 	private const string ActorGroup = "Actor";
+	private const string ContainerGroup = "DepthContainer";
 	private const string FloorName = "Floor";
 
 	private readonly List<Node2D> _movers = new();
@@ -19,13 +21,26 @@ public partial class DepthSorter : Node
 	public override void _Ready()
 	{
 		var world = GetParent();
-		if (world == null)
-			return;
+		if (world != null)
+			Sort(world);
+	}
 
-		foreach (var child in world.GetChildren())
+	/// <summary>
+	/// Sorts the children of <paramref name="parent"/>. A child in the group "DepthContainer" (a scene that only
+	/// bundles props, e.g. Hall, Furniture, Decor) is not sorted as one piece: its children are sorted individually.
+	/// </summary>
+	private void Sort(Node parent)
+	{
+		foreach (var child in parent.GetChildren())
 		{
 			if (child is not Node2D node)
 				continue;
+
+			if (node.IsInGroup(ContainerGroup))
+			{
+				Sort(node);
+				continue;
+			}
 
 			if (node.Name == FloorName)
 			{

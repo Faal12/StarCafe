@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c5k7pgpdjso5d" path="res://Scripts/Player/Player.cs" id="1_player_script"]
+[ext_resource type="Script" path="res://Scripts/Combat/PlayerCombat.cs" id="57_player_combat_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_idle_front.png" id="11_player_front_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_idle_back.png" id="12_player_back_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_walk_1.png" id="12a_walk1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_walk_2.png" id="12b_walk2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_walk_3.png" id="12c_walk3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_walk_4.png" id="12d_walk4"]
+
+[sub_resource type="CapsuleShape2D" id="shape_player_body"]
+radius = 11.0
+height = 26.0
+
+[node name="Player" type="CharacterBody2D" unique_id=2104138456 node_paths=PackedStringArray("_sprite", "_camera")]
+script = ExtResource("1_player_script")
+_sprite = NodePath("Sprite2D")
+_camera = NodePath("Camera2D")
+_idleFront = ExtResource("11_player_front_tex")
+_idleBack = ExtResource("12_player_back_tex")
+_walkFrames = Array[Texture2D]([ExtResource("12a_walk1"), ExtResource("12b_walk2"), ExtResource("12c_walk3"), ExtResource("12d_walk4")])
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1183537308]
+texture_filter = 4
+position = Vector2(0, -39)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("11_player_front_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=256018482]
+position = Vector2(0, -11)
+shape = SubResource("shape_player_body")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1308245037]
+limit_left = 0
+limit_top = 0
+limit_right = 1872
+limit_bottom = 1152
+position_smoothing_enabled = true
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("57_player_combat_script")

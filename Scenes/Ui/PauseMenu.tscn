@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/PauseMenu.cs" id="1_pause"]
+[ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
+[ext_resource type="Script" path="res://Scripts/Ui/ReputationView.cs" id="3_reputation"]
+[ext_resource type="Script" path="res://Scripts/Ui/SettingsView.cs" id="4_settings"]
+[ext_resource type="Script" path="res://Scripts/Launcher/LauncherPanel.cs" id="5_launcher"]
+
+[sub_resource type="StyleBoxFlat" id="Style_card"]
+bg_color = Color(0.085, 0.095, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.47, 0.27, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 22.0
+content_margin_top = 22.0
+content_margin_right = 22.0
+content_margin_bottom = 22.0
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 20
+shadow_offset = Vector2(0, 6)
+
+[node name="PauseMenu" type="CanvasLayer" node_paths=PackedStringArray("_root", "_resumeButton", "_endShiftButton", "_toLauncherButton", "_quitButton", "_dateLabel")]
+process_mode = 3
+layer = 100
+script = ExtResource("1_pause")
+_root = NodePath("Root")
+_resumeButton = NodePath("Root/Center/Panel/Column/Buttons/Resume")
+_endShiftButton = NodePath("Root/Center/Panel/Column/Buttons/EndShift")
+_toLauncherButton = NodePath("Root/Center/Panel/Column/Buttons/ToLauncher")
+_quitButton = NodePath("Root/Center/Panel/Column/Buttons/Quit")
+_dateLabel = NodePath("Root/Center/Panel/Column/Date")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(960, 580)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_card")
+
+[node name="Column" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
+theme_override_font_sizes/font_size = 30
+text = "Pause"
+horizontal_alignment = 1
+
+[node name="Date" type="Label" parent="Root/Center/Panel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Root/Center/Panel/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Ansehen" type="ScrollContainer" parent="Root/Center/Panel/Column/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="ReputationView" type="VBoxContainer" parent="Root/Center/Panel/Column/Tabs/Ansehen"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("3_reputation")
+
+[node name="Einstellungen" type="ScrollContainer" parent="Root/Center/Panel/Column/Tabs"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="SettingsView" type="VBoxContainer" parent="Root/Center/Panel/Column/Tabs/Einstellungen"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_settings")
+
+[node name="KI & Stimme" type="ScrollContainer" parent="Root/Center/Panel/Column/Tabs"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+metadata/_tab_index = 2
+
+[node name="LauncherPanel" type="VBoxContainer" parent="Root/Center/Panel/Column/Tabs/KI & Stimme"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("5_launcher")
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Resume" type="Button" parent="Root/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Weiter"
+
+[node name="EndShift" type="Button" parent="Root/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "Schicht beenden"
+
+[node name="ToLauncher" type="Button" parent="Root/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "Zum Launcher"
+
+[node name="Quit" type="Button" parent="Root/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "Spiel beenden"

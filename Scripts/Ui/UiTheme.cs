@@ -35,7 +35,22 @@ public static class UiTheme
 		return new FontVariation { BaseFont = system, SpacingGlyph = glyphSpacing };
 	}
 
-	public static Theme Get() => _theme ??= Build();
+	/// <summary>The theme file the screens use. Open it in the Godot editor to change the look without touching code.</summary>
+	public const string ThemePath = "res://Themes/StarCafe.tres";
+
+	/// <summary>
+	/// The look of the game: the theme file if it exists (so it can be edited in the editor), else the one built in code.
+	/// The colours and fonts above are still used by code that draws its own widgets.
+	/// </summary>
+	public static Theme Get() => _theme ??= LoadFile() ?? Build();
+
+	private static Theme LoadFile() => ResourceLoader.Exists(ThemePath) ? ResourceLoader.Load<Theme>(ThemePath) : null;
+
+	/// <summary>Writes the theme built in code to <see cref="ThemePath"/> (used once to create the file, and to reset it).</summary>
+	public static Error SaveThemeFile()
+	{
+		return ResourceSaver.Save(Build(), ThemePath);
+	}
 
 	private static Theme Build()
 	{

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/OrderPanel.cs" id="53_order_panel_script"]
+
+[node name="OrderPanel" type="CanvasLayer"]
+script = ExtResource("53_order_panel_script")

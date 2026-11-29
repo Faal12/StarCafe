@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/GameHud.cs" id="40_hud_script"]
+
+[node name="GameHud" type="CanvasLayer"]
+script = ExtResource("40_hud_script")
