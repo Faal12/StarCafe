@@ -110,6 +110,9 @@ public interface IHost
 
 	/// <summary>Folder of the running game (where a "voices" folder may sit next to the exe).</summary>
 	string ExecutableFolder { get; }
+
+	/// <summary>True while the player is in the tavern hall (not on another deck, not in the lift). Brawls only happen there.</summary>
+	bool PlayerInTavern { get; }
 }
 
 /// <summary>Plays speech. The backend makes the audio, the frontend plays it.</summary>

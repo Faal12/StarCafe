@@ -31,7 +31,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
 | `TrayBalance` (Bar) | Tablett-Anzeige über der Schnellleiste | 15 |
-| `BarPanel` | Mix-Bildschirm „Am Tresen“ + Rezeptbuch | 28 |
+| `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |
 | `EventPanel` | Ereignis als Gespräch (Chat, Ausgänge, Floki) | 30 |
 | `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`) | 32 |
@@ -53,10 +53,49 @@ Fenster, die das Spiel anhalten, setzen `GetTree().Paused = true` und laufen sel
 | **Sprecher in Ereignissen** (Karte mit Anfangsbuchstabe) | `Scripts/Ui/EventPanel.cs` → `_portrait`; Ereignisse haben `speaker.placeholder` |
 | **Floki** | fertig: `Assets/Characters/Floki/` – Körper + 4 Augen-Ebenen (gleiche Leinwand), `floki_world.png` für den Schankraum. Neue Mimik: Bild ablegen, in `Resources/Npc/Floki.tres` unter *Emotions* eintragen |
 | **Launcher-Hintergrund & Schiff** | `Assets/Art/pastel_background.png`, `spaceship.png` (`Scripts/Launcher/LauncherScreen.cs`) |
-| **Bar-Zutaten** (Farbpunkt) | `Data/Bar/ingredients.json` → `color` (Symbol-Grafik später in `BarPanel.RefreshShelf`) |
+| **Bar: Flaschen, Shaker, Eiskübel, Löffel, Zettel, Buch** | `Scripts/Ui/BarCounter/BarProps.cs` – jedes Teil zeichnet sich in `_Draw()`; durch Sprites ersetzen (Kollisionsgröße `Size` beibehalten). Flaschenfarbe: `Data/Bar/ingredients.json` → `color` |
+| **Bar: Wand, Regale, Tresen, Brenner, Spüle, Glas** | `BarBackdrop._Draw()` in derselben Datei; Positionen als Konstanten oben in `BarCounterView` |
 
 Orte im Schankraum, an denen Folgen erscheinen: Knoten **WorldSpots** in `Tavern.tscn`; Sitzplätze der Gäste:
 Knoten **GuestSeats**. Beide sind Marker – im Editor verschieben genügt.
+
+## Handlungen im Ereignis-Gespräch (für das Ereignis-Fenster)
+
+Im Gespräch kann der Spieler nicht nur reden, sondern **täuschen, einschüchtern, bestehlen oder angreifen**. Die Regeln liegen im Backend
+(`Backend/StarCafe.Core/Domain/Events/ConversationActions.cs`); das Fenster ruft nur diese Methoden auf und zeigt den `ActionReport`.
+
+| Das Fenster ruft … | liefert |
+|---|---|
+| `ConversationActions.CanUse(gespräch, aktion, out grund)` | Knopf an/aus und Tooltip-Grund (z. B. „nicht im Raum“, „nur im Schankraum“) |
+| `ConversationActions.Label(aktion)`, `Hint(aktion)`, `NeedsText(aktion)` | Beschriftung, Erklärung, ob der Text aus dem Eingabefeld nötig ist (Täuschen, Einschüchtern) |
+| `await ConversationActions.DeceiveAsync(gespräch, text)` / `IntimidateAsync(gespräch, text)` | `ActionReport` |
+| `ConversationActions.Steal(gespräch)` / `Attack(gespräch)` | `ActionReport` |
+
+`ActionReport`: `Narration` (Erzählertext mit der Chance), `Success`, `Chance`, `Step.SpeakerLine` (Antwort der Figur), `Outcome` (≠ null: Ereignis entschieden,
+anzeigen wie beim Reden) und `StartsBrawl` (Fenster schließen; die Schlägerei beginnt, sobald es zu ist).
+Weitere Werte für die Anzeige: `gespräch.TurnsLeft`, `gespräch.Anger`.
+
+**Schlägerei:** Das Backend meldet über die Fassade `StarCafeGame.Current.BrawlChanged(läuft, gegner)` (läuft oder endet) und `IsBrawlActive`; ein Banner im `CombatHud` hängt sich daran.
+Die Kämpfer selbst zeichnet das Frontend (`Scripts/Combat/BrawlFight.cs`, `Brawler.cs`); danach zeigt es das Ergebnis mit `EventPanel.ShowAftermath`.
+Zum Ausprobieren ohne Würfeln: Umgebungsvariable `STARCAFE_ACTION_ROLL=hit` oder `miss`.
+
+## Bar (Tresen-Ansicht)
+
+Die Tresen-Ansicht hält einen `DrinkMixer` und benutzt nur `BarService` (`Backend/StarCafe.Core/Domain/Bar/BarService.cs`):
+`Available(zutat, mixer)` (Vorrat, z. B. Alienschleim), `TryAdd(mixer, zutat, out grund)`, `Finish(mixer, bestellung)` → `MixResult`
+(Getränk aufs Tablett, neues Rezept, Meldung), `NextOrder()`, `HasDrinkFor(bestellung)`. Wie geschüttelt, gerührt oder eingegossen wird,
+ist reine Darstellung; die Regeln stehen nur im Backend. Das Spiel läuft in der Tresen-Ansicht weiter (die Gäste warten nicht ewig).
+
+## Gedächtnis, Gerüchte und Fahndung (Phase 4)
+
+Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; alle Werte kommen aus der Fassade `StarCafeGame.Current`:
+
+| Wert / Meldung | Wo anzeigen |
+|---|---|
+| `Wanted` (0–100), `WantedChanged(alt, neu, grund)`, `StarCafeGame.WantedStage(stufe)` | Fahndungsanzeige im `GameHud` (nur sichtbar, solange > 0) |
+| `LastShiftRumors`, `LastShiftWantedChange` | Schichtende-Bildschirm („GERÜCHTE“, „FAHNDUNG“) |
+| `StarCafeGame.Notice` (Text) | kurze Meldung als Toast, z. B. wenn eine Fahndungsstufe überschritten wird |
+| `GameEventDef.LockedOutcomes` / `outcome.IsSecret` / `outcome.Requires` | Verborgene Ausgänge im `EventPanel`: gesperrte als „???“ mit `Requires.Hint`, freigeschaltete mit ★ und `Requires.Reason` als Tooltip |
 
 ## Bitte nicht umbenennen
 

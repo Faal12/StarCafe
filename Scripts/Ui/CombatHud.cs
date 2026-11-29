@@ -27,6 +27,10 @@ public partial class CombatHud : CanvasLayer
 
 	[Export] private Label _taskTimer;
 
+	[Export] private PanelContainer _brawlBanner;
+
+	[Export] private Label _brawlLabel;
+
 	private const float BarHeight = 130f;
 
 	public static void FlashDamage()
@@ -42,10 +46,19 @@ public partial class CombatHud : CanvasLayer
 	public override void _Ready()
 	{
 		_instance = this;
+		StarCafeGame.Current.BrawlChanged += OnBrawlChanged;
+	}
+
+	/// <summary>"SCHLÄGEREI" banner at the top while a tavern brawl runs.</summary>
+	private void OnBrawlChanged(bool running, string opponent)
+	{
+		_brawlBanner.Visible = running;
+		_brawlLabel.Text = "SCHLÄGEREI  ·  " + (opponent ?? "").ToUpperInvariant();
 	}
 
 	public override void _ExitTree()
 	{
+		StarCafeGame.Current.BrawlChanged -= OnBrawlChanged;
 		if (_instance == this)
 		{
 			_instance = null;
@@ -59,10 +72,10 @@ public partial class CombatHud : CanvasLayer
 			StarCafeGame.Current.UpdateTask(GetTree().Paused ? 0 : delta);
 		}
 		PlayerCombat combat = PlayerCombat.Instance;
-		bool covered = DialogueController.IsOpen || EventPanel.IsOpen || BarPanel.IsOpen || OrderPanel.IsOpen;
+		bool covered = DialogueController.IsOpen || EventPanel.IsOpen || BarCounterView.IsOpen || OrderPanel.IsOpen;
 		if (combat != null)
 		{
-			bool show = !covered && (DeckManager.Current == DeckManager.Technikdeck || combat.Health < PlayerCombat.MaxHealth || combat.Energy < PlayerCombat.MaxEnergy - 1f || StarCafeGame.Current.IsTaskActive);
+			bool show = !covered && (DeckManager.Current == DeckManager.Technikdeck || StarCafeGame.Current.IsBrawlActive || combat.Health < PlayerCombat.MaxHealth || combat.Energy < PlayerCombat.MaxEnergy - 1f || StarCafeGame.Current.IsTaskActive);
 			_bars.Visible = show;
 			SetFill(_healthFill, combat.Health / PlayerCombat.MaxHealth);
 			SetFill(_energyFill, combat.Energy / PlayerCombat.MaxEnergy);

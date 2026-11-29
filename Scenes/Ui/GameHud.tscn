@@ -19,12 +19,13 @@ content_margin_top = 7.0
 content_margin_right = 12.0
 content_margin_bottom = 7.0
 
-[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("_date", "_conjunction", "_shiftEndScreen", "_shiftEndTitle", "_shiftEndText", "_shiftEndContinue")]
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("_date", "_conjunction", "_wanted", "_shiftEndScreen", "_shiftEndTitle", "_shiftEndText", "_shiftEndContinue")]
 process_mode = 3
 layer = 20
 script = ExtResource("1_hud")
 _date = NodePath("DatePanel/Column/Date")
 _conjunction = NodePath("DatePanel/Column/Conjunction")
+_wanted = NodePath("DatePanel/Column/Wanted")
 _shiftEndScreen = NodePath("ShiftEnd")
 _shiftEndTitle = NodePath("ShiftEnd/Center/Box/Title")
 _shiftEndText = NodePath("ShiftEnd/Center/Box/Text")
@@ -48,6 +49,12 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.9, 0.75, 0.43, 1)
 
 [node name="Conjunction" type="Label" parent="DatePanel/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="Wanted" type="Label" parent="DatePanel/Column"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13

@@ -31,6 +31,37 @@ public static class TtsService
 	public static ITtsProvider ProviderFor(TtsProviderKind kind) =>
 		Providers.TryGetValue(kind, out ITtsProvider provider) ? provider : null;
 
+	/// <summary>Replaces a provider (tests use a fake one).</summary>
+	internal static void SetProvider(TtsProviderKind kind, ITtsProvider provider) => Providers[kind] = provider;
+
+	// ----- Providers that keep failing -----
+
+	/// <summary>How long a provider with a permanent problem (no credit, wrong key) is left alone.</summary>
+	public static TimeSpan SuspensionTime { get; set; } = TimeSpan.FromMinutes(10);
+
+	private static readonly Dictionary<TtsProviderKind, DateTime> SuspendedUntil = new();
+
+	private static bool _noVoiceNoticeShown;
+
+	private static readonly HashSet<TtsProviderKind> NotReadyLogged = new();
+
+	/// <summary>True while a provider is skipped because it failed for good (the reason went to the log and to the player once).</summary>
+	public static bool IsSuspended(TtsProviderKind kind) => SuspendedUntil.TryGetValue(kind, out DateTime until) && DateTime.UtcNow < until;
+
+	/// <summary>Forget all problems, e.g. after the player changed the key or the provider in the launcher.</summary>
+	public static void ResetProviderProblems()
+	{
+		SuspendedUntil.Clear();
+		NotReadyLogged.Clear();
+		_noVoiceNoticeShown = false;
+	}
+
+	private static void Suspend(ITtsProvider provider, TtsException problem)
+	{
+		SuspendedUntil[provider.Kind] = DateTime.UtcNow + SuspensionTime;
+		GameNotices.Raise($"{provider.Name} ist nicht verfügbar. Ersatzstimme wird genutzt. ({problem.Message})");
+	}
+
 	// ----- Windows system voices (also the fallback when a neural voice is not available) -----
 
 	public static IReadOnlyList<VoiceInfo> GetSystemVoices()
@@ -73,15 +104,20 @@ public static class TtsService
 		string slot = SlotFor(characterName);
 		TtsProviderKind kind = LauncherConfig.TtsProvider;
 
-		if (kind != TtsProviderKind.System)
+		// Order: the chosen voice, then Piper (offline), then the Windows voice.
+		TtsProviderKind[] candidates = kind == TtsProviderKind.System ? Array.Empty<TtsProviderKind>()
+			: kind == TtsProviderKind.Piper ? new[] { TtsProviderKind.Piper }
+			: new[] { kind, TtsProviderKind.Piper };
+		foreach (TtsProviderKind candidate in candidates)
 		{
-			ITtsProvider provider = ProviderFor(kind);
-			TtsClip clip = await TrySynthesizeAsync(provider, characterName, slot, spoken);
+			if (IsSuspended(candidate))
+				continue;
+			TtsClip clip = await TrySynthesizeAsync(ProviderFor(candidate), characterName, slot, spoken);
 			if (clip != null)
 				return clip;
 		}
 
-		return SystemClip(slot, spoken, kind == TtsProviderKind.System ? null : $"{ProviderFor(kind)?.Name} nicht verfügbar, Windows-Stimme eingesprungen");
+		return SystemClip(slot, spoken, kind == TtsProviderKind.System ? null : $"{ProviderFor(kind)?.Name} nicht verfügbar, Ersatzstimme eingesprungen");
 	}
 
 	public static async void Speak(string characterName, string text, bool force = false)
@@ -138,9 +174,12 @@ public static class TtsService
 	{
 		if (!provider.IsReady(out string problem))
 		{
-			LlmLog.Add(LogName, LlmLogKind.Fehler, $"{provider.Name}: {problem}");
+			// Said once per provider, not on every line.
+			if (NotReadyLogged.Add(provider.Kind))
+				LlmLog.Add(LogName, LlmLogKind.Fehler, $"{provider.Name}: {problem}");
 			return null;
 		}
+		NotReadyLogged.Remove(provider.Kind);
 
 		var request = new TtsRequest(characterName, slot, spoken, LauncherConfig.GetVoice(provider.Kind, slot), LauncherConfig.TtsRate);
 		string cachePath = Path.Combine(CacheDirectory, Hash(provider.CacheKey(request)) + ".wav");
@@ -176,6 +215,8 @@ public static class TtsService
 		catch (TtsException ex)
 		{
 			LlmLog.Add(LogName, LlmLogKind.Fehler, ex.Message);
+			if (ex.Permanent)
+				Suspend(provider, ex);
 		}
 		catch (Exception ex)
 		{
@@ -191,7 +232,13 @@ public static class TtsService
 		IReadOnlyList<VoiceInfo> voices = GetSystemVoices();
 		if (voices.Count == 0)
 		{
-			LlmLog.Add(LogName, LlmLogKind.Fehler, "Keine Windows-Stimme verfügbar.");
+			// Said once, not on every line: nothing can speak at all.
+			if (!_noVoiceNoticeShown)
+			{
+				_noVoiceNoticeShown = true;
+				LlmLog.Add(LogName, LlmLogKind.Fehler, "Keine Windows-Stimme verfügbar.");
+				GameNotices.Raise("Keine Stimme verfügbar: Voice-Paket laden (python Tools/get_voices.py), Windows-Stimme installieren oder einen anderen Anbieter wählen. Der Text läuft ohne Ton weiter.");
+			}
 			return null;
 		}
 

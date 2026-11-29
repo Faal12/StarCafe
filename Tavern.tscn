@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Ui/PauseMenu.tscn" id="scn_pausemenu"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/GameHud.tscn" id="scn_gamehud"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/InventoryHud.tscn" id="scn_inventoryhud"]
-[ext_resource type="PackedScene" path="res://Scenes/Ui/BarPanel.tscn" id="scn_barpanel"]
+[ext_resource type="PackedScene" path="res://Scenes/Ui/BarCounter.tscn" id="scn_barcounter"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/OrderPanel.tscn" id="scn_orderpanel"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/CombatHud.tscn" id="scn_combathud"]
 
@@ -69,7 +69,7 @@ script = ExtResource("50_tray_script")
 
 [node name="InventoryHud" parent="." instance=ExtResource("scn_inventoryhud")]
 
-[node name="BarPanel" parent="." instance=ExtResource("scn_barpanel")]
+[node name="BarCounter" parent="." instance=ExtResource("scn_barcounter")]
 
 [node name="OrderPanel" parent="." instance=ExtResource("scn_orderpanel")]
 

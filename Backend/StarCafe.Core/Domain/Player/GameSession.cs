@@ -28,6 +28,12 @@ internal static class GameSession
 
 	public static bool HasAutosave => GamePlatform.Files.Exists(AutosavePath);
 
+	static GameSession()
+	{
+		// Memory listens to deeds from the very first one on.
+		MemoryService.Init();
+	}
+
 	public static void NewGame()
 	{
 		Clock.Reset();
@@ -35,6 +41,7 @@ internal static class GameSession
 		EventService.State.Reset();
 		WorldService.State.Reset();
 		PlayerState.Reset();
+		MemoryService.Reset();
 	}
 
 	public static void BeginShift() => ShiftStarted?.Invoke();
@@ -46,6 +53,8 @@ internal static class GameSession
 		if (TaskService.IsActive)
 			TaskService.Active.Abort();
 
+		// Rumours spread (some reach the radio) and the wanted level fades.
+		MemoryService.EndShift(Clock.Week);
 		LastShiftRadio = EventService.State.TakePendingRadio();
 		Economy.ChargeWeekly();
 		LastShiftLedger = PlayerState.TakeLedger();
@@ -71,7 +80,8 @@ internal static class GameSession
 			Reputation = ReputationService.State.Export(),
 			Events = EventService.State.Export(),
 			World = WorldService.State.Export(),
-			Player = PlayerState.Export()
+			Player = PlayerState.Export(),
+			Memory = MemoryService.Export()
 		};
 
 		if (!GamePlatform.Files.WriteText(AutosavePath, SaveSerializer.ToJson(data), out string error))
@@ -104,6 +114,7 @@ internal static class GameSession
 		EventService.State.Import(data.Events);
 		WorldService.State.Import(data.World);
 		PlayerState.Import(data.Player);
+		MemoryService.Import(data.Memory);
 		Clock.Restore(data.Day, data.ConjunctionShift);
 		return true;
 	}

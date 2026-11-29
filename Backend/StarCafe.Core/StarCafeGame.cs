@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace StarCafe.Core;
 
@@ -16,11 +17,17 @@ public sealed class StarCafeGame
 	{
 		Guests = new GuestSimulation();
 		GameSession.ShiftStarted += Guests.StartShift;
+		GameSession.ShiftStarted += StartEventShift;
 		GameSession.ShiftEnded += _ => Guests.Clear();
 	}
 
 	/// <summary>The running game. Created on first use, on the platform that is installed by then.</summary>
 	public static StarCafeGame Current => _current ??= new StarCafeGame();
+
+	private readonly HashSet<string> _usedThisShift = new HashSet<string>();
+
+	/// <summary>When events come (budget per shift, calm-play clock). See <see cref="EventScheduler"/>.</summary>
+	public EventScheduler EventSchedule { get; } = new EventScheduler();
 
 	/// <summary>Guests of the tavern: arrival, patience, orders, serving.</summary>
 	public GuestSimulation Guests { get; }
@@ -67,8 +74,49 @@ public sealed class StarCafeGame
 	/// <summary>The week passes, the game is saved and <see cref="ShiftEnded"/> fires.</summary>
 	public ShiftSummary EndShift() => GameSession.EndShift();
 
-	/// <summary>Picks an event for the running shift, or null. <paramref name="exclude"/> holds events already used this shift.</summary>
-	public GameEventDef PickEvent(bool ignoreCooldown = false, ISet<string> exclude = null) => EventService.Pick(ignoreCooldown, exclude);
+	/// <summary>Plans the events of a new shift (also called when the tavern scene starts).</summary>
+	public void StartEventShift()
+	{
+		_usedThisShift.Clear();
+		EventSchedule.StartShift(EventService.EventsPerShift(Clock.ConjunctionShift));
+	}
+
+	/// <summary>
+	/// Call every frame. Returns the event to show now, or null. <paramref name="uiBusy"/>: a window is open, the game is
+	/// paused or the player is in the lift (the frontend knows that); tasks, brawls and other decks are checked here.
+	/// The pacing rules are in <see cref="EventScheduler"/>.
+	/// </summary>
+	public GameEventDef NextEvent(double delta, bool uiBusy)
+	{
+		if (GamePlatform.Environment.Get("STARCAFE_NO_EVENTS") == "1")
+		{
+			return null;
+		}
+		bool busy = uiBusy || IsTaskActive || IsBrawlActive || !GamePlatform.Host.PlayerInTavern;
+		if (!EventSchedule.Update(delta, busy))
+		{
+			return null;
+		}
+		GameEventDef def = EventService.Pick(ignoreCooldown: false, _usedThisShift);
+		if (def == null)
+		{
+			EventSchedule.GiveBack(); // nothing eligible right now: the shift keeps its event for later
+			return null;
+		}
+		_usedThisShift.Add(def.Id);
+		return def;
+	}
+
+	/// <summary>Debug (Ctrl+Shift+E): an event right now, ignoring pacing and cooldowns. <c>STARCAFE_EVENT=id</c> picks exactly that one.</summary>
+	public GameEventDef DebugEvent()
+	{
+		string forced = GamePlatform.Environment.Get("STARCAFE_EVENT");
+		return string.IsNullOrWhiteSpace(forced)
+			? EventService.Pick(ignoreCooldown: true)
+			: EventLibrary.Events.FirstOrDefault(e => e.Id == forced.Trim());
+	}
+
+	public EventResolution ResolveEvent(GameEventDef def, EventOutcomeDef outcome) => EventService.Resolve(def, outcome);
 
 	// ---- player ----
 
@@ -108,9 +156,70 @@ public sealed class StarCafeGame
 
 	public bool ShouldFlokiComment() => EventService.ShouldFlokiComment();
 
-	public int EventsPerShift() => EventService.EventsPerShift(Clock.ConjunctionShift);
+	// ---- wanted level and memory ----
 
-	public EventResolution ResolveEvent(GameEventDef def, EventOutcomeDef outcome) => EventService.Resolve(def, outcome);
+	/// <summary>Wanted level with the Sternenwacht, 0–100.</summary>
+	public int Wanted => MemoryService.Wanted;
+
+	/// <summary>Wanted level from which the Sternenwacht patrols more often.</summary>
+	public const int WantedPatrols = MemoryService.Patrols;
+
+	/// <summary>Wanted level from which a search of the tavern can happen.</summary>
+	public const int WantedSearch = MemoryService.Search;
+
+	/// <summary>"unauffällig", "beobachtet", "Lizenz in Gefahr" … for a wanted level.</summary>
+	public static string WantedStage(int level) => MemoryService.WantedStage(level);
+
+	/// <summary>(old, new, reason) when the wanted level changes (for the HUD).</summary>
+	public event Action<int, int, string> WantedChanged
+	{
+		add => MemoryService.WantedChanged += value;
+		remove => MemoryService.WantedChanged -= value;
+	}
+
+	/// <summary>Rumours that spread at the last shift end (for the shift-end screen).</summary>
+	public IReadOnlyList<string> LastShiftRumors => MemoryService.LastShiftRumors;
+
+	/// <summary>Change of the wanted level over the last shift (deeds and decay).</summary>
+	public int LastShiftWantedChange => MemoryService.LastShiftWantedChange;
+
+	/// <summary>What the factions know about the Wirt.</summary>
+	public IReadOnlyList<Rumor> Rumors => MemoryService.Known;
+
+	/// <summary>Short message for the player (e.g. the wanted level rose); the frontend shows it as a toast.</summary>
+	public static event Action<string> Notice
+	{
+		add => GameNotices.Raised += value;
+		remove => GameNotices.Raised -= value;
+	}
+
+	// ---- brawls ----
+
+	/// <summary>A brawl is waiting or running.</summary>
+	public bool IsBrawlActive => BrawlService.IsActive;
+
+	/// <summary>A brawl was queued (the player attacked, or an angry speaker did); the frontend starts the fight once no event window is open.</summary>
+	public static event Action<GameEventDef, bool> BrawlRequested
+	{
+		add => BrawlService.FightRequested += value;
+		remove => BrawlService.FightRequested -= value;
+	}
+
+	/// <summary>A brawl started (true) or ended (false); the text is the main opponent (for a banner).</summary>
+	public event Action<bool, string> BrawlChanged
+	{
+		add => BrawlService.Changed += value;
+		remove => BrawlService.Changed -= value;
+	}
+
+	/// <summary>The frontend put the fighters on the floor.</summary>
+	public void BrawlStarted(GameEventDef def) => BrawlService.Started(def);
+
+	/// <summary>The fight could not be started.</summary>
+	public void BrawlCancelled() => BrawlService.Cancel();
+
+	/// <summary>The fight is over (<c>sieg</c>, <c>niederlage</c> or <c>flucht</c>): remembers it and returns the event's outcome.</summary>
+	public BrawlEnd FinishBrawl(GameEventDef def, string result, bool startedByPlayer, int witnesses) => BrawlService.Finish(def, result, startedByPlayer, witnesses);
 
 	// ---- notifications ----
 

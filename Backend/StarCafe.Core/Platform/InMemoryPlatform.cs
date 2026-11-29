@@ -143,6 +143,13 @@ public sealed class InMemoryPlatform : IPlatform
 		}
 	}
 
+	/// <summary>Whether the pretend player is in the tavern hall (tests switch this).</summary>
+	public bool PlayerInTavern
+	{
+		get => ((NullHost)Host).PlayerInTavern;
+		set => ((NullHost)Host).PlayerInTavern = value;
+	}
+
 	private sealed class NullHost : IHost
 	{
 		public void ApplyAudioAndDisplay(double masterVolume, bool fullscreen)
@@ -156,6 +163,8 @@ public sealed class InMemoryPlatform : IPlatform
 		public string GlobalizePath(string path) => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "starcafe", path.Replace("://", "_"));
 
 		public string ExecutableFolder => AppContext.BaseDirectory;
+
+		public bool PlayerInTavern { get; set; } = true;
 	}
 
 	private sealed class NullSpeech : ISpeechOutput

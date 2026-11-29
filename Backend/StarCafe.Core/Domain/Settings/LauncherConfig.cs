@@ -62,13 +62,13 @@ public static class LauncherConfig
 	public static bool UseEnvironmentKey
 	{
 		get => _useEnvironmentKey;
-		set { if (_useEnvironmentKey != value) { _useEnvironmentKey = value; Save(); } }
+		set { if (_useEnvironmentKey != value) { _useEnvironmentKey = value; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static string StoredApiKey
 	{
 		get => _apiKey;
-		set { if (_apiKey != value) { _apiKey = value?.Trim() ?? ""; Save(); } }
+		set { if (_apiKey != value) { _apiKey = value?.Trim() ?? ""; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static int MaxOutputTokens
@@ -86,25 +86,25 @@ public static class LauncherConfig
 	public static TtsProviderKind TtsProvider
 	{
 		get => _ttsProvider;
-		set { if (_ttsProvider != value) { _ttsProvider = value; Save(); } }
+		set { if (_ttsProvider != value) { _ttsProvider = value; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static string GeminiTtsModel
 	{
 		get => string.IsNullOrWhiteSpace(_geminiTtsModel) ? DefaultGeminiTtsModel : _geminiTtsModel;
-		set { if (_geminiTtsModel != value) { _geminiTtsModel = value?.Trim() ?? ""; Save(); } }
+		set { if (_geminiTtsModel != value) { _geminiTtsModel = value?.Trim() ?? ""; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static string ElevenLabsKey
 	{
 		get => _elevenLabsKey;
-		set { if (_elevenLabsKey != value) { _elevenLabsKey = value?.Trim() ?? ""; Save(); } }
+		set { if (_elevenLabsKey != value) { _elevenLabsKey = value?.Trim() ?? ""; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static string ElevenLabsModel
 	{
 		get => string.IsNullOrWhiteSpace(_elevenLabsModel) ? DefaultElevenLabsModel : _elevenLabsModel;
-		set { if (_elevenLabsModel != value) { _elevenLabsModel = value?.Trim() ?? ""; Save(); } }
+		set { if (_elevenLabsModel != value) { _elevenLabsModel = value?.Trim() ?? ""; Save(); TtsService.ResetProviderProblems(); } }
 	}
 
 	public static string ResolveElevenLabsKey() =>

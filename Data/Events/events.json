@@ -8,7 +8,8 @@
         "name": "Imperialer Offizier",
         "faction": "Imperium",
         "persona": "Korrekt, kühl, höflich mit Unterton. Er weiß, dass am anderen Ende des Tresens ein Rebellenkontakt sitzt, und will dessen Namen und Schiff vom Wirt bestätigt haben. Geld und Drohungen mit Lizenzentzug sind seine Werkzeuge. Er respektiert Standhaftigkeit, wenn sie gut begründet ist (Gastrecht, Neutralität bringt dem Imperium auch Informationen), und verachtet Ausreden.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 3, "pockets": { "creditsMin": 20, "creditsMax": 45, "items": ["dienstchip"] }
       },
       "text": "Am linken Ende des Tresens sitzt ein imperialer Offizier, am rechten ein Mann mit Rebellenabzeichen unter dem Kragen. Der Offizier hat einen Datenchip mit Credits vor sich gelegt. Der Rebell trinkt langsam und beobachtet die Schleuse.",
       "opening": "Ein Name und ein Schiff, Wirt. Der Mann am anderen Ende. Der Chip gehört Ihnen, und Ihre Lizenz bleibt, was sie ist: gültig.",
@@ -21,6 +22,18 @@
         "Ein Name. Mehr verlange ich nicht."
       ],
       "outcomes": [
+        {
+          "id": "dienstchip_erpressung",
+          "label": "Du erpresst ihn mit seinem eigenen Dienstchip",
+          "condition": "Der Wirt zeigt oder erwähnt den imperialen Dienstchip des Offiziers und droht, ihn der Sternenwacht oder den Vorgesetzten des Offiziers zu übergeben. Dann zieht der Offizier ab – ohne Namen.",
+          "requires": { "items": ["dienstchip"], "hint": "Hättest du etwas gegen ihn in der Hand …", "reason": "Der Wirt hat den Dienstchip des Offiziers (aus dessen Tasche) – ohne ihn ist der Offizier aufgeschmissen." },
+          "keywords": ["dienstchip", "chip", "erpress"],
+          "reputation": { "Imperium": -6 },
+          "rivalry": false,
+          "gastrecht": 2,
+          "result": "Der Offizier erbleicht, als er seinen Chip in deiner Hand sieht. Ohne ein weiteres Wort steht er auf und geht. Den Chip behältst du – vorerst.",
+          "floki": "Erpressung. Ich trage es unter „kreative Konfliktlösung“ ein."
+        },
         {
           "id": "verraten",
           "label": "Du verrätst den Rebellen",
@@ -64,7 +77,7 @@
           "reputation": { "Imperium": 2, "Rebellen": -4 },
           "rivalry": false,
           "gastrecht": -6,
-          "world": [ { "type": "animation", "animation": "shake" }, { "type": "prop", "id": "umgestuerzter_hocker", "label": "UmgestÃ¼rzter Hocker", "spot": "Tresen", "weeks": 1 } ],
+          "world": [ { "type": "animation", "animation": "shake" }, { "type": "prop", "id": "umgestuerzter_hocker", "label": "Umgestürzter Hocker", "spot": "Tresen", "weeks": 1 } ],
           "result": "Der Offizier winkt zwei Soldaten herein. Der Rebell wird vor allen Gästen abgeführt. Niemand sieht dich an.",
           "floki": "Herzlichen Glückwunsch. Du hast die Option „Zuschauer“ gewählt."
         }
@@ -78,12 +91,13 @@
         "name": "Streife der Sternenwacht",
         "faction": "Sternenwacht",
         "persona": "Müde, unterbezahlt, pflichtbewusst – aber nicht unbestechlich. Will eine saubere Kontrolle ohne Ärger vorweisen. Hat bemerkt, dass ein Gast hastig etwas unter den Tisch geschoben hat. Lässt sich mit Freundlichkeit, Getränken oder einem guten Grund ablenken, wird aber misstrauisch bei offener Bestechung, wenn sie plump ist.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 2, "pockets": { "creditsMin": 5, "creditsMax": 15 }
       },
       "text": "Zwei Beamte der Sternenwacht stehen in der Schleuse: „Routinekontrolle. Lizenz, Frachtliste, Gästeliste.“ Hinter dir schiebt ein Gast hastig eine Kiste unter den Tisch.",
       "opening": "Abend, Wirt. Lizenz, Frachtliste. Und was hat der Herr da hinten gerade unter den Tisch geschoben?",
       "floki": "Gästeliste? Wir haben eine Gästeliste? Ich bin beleidigt, dass ich das nicht weiß.",
-      "weight": 3,
+      "wantedBoost": true, "weight": 3,
       "cooldownWeeks": 4,
       "maxTurns": 5,
       "offlineLines": [
@@ -92,7 +106,28 @@
       ],
       "outcomes": [
         {
-          "id": "kooperiert",
+          "id": "falschgeld_spur",
+          "label": "Du lenkst die Streife auf das Falschgeld der Grauen Hände",
+          "condition": "Der Wirt übergibt das Falschgeld-Bündel und erzählt, woher es kommt. Die Streife verfolgt lieber diese Spur als die Taverne.",
+          "requires": { "items": ["falschgeld"], "hint": "Mit einem handfesten Beweis gegen andere sähe die Kontrolle anders aus …", "reason": "Der Wirt hat ein Bündel Falschgeld aus den Kreisen der Grauen Hände." },
+          "keywords": ["falschgeld", "buendel", "beweis"],
+          "reputation": { "Sternenwacht": 5, "GraueHaende": -6 },
+          "rivalry": false,
+          "wanted": -15,
+          "result": "Die Streife wiegt das Bündel in der Hand, pfeift leise und vergisst die Taverne. „Das hier ist eine echte Spur, Wirt. Danke.“",
+          "floki": "Wir sind jetzt offiziell Informanten. Ich habe uns einen Codenamen ausgedacht. Du willst ihn nicht wissen."
+        },
+        {
+          "id": "streife_getaeuscht",
+          "label": "Die Streife glaubt deine Geschichte und zieht ab",
+          "action": "taeuschen",
+          "actionResult": "erfolg",
+          "reputation": { "Sternenwacht": -1 },
+          "result": "Die Streife nickt, notiert etwas Belangloses und geht weiter zum nächsten Schiff. Unter dem Tisch atmet jemand hörbar aus.",
+          "floki": "Für das Protokoll: Ich habe nichts gehört. Für dich: Das war knapp."
+        },
+        {
+          "id": "kooperiert", "wanted": -5,
           "label": "Du lieferst die Kiste aus",
           "condition": "Der Wirt zeigt den Beamten die Kiste oder den Gast und kooperiert vollständig.",
           "keywords": ["kiste", "dort", "unter dem tisch", "bitte schauen", "durchsuchen", "kooperier"],
@@ -110,7 +145,7 @@
           "floki": "Ablenkung mit Bier. Klassisch. Vier von fünf Sternen."
         },
         {
-          "id": "bestechung_aufgeflogen",
+          "id": "bestechung_aufgeflogen", "wanted": 15,
           "label": "Die Beamten fühlen sich bestochen",
           "condition": "Der Wirt bietet plump Geld an oder droht; die Beamten werden förmlich, schreiben eine Verwarnung und nehmen die Kiste trotzdem mit.",
           "keywords": ["geld", "credits", "bestech", "wie viel"],
@@ -119,13 +154,13 @@
           "floki": "Bestechung, aber auf Anfängerniveau. Ich hätte es dir erklären können."
         },
         {
-          "id": "durchsucht",
+          "id": "durchsucht", "wanted": -5,
           "label": "Die Streife durchsucht alles",
           "condition": "Der Wirt bleibt passiv oder ausweichend; die Beamten durchsuchen die Taverne gründlich und stören die Gäste.",
           "default": true,
           "reputation": { "Sternenwacht": 2, "GraueHaende": -3 },
           "gastrecht": -3,
-          "world": [ { "type": "prop", "id": "durchwuehlte_tische", "label": "DurchwÃ¼hlte Tische", "spot": "Tisch2", "weeks": 1, "color": "#6b5a48" } ],
+          "world": [ { "type": "prop", "id": "durchwuehlte_tische", "label": "Durchwühlte Tische", "spot": "Tisch2", "weeks": 1, "color": "#6b5a48" } ],
           "result": "Die Beamten drehen jeden Tisch um. Gäste gehen früher, die Kiste wird gefunden, und niemand ist zufrieden."
         }
       ]
@@ -138,7 +173,8 @@
         "name": "Gesandte der Silberkiel-Gilde",
         "faction": "Silberkiel",
         "persona": "Elegant, förmlich, rechnet laut in Prozenten. Will die Sitzecke als exklusiven Verhandlungsraum der Gilde – und dass Schmuggler und Nomaden nur noch durch den Hintereingang kommen. Verhandelt gern: Für bessere Bedingungen verlangt sie Gegenleistungen. Respektiert Zahlen, nicht Moral.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 3, "pockets": { "creditsMin": 40, "creditsMax": 90 }
       },
       "text": "Eine Gesandte im maßgeschneiderten Mantel legt einen Vertrag auf den Tresen: Die Gilde mietet die Sitzecke für Verhandlungen, gegen gutes Geld. Klausel 7: „Unerwünschte Kundschaft“ nur durch den Hintereingang.",
       "opening": "Ein großzügiges Angebot, Wirt. Lesen Sie Klausel sieben nicht zu genau – sie ist reine Formsache.",
@@ -199,7 +235,8 @@
         "name": "Bote der Grauen Hände",
         "faction": "GraueHaende",
         "persona": "Freundlich, großzügig, sehr saubere Handschuhe. Sucht einen Lagerraum, in dem Kisten stehen können, ohne dass jemand fragt. Bietet Credits, später Gefallen. Akzeptiert ein Nein höflich, merkt es sich aber. Erzählt nie, was in den Kisten ist – außer man bietet ihm etwas Wertvolles dafür.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 2, "pockets": { "creditsMin": 10, "creditsMax": 30, "items": ["datenchip"] }
       },
       "text": "Ein freundlicher Mann mit sehr sauberen Handschuhen fragt nach einem Raum, „in dem Kisten stehen können, ohne dass jemand fragt, was drin ist“. Er legt einen Beutel Credits auf den Tresen.",
       "opening": "Nur ein paar Kisten, Wirt. Sie summen ein bisschen. Das ist normal.",
@@ -252,7 +289,8 @@
         "name": "Tüftlerin der Funkenwerkstatt",
         "faction": "Funkenwerkstatt",
         "persona": "Begeistert, redet schnell, Schweißbrille auf der Stirn. Will ihren Kellnerroboter einen Abend lang im echten Betrieb testen. Ist für Sicherheitsauflagen offen, wenn man sie gut begründet, und reagiert gekränkt auf Spott. Schwärmt von Flokis Hardware, kann ihn aber nicht hören.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 2
       },
       "text": "Eine Tüftlerin rollt einen Kellnerroboter herein. Er hat vier Arme, zwei davon zucken. „Nur ein Testabend! Er serviert, er spült, er … meistens funktioniert er.“",
       "opening": "Ein Abend, Wirt! Echte Gäste, echte Gläser, echte Daten! Bitte sag ja.",
@@ -272,7 +310,7 @@
           "keywords": ["ja", "leg los", "mach", "frei"],
           "reputation": { "Funkenwerkstatt": 8 },
           "gastrecht": -3,
-          "world": [ { "type": "character", "id": "kellnerroboter_prototyp", "label": "Kellnerroboter (Prototyp)", "faction": "Funkenwerkstatt", "spot": "Tisch2", "offsetX": 40, "weeks": 1, "appear": "drop" }, { "type": "prop", "id": "verschuettetes_getraenk", "label": "VerschÃ¼ttetes GetrÃ¤nk", "spot": "Tisch3", "weeks": 1, "color": "#8a5a2a", "scale": 0.7 } ],
+          "world": [ { "type": "character", "id": "kellnerroboter_prototyp", "label": "Kellnerroboter (Prototyp)", "faction": "Funkenwerkstatt", "spot": "Tisch2", "offsetX": 40, "weeks": 1, "appear": "drop" }, { "type": "prop", "id": "verschuettetes_getraenk", "label": "Verschüttetes Getränk", "spot": "Tisch3", "weeks": 1, "color": "#8a5a2a", "scale": 0.7 } ],
           "result": "Drei Runden serviert er perfekt. Die vierte landet im Schoß eines Söldners. Die Tüftlerin notiert begeistert „Datenpunkt“.",
           "floki": "Datenpunkt. So nenne ich dich ab jetzt auch, Chef.",
           "radio": "Knotensender: Funkenwerkstatt testet neuen Servicerobot – „überwiegend erfolgreich“."
@@ -305,7 +343,8 @@
         "name": "Älteste der Weitwanderer",
         "faction": "Weitwanderer",
         "persona": "Alt, ruhig, spricht in Bildern. Erkennt das Schiff wieder, sagt aber nicht woher. Ihr Konvoi braucht für eine Nacht einen Andockplatz; imperiale Patrouillen sind in der Nähe. Sie bittet nicht zweimal. Wenn der Wirt ehrlich nach Varga oder dem Licht fragt und ihr Vertrauen gewinnt, verrät sie ein kleines Detail: Varga habe das Licht „für die gebaut, die keiner sucht“.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 3, "pockets": { "creditsMin": 0, "creditsMax": 4 }
       },
       "text": "Eine alte Frau aus einem Nomadenkonvoi streicht über den Tresen, als würde sie ihn wiedererkennen. Draußen warten drei Schiffe. Auf dem Bildschirm hinter der Bar blinkt eine imperiale Patrouillenmeldung.",
       "opening": "Brennt das Licht noch, Wirt? Mein Konvoi braucht einen Platz für eine Nacht. Nur eine.",
@@ -362,7 +401,8 @@
         "name": "Söldnerhauptmann",
         "faction": "Soeldner",
         "persona": "Breitschultrig, ruhig, pragmatisch. Einer seiner Leute streitet mit einem Gildenhändler um eine offene Rechnung. Er will die Sache „unter Männern“ regeln, also mit Fäusten. Respektiert den Wirt, wenn dieser klare Regeln setzt und sie durchsetzt; lässt sich mit einer fairen Lösung für die Rechnung überzeugen.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 3, "wits": 1, "pockets": { "creditsMin": 15, "creditsMax": 35 }
       },
       "text": "Ein Söldner und ein Gildenhändler streiten um eine offene Rechnung. Ein Stuhl fliegt. Der Hauptmann der Söldner hebt die Hand und sieht dich an.",
       "opening": "Lass meine Jungs das regeln, Wirt. Fünf Minuten. Wir zahlen den Stuhl.",
@@ -375,6 +415,19 @@
         "Der Händler schuldet uns Geld. Das ist keine Meinung, das ist Buchhaltung."
       ],
       "outcomes": [
+        {
+          "id": "hauptmann_niedergeschlagen",
+          "label": "Du schlägst den Hauptmann selbst nieder",
+          "action": "angreifen",
+          "actionResult": "sieg",
+          "reputation": { "Soeldner": 4 },
+          "rivalry": false,
+          "gastrecht": -6,
+          "result": "Der Söldnerhauptmann geht zu Boden – vor seinen eigenen Leuten. Einen Moment ist es totenstill. Dann klopft einer der Söldner zweimal auf den Tisch: Respekt.",
+          "floki": "Söldner respektieren genau zwei Dinge: Geld und blaue Flecken. Du hast gerade in die zweite Währung investiert.",
+          "radio": "Knotensender: Wirt der „Letzten Runde“ legt Söldnerhauptmann auf die Bretter. Die Söldner nennen es „fair“.",
+          "world": [ { "type": "prop", "id": "zerbrochener_tisch", "label": "Zerbrochener Tisch", "spot": "Tisch3", "color": "#7a5a40", "weeks": 1, "appear": "drop" } ]
+        },
         {
           "id": "pruegelei",
           "label": "Die Söldner regeln es mit Fäusten",
@@ -426,7 +479,8 @@
         "name": "Rebellenkontakt",
         "faction": "Rebellen",
         "persona": "Charmant, gehetzt, idealistisch. Braucht eine Ladung Medikamente von einem Silberkiel-Händler am Nachbartisch, kann aber den Zoll nicht zahlen. Bittet den Wirt, für ihn zu bürgen oder zu vermitteln. Lügt nicht über den Zweck, verschweigt aber, dass die Medikamente an eine bewaffnete Zelle gehen – außer man fragt direkt.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 2
       },
       "text": "Die Konjunktion bringt volle Tische. Ein Rebellenkontakt und ein Händler der Silberkiel-Gilde verhandeln über eine Ladung Medikamente: Die Gilde will Zoll, die Rebellen haben kein Geld. Beide schauen dich an.",
       "opening": "Wirt, du kennst den Händler. Bürg für mich – oder sag ihm, dass Kranke keine Zölle zahlen.",
@@ -489,7 +543,8 @@
         "name": "Funkerin auf Durchreise",
         "faction": "",
         "persona": "Neugierig, redselig, hört alle Sender. Hat auf dem Piratensender den Namen „Kupferlerche“ gehört und die übermalte Schrift an der Schleuse gesehen. Will wissen, ob das hier das Schiff ist. Erzählt im Tausch gegen Ehrlichkeit, was sie gehört hat: Die Kupferlerche habe imperiale Frachter „erleichtert“.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 2
       },
       "text": "Eine Funkerin mit Kopfhörern um den Hals mustert die übermalte Schrift an der Schleuse und dann dich. Auf dem Piratensender wurde über ein Schiff namens „Kupferlerche“ gesprochen.",
       "opening": "Sag mal, Wirt … unter deinem Namen an der Schleuse steht ein anderer. Kupferlerche. Sagt dir das was?",
@@ -544,7 +599,8 @@
         "name": "Imperialer Steuerbeamter",
         "faction": "Imperium",
         "persona": "Pedantisch, liebt Paragrafen, hat keinen Humor. Verkündet eine neue „Grenzschankabgabe“ von zwölf Prozent. Lässt sich nicht bestechen, aber Formfehler machen ihn nervös; wer klug mit Vorschriften argumentiert (Übergangsfrist, Neueröffnung, Formular), kann den Satz senken. Drohungen verschlimmern alles.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 2, "pockets": { "creditsMin": 30, "creditsMax": 60 }
       },
       "text": "Ein Beamter mit einem Stapel Formulare legt eine Bekanntmachung auf den Tresen: „Grenzschankabgabe, zwölf Prozent, rückwirkend ab Monatsbeginn.“",
       "opening": "Zwölf Prozent, Wirt. Rückwirkend. Unterschreiben Sie hier, hier und – hier.",
@@ -598,7 +654,8 @@
         "name": "Junger Deserteur",
         "faction": "Imperium",
         "persona": "Ein junger imperialer Soldat, der desertiert ist. Verängstigt, höflich, schuldbewusst. Will ein Versteck für eine Nacht und eine Mitfahrgelegenheit. Hat einen Code für imperiale Patrouillenrouten dabei, den er für Hilfe anbieten würde. Wenn der Wirt ihn unter Druck setzt oder ausliefern will, gerät er in Panik.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 1, "pockets": { "creditsMin": 0, "creditsMax": 6, "items": ["datenchip"] }
       },
       "text": "Ein junger Mann in einer zu großen Ziviljacke sitzt seit Stunden vor demselben Glas. Unter dem Ärmel blitzt ein imperiales Dienstabzeichen. Er zuckt bei jedem Geräusch der Schleuse zusammen.",
       "opening": "Bitte … ich brauche nur eine Nacht. Ich kann bezahlen. Nicht mit Geld, aber … ich habe etwas.",
@@ -661,7 +718,8 @@
         "name": "Abgebrannter Frachtpilot",
         "faction": "",
         "persona": "Charmant, abgebrannt, lügt schlecht. Hat drei Runden getrunken und kann nicht zahlen. Bietet erst Ausreden, dann ein altes Navigationsmodul als Pfand, dann Arbeit an. Wird stur, wenn er gedemütigt wird.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 1, "pockets": { "creditsMin": 0, "creditsMax": 3 }
       },
       "text": "Ein Frachtpilot hat drei Runden bestellt – für den ganzen Tisch. Als die Rechnung kommt, durchsucht er sehr gründlich seine leeren Taschen.",
       "opening": "Ha. Komisch. Gerade war mein Kreditchip noch … Wirt, du siehst wie jemand aus, der Verständnis hat.",
@@ -673,6 +731,15 @@
         "Ich hab noch ein Navigationsmodul im Schiff. Fast neu."
       ],
       "outcomes": [
+        {
+          "id": "zechpreller_eingeschuechtert",
+          "label": "Er leert unter Druck seine Taschen",
+          "action": "einschuechtern",
+          "actionResult": "erfolg",
+          "gastrecht": -2,
+          "result": "Der Pilot wird blass, kramt alles hervor, was er hat – ein paar Münzen und einen Ersatzteilgutschein – und schiebt es dir zu. Dann verschwindet er so schnell, dass sein Stuhl noch wackelt.",
+          "floki": "Effektiv. Unfreundlich, aber effektiv. Ich trage es unter „Inkasso“ ein."
+        },
         {
           "id": "pfand",
           "label": "Er hinterlässt ein Pfand",
@@ -717,7 +784,8 @@
         "name": "Kopfgeldjägerin",
         "faction": "Soeldner",
         "persona": "Kalt, professionell, spricht wenig. Jagt ein junges Mädchen aus einem Nomadenkonvoi, auf das ein Handelshaus ein Kopfgeld ausgesetzt hat (angeblich Diebstahl). Will die Kleine ohne Aufsehen mitnehmen. Respektiert Geld: Wer das Kopfgeld überbietet, kann sie umstimmen. Bei Gewaltandrohung zieht sie die Waffe. Lässt sich von Beweisen der Unschuld nur schwer, aber möglich, überzeugen.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 3, "wits": 2, "pockets": { "creditsMin": 20, "creditsMax": 50 }
       },
       "text": "Eine Kopfgeldjägerin legt ein Holo auf den Tresen: ein Mädchen, vielleicht vierzehn, aus einem Nomadenkonvoi. Dasselbe Mädchen sitzt gerade in deiner Sitzecke und isst Suppe.",
       "opening": "Ich nehme sie mit, Wirt. Leise. Du willst keinen Lärm in deinem Laden, ich auch nicht.",
@@ -731,6 +799,17 @@
         "Biete mir mehr, oder geh zur Seite."
       ],
       "outcomes": [
+        {
+          "id": "respekt_der_faust",
+          "label": "Sie hat von deiner Schlägerei gehört – und bietet dir einen Deal",
+          "condition": "Die Kopfgeldjägerin hat gehört, dass der Wirt jemanden k.o. geschlagen hat. Spricht der Wirt sie darauf an oder schlägt eine Zusammenarbeit vor, macht sie keinen Ärger in der Taverne und zieht mit einem Handschlag ab.",
+          "requires": { "deeds": ["schlaegerei|sieg"], "hint": "Söldner respektieren Stärke. Hast du schon mal jemanden umgehauen?", "reason": "Der Wirt hat in seiner Taverne eine Schlägerei gewonnen – das hat sich herumgesprochen." },
+          "keywords": ["schlaegerei", "deal", "zusammen", "handschlag"],
+          "reputation": { "Soeldner": 5 },
+          "rivalry": false,
+          "result": "Sie grinst schief. „Einer, der zuschlagen kann. Gut. Dann regeln wir das draußen, nicht in deinem Laden.“ Ein Handschlag, dann ist sie fort.",
+          "floki": "Wir haben jetzt Kontakte in der Kopfgeldbranche. Ich weiß nicht, ob ich stolz oder besorgt sein soll. Beides."
+        },
         {
           "id": "mitgenommen",
           "label": "Die Jägerin nimmt das Mädchen mit",
@@ -749,7 +828,7 @@
           "keywords": ["mehr zahlen", "ueberbiet", "ich zahle", "wie viel"],
           "reputation": { "Weitwanderer": 10, "Soeldner": 2 },
           "rivalry": false,
-          "world": [ { "type": "character", "id": "nomadenmaedchen", "label": "Gerettetes NomadenmÃ¤dchen", "faction": "Weitwanderer", "spot": "Sitzecke", "offsetX": 50, "weeks": 1, "scale": 0.85 } ],
+          "world": [ { "type": "character", "id": "nomadenmaedchen", "label": "Gerettetes Nomadenmädchen", "faction": "Weitwanderer", "spot": "Sitzecke", "offsetX": 50, "weeks": 1, "scale": 0.85 } ],
           "result": "Die Kasse ist fast leer. Das Mädchen weiß nicht, wie ihr geschieht. Ihr Konvoi wird es nie vergessen.",
           "floki": "Teuerster Teller Suppe der Geschichte. Bester auch.",
           "radio": "Knotensender: Wirt kauft Nomadenmädchen frei – Kopfgeldjägerin „zufrieden“."
@@ -785,7 +864,8 @@
         "name": "Händler der Grauen Hände",
         "faction": "GraueHaende",
         "persona": "Gerissen, lächelt viel. Streitet mit einem Silberkiel-Händler über Preise für Kaldor-Erz: Die Gilde will Mindestpreise, die Grauen Hände unterbieten. Will den Wirt als Schiedsrichter – auf seiner Seite. Akzeptiert einen fairen Schiedsspruch nur, wenn er etwas dabei gewinnt.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 3, "pockets": { "creditsMin": 30, "creditsMax": 70 }
       },
       "text": "Ein Händler der Grauen Hände und einer der Silberkiel-Gilde sitzen sich gegenüber. Zwischen ihnen: eine Erzprobe aus Kaldor und zwei völlig unterschiedliche Preislisten. Beide wollen, dass du entscheidest.",
       "opening": "Wirt, du bist neutral, sagt man. Dann sag dem Gildenmann, dass ein freier Markt frei ist.",
@@ -845,7 +925,8 @@
         "name": "Tüftler der Funkenwerkstatt",
         "faction": "Funkenwerkstatt",
         "persona": "Nervös, ehrlich, überfordert. Das Imperium hat der Werkstatt einen Großauftrag für Überwachungsdrohnen angeboten – viel Geld, aber die Rebellen würden das als Verrat sehen. Er fragt den Wirt um Rat und folgt dem Rat, wenn er gut begründet ist.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 2
       },
       "text": "Ein Tüftler der Funkenwerkstatt sitzt mit einem imperialen Auftragsformular am Tresen. Der Auftrag würde die Werkstatt ein Jahr lang finanzieren. Er hat noch nicht unterschrieben.",
       "opening": "Wirt, du hörst hier alles. Wenn wir das unterschreiben – sind wir dann die Bösen?",
@@ -865,7 +946,7 @@
           "condition": "Der Wirt rät, den Auftrag anzunehmen.",
           "keywords": ["annehm", "unterschreib", "nimm das geld"],
           "reputation": { "Funkenwerkstatt": 4, "Imperium": 6 },
-          "world": [ { "type": "character", "id": "ueberwachungsdrohne", "label": "Imperiale Ãœberwachungsdrohne", "faction": "Imperium", "spot": "Mitte", "weeks": 4, "scale": 0.6, "appear": "drop" } ],
+          "world": [ { "type": "character", "id": "ueberwachungsdrohne", "label": "Imperiale Überwachungsdrohne", "faction": "Imperium", "spot": "Mitte", "weeks": 4, "scale": 0.6, "appear": "drop" } ],
           "result": "Er unterschreibt. Die Werkstatt ist gerettet – und auf den Rebellenkanälen fällt ihr Name in einem unschönen Satz.",
           "radio": "Reichssender: Funkenwerkstatt liefert modernste Überwachungstechnik für die Sicherheit des Knotens."
         },
@@ -906,7 +987,8 @@
         "name": "Eintreiber der Grauen Hände",
         "faction": "GraueHaende",
         "persona": "Höflich, bedrohlich, nennt Schutzgeld „Versicherung“. Will einen monatlichen Betrag. Lässt sich auf einen Deal ein, wenn der Wirt etwas anderes Wertvolles bietet (Informationen, Lagerplatz, Hinterzimmer). Hat Respekt vor Gastrecht, wenn man ihn darauf hinweist, dass Ärger in der Taverne auch seinen Leuten schadet.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 3, "wits": 2, "pockets": { "creditsMin": 40, "creditsMax": 80, "items": ["schuldschein"] }
       },
       "text": "Ein gut gekleideter Mann lässt seinen Blick über die Gläser, die Bildschirme und die Schleuse gleiten. „Hübscher Laden. Wäre schade, wenn er Feuer fängt.“",
       "opening": "Eine kleine Versicherung, Wirt. Monatlich. Feuer, Diebstahl, unglückliche Unfälle. Wir kümmern uns.",
@@ -922,6 +1004,31 @@
       ],
       "outcomes": [
         {
+          "id": "schuldschein_druck",
+          "label": "Die Schuldschein-Liste dreht den Spieß um",
+          "condition": "Der Wirt zeigt die Schuldschein-Liste der Grauen Hände und droht, sie der Sternenwacht zu geben. Der Eintreiber verzichtet auf das Schutzgeld.",
+          "requires": { "items": ["schuldschein"], "hint": "Wer die Grauen Hände unter Druck setzen will, braucht etwas, das sie fürchten …", "reason": "Der Wirt hat die Schuldschein-Liste der Grauen Hände." },
+          "keywords": ["liste", "schuldschein", "sternenwacht"],
+          "reputation": { "GraueHaende": -4 },
+          "rivalry": false,
+          "result": "Der Eintreiber starrt auf die Liste, dann auf dich. „Behalt dein Geld, Wirt. Und vergiss, was da drinsteht.“ Er geht – schneller, als er gekommen ist.",
+          "floki": "Ich habe die Liste digitalisiert. Nur für den Fall. Ich bin ein vorsichtiger Roboter.",
+          "world": [ { "type": "flag", "id": "graue_haende_erpresst", "weeks": 6 } ]
+        },
+        {
+          "id": "eintreiber_verpruegelt",
+          "label": "Du verprügelst den Eintreiber",
+          "action": "angreifen",
+          "actionResult": "sieg",
+          "reputation": { "GraueHaende": -15, "Soeldner": 2 },
+          "rivalry": false,
+          "gastrecht": -8,
+          "result": "Der Eintreiber liegt k.o. zwischen den Barhockern. Als er zu sich kommt, kriecht er wortlos zur Schleuse. Die Grauen Hände vergessen so etwas nicht.",
+          "floki": "Ich habe die Schleusenprotokolle gesichert. Für den Fall, dass jemand mit Verstärkung zurückkommt. Also: für morgen.",
+          "radio": "Knotensender: Ärger zwischen den Grauen Händen und der „Letzten Runde“ – ein Eintreiber musste hinausgetragen werden.",
+          "world": [ { "type": "flag", "id": "graue_haende_rache", "weeks": 4 } ]
+        },
+        {
           "id": "gezahlt",
           "label": "Du zahlst die Versicherung",
           "condition": "Der Wirt willigt ein zu zahlen.",
@@ -935,7 +1042,7 @@
           "condition": "Der Wirt bietet statt Geld etwas anderes an (Informationen, Lagerplatz, Tisch für Treffen), und der Eintreiber nimmt an.",
           "keywords": ["informationen", "lagerplatz", "tisch fuer", "statt geld", "tausch"],
           "reputation": { "GraueHaende": 8, "Sternenwacht": -3 },
-          "world": [ { "type": "prop", "id": "tisch_graue_haende", "label": "Dienstags: Graue HÃ¤nde", "spot": "Tisch1", "weeks": 4, "color": "#5a5e66" } ],
+          "world": [ { "type": "prop", "id": "tisch_graue_haende", "label": "Dienstags: Graue Hände", "spot": "Tisch1", "weeks": 4, "color": "#5a5e66" } ],
           "result": "Statt Geld gibt es einen festen Tisch für die Grauen Hände. Dienstags. Ohne Fragen."
         },
         {
@@ -968,7 +1075,8 @@
         "name": "Imperiale Aufklärerin",
         "faction": "Imperium",
         "persona": "Freundlich, wach, gefährlich klug. Will während der Konjunktion vom großen Fenster der Taverne aus den Schiffsverkehr beobachten und Kennungen notieren. Bietet Bezahlung und Schutz. Verhandelt über Bedingungen, wird aber kalt, wenn der Wirt sie offen als Spionin bloßstellt.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 3, "pockets": { "creditsMin": 10, "creditsMax": 25 }
       },
       "text": "Die Konjunktion: Draußen ziehen Dutzende Schiffe vorbei. Eine Frau in Zivil bittet um den Tisch am großen Fenster – für die ganze Konjunktion. Neben ihr steht ein Gerät, das sehr nach Sensor aussieht.",
       "opening": "Nur ein Tisch, Wirt. Ein schöner Blick. Und eine Bezahlung, die Ihnen gefallen wird.",
@@ -988,7 +1096,7 @@
           "condition": "Der Wirt überlässt ihr den Tisch, ohne Bedingungen.",
           "keywords": ["ja", "nimm den tisch", "einverstanden"],
           "reputation": { "Imperium": 8, "GraueHaende": -4 },
-          "world": [ { "type": "character", "id": "aufklaererin", "label": "AufklÃ¤rerin am Fenster", "faction": "Imperium", "spot": "TresenRechts", "weeks": 1 } ],
+          "world": [ { "type": "character", "id": "aufklaererin", "label": "Aufklärerin am Fenster", "faction": "Imperium", "spot": "TresenRechts", "weeks": 1 } ],
           "result": "Sie notiert drei Tage lang Schiffskennungen. Zwei Schmugglerschiffe kommen danach nicht mehr wieder.",
           "radio": "Reichssender: Erfolgreiche Kontrolle illegaler Handelsrouten am Tresk-Knoten."
         },
@@ -1028,7 +1136,8 @@
         "name": "Rebellenwerberin",
         "faction": "Rebellen",
         "persona": "Mitreißend, laut, überzeugt. Wirbt an deinen Tischen offen junge Gäste für die Rebellen an. Will, dass der Wirt sie gewähren lässt oder sogar einen Aushang erlaubt. Hört auf, wenn der Wirt überzeugend erklärt, warum das allen in der Taverne schadet – oder wenn er ihr einen diskreteren Weg anbietet.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 2
       },
       "text": "Eine Frau steht auf einem Stuhl und hält eine Rede über Freiheit. Drei junge Hafenarbeiter hängen an ihren Lippen. Am Fenstertisch hat jemand von der Sternenwacht aufgehört zu trinken.",
       "opening": "Wirt! Komm, sag deinen Gästen, dass ein freier Hafen mehr wert ist als imperiale Lizenzen!",
@@ -1081,7 +1190,8 @@
         "name": "Müder Wachtmeister",
         "faction": "Sternenwacht",
         "persona": "Älter, erschöpft, ehrlich. Zweifelt am Imperium, dem er dient, und denkt ans Aufhören. Sucht keinen Rat, sondern jemanden, der zuhört. Wenn der Wirt ihm wirklich zuhört, verrät er, dass das Imperium die Taverne beobachtet, weil das Schiff früher „bekannt“ war.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 1, "pockets": { "creditsMin": 2, "creditsMax": 10 }
       },
       "text": "Ein älterer Wachtmeister sitzt außer Dienst am Tresen, die Mütze neben dem Glas. Er sieht aus, als hätte er seit Wochen nicht geschlafen.",
       "opening": "Zwanzig Jahre Sternenwacht, Wirt. Und heute habe ich zum ersten Mal überlegt, ob ich auf der richtigen Seite stehe.",
@@ -1095,7 +1205,19 @@
       ],
       "outcomes": [
         {
-          "id": "zugehoert",
+          "id": "diebstahl_vergessen",
+          "label": "Er vergisst die Anzeige – gegen ein Getränk aufs Haus",
+          "condition": "Der Wachtmeister hat die Anzeige wegen des Diebstahls in der Taverne auf dem Tisch. Bietet der Wirt ihm ehrlich ein Getränk und ein offenes Ohr an, lässt er sie liegen.",
+          "requires": { "deeds": ["diebstahl|erwischt"], "hint": "Manchmal hilft ein müder Polizist, wenn man selbst Ärger hat …", "reason": "Der Wirt wurde in seiner Taverne beim Stehlen erwischt; die Anzeige liegt beim Wachtmeister." },
+          "keywords": ["aufs haus", "anzeige", "vergessen", "getraenk"],
+          "reputation": { "Sternenwacht": 2 },
+          "rivalry": false,
+          "wanted": -20,
+          "result": "Der Wachtmeister nimmt das Glas, seufzt und schiebt einen Zettel zurück in die Tasche. „Ich habe nichts gesehen. Ich sehe sowieso kaum noch was.“",
+          "floki": "Eine Anzeige weniger, eine Flasche weniger. Das Universum ist im Gleichgewicht."
+        },
+        {
+          "id": "zugehoert", "wanted": -5,
           "label": "Du hörst ihm zu",
           "condition": "Der Wirt hört ernsthaft zu, fragt nach und urteilt nicht; der Wachtmeister öffnet sich und verrät die Beobachtung der Taverne.",
           "keywords": ["erzaehl", "was ist passiert", "ich hoere", "zuhoeren", "warum"],
@@ -1105,7 +1227,7 @@
           "floki": "Bekannt. Natürlich. Jeder weiß mehr über mein Schiff als ich. Ich schreibe eine Beschwerde. An mich."
         },
         {
-          "id": "ermutigt",
+          "id": "ermutigt", "wanted": -5,
           "label": "Du bestärkst seine Zweifel",
           "condition": "Der Wirt rät ihm, die Seite zu wechseln oder aufzuhören.",
           "keywords": ["hoer auf", "wechsel", "kuendig", "rebellen"],
@@ -1131,7 +1253,8 @@
         "name": "Alter Raumfahrer mit Augenklappe",
         "faction": "Rebellen",
         "persona": "Alt, rau, herzlich, trinkt viel. War früher Crewmitglied der Kupferlerche, sagt das aber nicht sofort. Will eine Kiste, die angeblich noch im Frachtraum hinter der versiegelten Tür steht. Er weiß nicht, wie man sie öffnet. Wenn der Wirt ehrlich ist und ihm vertraut, erzählt er, dass Varga „nie ohne Grund“ etwas versiegelt hat. Wenn man ihn ans Imperium verkaufen will, merkt er es.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 3
       },
       "text": "Ein alter Raumfahrer klopft gegen die Wand, als würde er die Schotten zählen. „Dritter Spant von links. Da hat früher immer die Flasche gestanden.“ Er sieht dich an.",
       "opening": "Ich war schon auf diesem Schiff, Junge, da hattest du noch keine Zähne. Im Frachtraum steht etwas, das mir gehört.",
@@ -1171,7 +1294,7 @@
           "keywords": ["melden", "imperium", "sternenwacht", "festhalten", "pirat"],
           "reputation": { "Imperium": 5, "Rebellen": -8, "Weitwanderer": -4 },
           "gastrecht": -6,
-          "world": [ { "type": "prop", "id": "kupfermuenze_lerche", "label": "KupfermÃ¼nze mit Lerche", "spot": "Tresen", "offsetX": -50, "color": "#c08040", "scale": 0.4, "appear": "pop" } ],
+          "world": [ { "type": "prop", "id": "kupfermuenze_lerche", "label": "Kupfermünze mit Lerche", "spot": "Tresen", "offsetX": -50, "color": "#c08040", "scale": 0.4, "appear": "pop" } ],
           "result": "Bevor jemand kommt, ist er weg. Auf dem Tresen liegt eine alte Kupfermünze mit einer Lerche darauf.",
           "radio": "Reichssender: Gesuchter Pirat am Tresk-Knoten gesichtet – entkommen."
         }
@@ -1185,7 +1308,8 @@
         "name": "Aufgeregter Myrr-Bräutigam",
         "faction": "Weitwanderer",
         "persona": "Ein Myrr (amphibisch, von Ysmeras Ozeanen), spricht leise und blumig, sehr nervös. Will morgen in der Taverne heiraten, seine Braut ist von einer Silberkiel-Familie, die gegen die Ehe ist. Braucht Platz, Getränke und jemanden, der die Zeremonie leitet. Hat kaum Geld, bietet Muscheln und Geschichten.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 1, "pockets": { "creditsMin": 10, "creditsMax": 30 }
       },
       "text": "Ein Myrr mit feuchten, aufgeregten Augen hält ein Bündel glänzender Muscheln. „Morgen, Wirt. Unter den Sternen. Bitte.“ Die Familie der Braut, Silberkiel-Kaufleute, ist strikt dagegen.",
       "opening": "Die Strömung hat uns hierher getragen, Wirt. Würdest du … unsere Ehe unter deinem Dach erlauben?",
@@ -1241,7 +1365,8 @@
         "name": "Nervöser Kurier",
         "faction": "GraueHaende",
         "persona": "Jung, schwitzt, schlechter Lügner. Hat mit gefälschten Credit-Chips bezahlt, die die Kasse gerade als Fälschung markiert hat. Arbeitet für die Grauen Hände, will aber nicht, dass es jemand erfährt. Bietet alles an, damit der Wirt die Sternenwacht nicht ruft.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 1, "wits": 1, "pockets": { "creditsMin": 5, "creditsMax": 20, "items": ["falschgeld"] }
       },
       "text": "Die Kasse piept zweimal: Fälschung. Der junge Kurier, der gerade bezahlt hat, wird blass. Am Fenstertisch sitzt zufällig eine Streife der Sternenwacht.",
       "opening": "Das … das ist ein Missverständnis, Wirt. Bitte keine Wache. Ich – ich kann das regeln.",
@@ -1292,7 +1417,8 @@
         "name": "Ungeduldiger Stammgast",
         "faction": "Soeldner",
         "persona": "Laut, durstig, gut gelaunt, solange es Bier gibt. Mitten im Betrieb fällt in der Taverne der Strom aus. Er stachelt die anderen Gäste auf, „ihr Geld zurückzuholen“, wenn nichts passiert. Lässt sich mit Humor, Freibier, Kerzen oder einem glaubhaften Versprechen beruhigen, dass der Wirt sich sofort selbst darum kümmert. Unfreundlichkeit oder Drohungen machen ihn wütend.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 1
       },
       "text": "Licht aus, Zapfanlage aus, Musik aus. Ein tiefes Brummen kommt von unten aus dem Technikdeck – dann Stille. Nur das Signallicht irgendwo im Schiff blinkt weiter. Die Gäste werden unruhig. Der Strom muss wieder an – und das kann nur jemand, der hinuntergeht.",
       "opening": "Hey, Wirt! Kein Licht, kein Bier, keine Musik. Wofür zahlen wir eigentlich?",
@@ -1378,7 +1504,8 @@
         "name": "Schmugglerin mit Sternkarte",
         "faction": "Rebellen",
         "persona": "Direkt, zäh, misstrauisch. Sucht eine Route, auf der es keine imperialen Späher gibt, für Flüchtlinge. Hat gehört, dass dieses Schiff früher solche Routen kannte. Will vom Wirt Informationen oder Kontakte. Lässt sich nicht abspeisen, akzeptiert aber ein ehrliches „Ich weiß es nicht, aber ich helfe anders“.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 3, "pockets": { "creditsMin": 10, "creditsMax": 25, "items": ["datenchip"] }
       },
       "text": "Eine Schmugglerin breitet eine abgegriffene Sternkarte auf dem Tresen aus. Drei Routen sind rot durchgestrichen. „Späher“, sagt sie. „Überall Späher. Außer, sagt man, auf den Wegen, die dieses Schiff kannte.“",
       "opening": "Ich brauche einen Weg ohne Augen, Wirt. Für Leute, die keiner suchen soll.",
@@ -1430,7 +1557,8 @@
         "name": "Alter Raumfahrer (über Funk)",
         "faction": "Rebellen",
         "persona": "Der alte Crewmann der Kupferlerche, dem der Wirt vertraut hat. Meldet sich über die Frequenz, die er dagelassen hat, rauschend und gehetzt. Er hat sich erinnert: Ilse hat im dritten Spant von links etwas versteckt – vielleicht einen Hinweis auf die versiegelte Tür. Er will, dass der Wirt nachsieht, aber erst, wenn der Wirt verspricht, niemandem vom Imperium davon zu erzählen. Er gerät in Sorge, wenn der Wirt zögert oder Fragen nach Bezahlung stellt.",
-        "placeholder": true
+        "placeholder": true,
+        "remote": true
       },
       "text": "Mitten in der Schicht knackt es im Funk hinter der Bar – auf der Frequenz, die der alte Raumfahrer dagelassen hat. Seine Stimme ist rauschend und gehetzt.",
       "opening": "Junge, hörst du mich? Der dritte Spant von links. Ilse hat dort immer was versteckt. Aber versprich mir erst: kein Wort zum Imperium.",
@@ -1474,12 +1602,13 @@
         "name": "Ermittlerin der Sternenwacht",
         "faction": "Sternenwacht",
         "persona": "Sachlich, gründlich, nicht unfreundlich. Sie weiß, dass in der Taverne offen für die Rebellen geworben wurde, und will die Namen der Angeworbenen. Sie droht mit einer Lizenzprüfung, ist aber zufrieden, wenn der Wirt glaubhaft zusagt, dass so etwas nicht mehr vorkommt (Hausregel, Aushang). Lügen merkt sie meistens.",
-        "placeholder": true
+        "placeholder": true,
+        "strength": 2, "wits": 3
       },
       "text": "Eine Ermittlerin der Sternenwacht legt eine Aufnahme auf den Tresen: die Rebellenwerberin auf dem Stuhl, mitten in deinem Schankraum.",
       "opening": "Ich will die Namen der Hafenarbeiter, die mit ihr gegangen sind, Wirt. Oder einen sehr guten Grund, warum Ihre Lizenz nicht geprüft werden sollte.",
       "floki": "Sie haben eine Aufnahme. Nicht von mir. Ich bin gekränkt, dass es noch andere Kameras gibt.",
-      "weight": 4,
+      "wantedBoost": true, "weight": 4,
       "once": true,
       "minWeek": 4,
       "requiresFlags": [ "rebellen_werben_hier" ],
@@ -1490,7 +1619,7 @@
       ],
       "outcomes": [
         {
-          "id": "namen_genannt",
+          "id": "namen_genannt", "wanted": -10,
           "label": "Du nennst die Namen",
           "condition": "Der Wirt nennt die Namen der Angeworbenen oder beschreibt sie so, dass sie gefunden werden können.",
           "keywords": [ "namen", "sie heissen", "die waren", "ich sage" ],
@@ -1502,7 +1631,7 @@
           "radio": "Knotensender: Sternenwacht nimmt mutmaßliche Rebellenhelfer fest."
         },
         {
-          "id": "hausregel",
+          "id": "hausregel", "wanted": 5,
           "label": "Eine neue Hausregel",
           "condition": "Der Wirt sagt überzeugend zu, dass in der Taverne nicht mehr geworben wird (Hausregel, Aushang, Neutralboden), ohne Namen zu nennen, und die Ermittlerin akzeptiert.",
           "keywords": [ "hausregel", "aushang", "nie wieder", "neutral", "kommt nicht mehr vor" ],
@@ -1512,13 +1641,150 @@
           "floki": "Ein Aushang. Die schärfste Waffe des Gastgewerbes."
         },
         {
-          "id": "lizenzpruefung",
+          "id": "lizenzpruefung", "wanted": 10,
           "label": "Die Lizenz wird geprüft",
           "condition": "Der Wirt verweigert jede Zusage, lügt erkennbar oder hält sich heraus; die Ermittlerin kündigt eine Lizenzprüfung an.",
           "default": true,
           "reputation": { "Sternenwacht": -6 },
           "world": [ { "type": "character", "id": "pruefbeamter", "label": "Prüfbeamter der Sternenwacht", "faction": "Sternenwacht", "spot": "Kapitaensecke", "weeks": 2, "appear": "drop" } ],
           "result": "Am nächsten Morgen sitzt ein Prüfbeamter in deiner Kapitänsecke. Er bestellt nur Wasser. Er wird eine Weile bleiben."
+        }
+      ]
+    },
+    {
+      "id": "durchsuchung",
+      "kind": "Konflikt",
+      "title": "Durchsuchung",
+      "speaker": {
+        "name": "Einsatzleiterin der Sternenwacht",
+        "faction": "Sternenwacht",
+        "persona": "Kühl, korrekt, unbestechlich. Sie hat eine Akte über die Taverne: Diebstahl, Schlägereien, Beschwerden. Sie will eine saubere Durchsuchung und Antworten. Ehrliche Kooperation und Reue besänftigen sie; Ausreden, Drohungen und plumpe Lügen machen alles schlimmer. Beweise gegen echte Verbrecher interessieren sie mehr als ein Wirt.",
+        "placeholder": true,
+        "strength": 3, "wits": 3
+      },
+      "text": "Vier Beamte der Sternenwacht betreten die Taverne. Die Einsatzleiterin legt einen Durchsuchungsbefehl auf den Tresen: Diebstahl, Schlägereien, Beschwerden. Die Gäste rücken von den Tischen ab.",
+      "opening": "Durchsuchungsbefehl, Wirt. Sie kennen die Liste. Kooperieren Sie, dann sind wir in einer Stunde fertig. Wenn nicht, wird es eine lange Nacht.",
+      "floki": "Chef. Das ist der Moment, in dem man nicht lügt. Glaube ich. Ich habe das nie ausprobiert.",
+      "weight": 6,
+      "cooldownWeeks": 2,
+      "minWanted": 60,
+      "maxTurns": 5,
+      "offlineLines": [
+        "Ich warte, Wirt. Meine Leute nicht.",
+        "Jedes Wort, das Sie jetzt sagen, landet in der Akte."
+      ],
+      "outcomes": [
+        {
+          "id": "informant",
+          "label": "Du lieferst ihr die Schuldschein-Liste der Grauen Hände",
+          "condition": "Der Wirt übergibt die Schuldschein-Liste der Grauen Hände als Beweis. Die Einsatzleiterin bricht die Durchsuchung ab.",
+          "requires": { "items": ["schuldschein"], "hint": "Ein dicker Fisch statt eines kleinen Wirts …", "reason": "Der Wirt hat die Schuldschein-Liste der Grauen Hände – ein echter Beweis." },
+          "keywords": ["liste", "schuldschein", "beweis"],
+          "reputation": { "Sternenwacht": 8, "GraueHaende": -10 },
+          "rivalry": false,
+          "wanted": -40,
+          "result": "Die Einsatzleiterin blättert die Liste durch und gibt ihren Leuten ein Zeichen: Abbruch. „Sie haben uns gerade einen Monat Arbeit gespart, Wirt. Wir sind quitt – fürs Erste.“",
+          "floki": "Die Grauen Hände werden das erfahren. Nicht von mir. Aber sie werden es erfahren.",
+          "world": [ { "type": "flag", "id": "graue_haende_verraten", "weeks": 8 } ]
+        },
+        {
+          "id": "kooperiert",
+          "label": "Du kooperierst – sie finden nichts Neues",
+          "condition": "Der Wirt lässt die Beamten suchen, beantwortet Fragen ehrlich und gibt eigene Fehler zu.",
+          "keywords": ["kooperier", "suchen sie", "ehrlich", "zugeben", "fehler"],
+          "reputation": { "Sternenwacht": 4 },
+          "rivalry": false,
+          "gastrecht": -4,
+          "wanted": -30,
+          "result": "Die Beamten drehen jede Kiste um und finden – nichts, was nicht schon in der Akte steht. Die Einsatzleiterin nickt knapp. „Bleiben Sie so langweilig, Wirt.“",
+          "floki": "Ich habe mich die ganze Zeit wie eine Kaffeemaschine verhalten. Niemand hat Fragen gestellt."
+        },
+        {
+          "id": "widerstand",
+          "label": "Du verweigerst die Durchsuchung",
+          "condition": "Der Wirt verweigert die Durchsuchung, beleidigt oder blockiert die Beamten.",
+          "keywords": ["nein", "verweiger", "raus hier", "ohne mich"],
+          "reputation": { "Sternenwacht": -8 },
+          "rivalry": false,
+          "gastrecht": -6,
+          "wanted": 15,
+          "result": "Die Einsatzleiterin notiert etwas, sehr langsam. „Das war ein Fehler, Wirt.“ Dann ziehen die Beamten ab – und lassen einen Wagen vor der Schleuse stehen.",
+          "radio": "Knotensender: Wirt der „Letzten Runde“ verweigert Durchsuchung durch die Sternenwacht.",
+          "world": [ { "type": "character", "id": "sternenwacht_posten", "label": "Sternenwacht-Posten", "faction": "Sternenwacht", "spot": "Schleuse", "offsetX": -60, "weeks": 2 } ]
+        },
+        {
+          "id": "auf_den_kopf",
+          "label": "Sie stellen die Taverne auf den Kopf",
+          "condition": "Der Wirt hält sich heraus oder windet sich nur – die Beamten durchsuchen alles gründlich und rücksichtslos.",
+          "default": true,
+          "keywords": [],
+          "gastrecht": -10,
+          "wanted": -15,
+          "result": "Eine Stunde lang fliegen Kisten, Schubladen und Gäste. Am Ende bleibt Chaos – und eine Akte, die ein bisschen dünner geworden ist.",
+          "floki": "Sie haben meinen Staubfilter beschlagnahmt. Ich will ihn zurück.",
+          "world": [ { "type": "animation", "animation": "shake" }, { "type": "prop", "id": "umgeworfene_kisten", "label": "Umgeworfene Kisten", "spot": "Tresen", "weeks": 1, "appear": "drop" } ]
+        }
+      ]
+    },
+    {
+      "id": "lizenzanhoerung",
+      "kind": "Konflikt",
+      "title": "Anhörung zur Schanklizenz",
+      "speaker": {
+        "name": "Lizenzrichterin der Sternenwacht",
+        "faction": "Sternenwacht",
+        "persona": "Alt, trocken, hat schon hundert Tavernen schließen sehen. Spricht über das Holo-Terminal. Sie will Reue und einen konkreten Plan, keine Ausreden. Sie weiß, dass ein neutraler Hafen am Knoten wertvoll ist, und lässt sich davon überzeugen, wenn es glaubhaft ist. Drohungen und Lügen beenden die Anhörung zu Ungunsten des Wirts.",
+        "placeholder": true,
+        "remote": true,
+        "strength": 3, "wits": 3
+      },
+      "text": "Über das Holo-Terminal am Tresen meldet sich eine Richterin der Sternenwacht: Anhörung zur Schanklizenz der „Letzten Runde“. Die Gäste tun so, als hörten sie nicht zu.",
+      "opening": "Wirt, Ihre Akte ist länger als meine Mittagspause. Nennen Sie mir einen Grund, warum diese Taverne morgen noch öffnen sollte.",
+      "floki": "Ich habe das Holo-Terminal gründlich geputzt. Erster Eindruck und so.",
+      "weight": 10,
+      "cooldownWeeks": 3,
+      "minWanted": 90,
+      "maxTurns": 5,
+      "offlineLines": [
+        "Ich höre, Wirt. Noch.",
+        "Gründe, keine Geschichten."
+      ],
+      "outcomes": [
+        {
+          "id": "bewaehrung",
+          "label": "Lizenz auf Bewährung",
+          "condition": "Der Wirt zeigt glaubhaft Reue und nennt konkrete Änderungen (keine Gewalt mehr, Zusammenarbeit mit der Sternenwacht, Hausregeln).",
+          "keywords": ["reue", "entschuldig", "verspreche", "aendern", "bewaehrung", "hausregel"],
+          "reputation": { "Sternenwacht": 3 },
+          "rivalry": false,
+          "wanted": -40,
+          "result": "Die Richterin schweigt lange. „Bewährung, Wirt. Acht Wochen. Ein Fehler, und Sie schenken das nächste Bier in einer Zelle aus.“ Das Holo erlischt.",
+          "floki": "Acht Wochen brav sein. Ich führe eine Strichliste. Für dich. Nicht gegen dich. Meistens.",
+          "world": [ { "type": "flag", "id": "lizenz_bewaehrung", "weeks": 8 } ]
+        },
+        {
+          "id": "neutraler_hafen",
+          "label": "Sie lässt dich als neutralen Hafen weitermachen",
+          "condition": "Der Wirt überzeugt die Richterin, dass die Taverne als neutraler Hafen am Knoten für alle Seiten – auch die Sternenwacht – unverzichtbar ist.",
+          "keywords": ["neutral", "hafen", "alle seiten", "knoten", "unverzichtbar"],
+          "reputation": { "Sternenwacht": 1 },
+          "rivalry": false,
+          "wanted": -30,
+          "result": "„Ein neutraler Hafen.“ Die Richterin klingt nicht überzeugt, aber müde. „Gut. Dann benehmen Sie sich auch wie einer.“",
+          "floki": "Neutral. Wie ich. Ich bin sehr neutral. Ich verurteile nur innerlich."
+        },
+        {
+          "id": "auflagen",
+          "label": "Harte Auflagen und eine Strafe",
+          "condition": "Der Wirt hat keine überzeugende Antwort, hält sich heraus oder die Anhörung endet ohne Einigung.",
+          "default": true,
+          "keywords": [],
+          "gastrecht": -10,
+          "wanted": -25,
+          "result": "Die Richterin verliest Auflagen: Sperrstunde, Kontrollen, eine Strafe, die erst noch berechnet wird. Die Lizenz bleibt – an einem sehr dünnen Faden.",
+          "floki": "Die Strafe ist noch nicht berechnet. Ich habe den Rechner versteckt.",
+          "radio": "Knotensender: Schanklizenz der „Letzten Runde“ nur unter harten Auflagen verlängert.",
+          "world": [ { "type": "flag", "id": "lizenz_auflagen", "weeks": 8 } ]
         }
       ]
     }

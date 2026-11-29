@@ -91,7 +91,7 @@ Der Zugriff im Backend geht über `GamePlatform.Files`, `.Random`, `.Log`, `.Env
 | `ILogSink` | Meldungen (Info, Warnung, Fehler) | `GD.Print`, `GD.PushWarning`, `GD.PrintErr` |
 | `IEnvironment` | Umgebungsvariablen (`STARCAFE_OFFLINE`, `GEMINI_API_KEY` …) | `OS.GetEnvironment` |
 | `ISettingsStore` | Einstellungsdateien mit Abschnitten (`user://settings.cfg`, `user://launcher.cfg`), gleiches Dateiformat wie vorher | Godot-`ConfigFile` |
-| `IHost` | Lautstärke und Vollbild setzen, Bild/Datei vorhanden?, Figurenblatt laden, echte Pfade | `AudioServer`, `DisplayServer`, `ResourceLoader`, `GD.Load` |
+| `IHost` | Lautstärke und Vollbild setzen, Bild/Datei vorhanden?, Figurenblatt laden, echte Pfade, Spieler im Schankraum? (`PlayerInTavern`) | `AudioServer`, `DisplayServer`, `ResourceLoader`, `GD.Load` |
 | `ISpeechOutput` | Sprache abspielen, stoppen, Systemstimmen (das Backend liefert die WAV-Daten) | `AudioStreamPlayer`, `DisplayServer.Tts*` |
 | `IPersona` | Name, Systemprompt und Gesichtsausdrücke einer Figur (`NpcPersona` setzt es um, die Bilder bleiben im Frontend) | direkter Zugriff auf `NpcPersona` |
 
@@ -171,7 +171,7 @@ Faustregel: Wer eine Datei besitzt, ändert sie; der andere schreibt einen Wunsc
 | `Scenes/World/Decor.tscn` | Dekoration (Statue, Uhr, Regale, Vase, Server …) | Hauke |
 | `Scenes/World/GuestSeats.tscn`, `WorldSpots.tscn` | Sitzplätze der Gäste, Orte für Ereignisfolgen (Marker) | Hauke |
 | `Scenes/Characters/Player.tscn`, `Floki.tscn` | Spielfigur (mit Kampf), Floki | Renat |
-| `Scenes/Ui/*.tscn` | Panels und Anzeigen: `DialogueUI`, `PauseMenu`, `GameHud`, `InventoryHud`, `BarPanel`, `OrderPanel`, `EventPanel`, `CombatHud` (Layout in der Szene, Skript füllt nur Texte und Listen) | Hauke |
+| `Scenes/Ui/*.tscn` | Panels und Anzeigen: `DialogueUI`, `PauseMenu`, `GameHud`, `InventoryHud`, `OrderPanel`, `EventPanel`, `CombatHud` (Layout in der Szene; die Tresen-Ansicht `BarCounter` zeichnet sich selbst), Skript füllt nur Texte und Listen) | Hauke |
 | `Themes/StarCafe.tres` | Aussehen aller Menüs (Farben, Schrift, Knöpfe) | Hauke |
 
 Regeln für Szenen:
@@ -187,7 +187,9 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 
 ### 7.1 Im Backend (`Backend/StarCafe.Core`)
 
-* `Domain/Events`: `EventState`, `GameEventDef`, `EventLibrary`, `EventService`, `EventConversation`, `FlokiAdvisor`
+* `Domain/Events/EventScheduler`: Takt der Ereignisse (Budget je Schicht, Uhr nur in ruhiger Spielzeit); das Frontend (`EventDirector`) meldet nur, ob die Oberfläche beschäftigt ist, und zeigt das gelieferte Ereignis
+* `Domain/Memory`: `MemoryService` (Gedächtnis, Gerüchte, Fahndung, Voraussetzungen für verborgene Ausgänge)
+* `Domain/Events`: `EventState`, `GameEventDef`, `EventLibrary`, `EventService`, `EventConversation`, `FlokiAdvisor`, `ConversationActions` (Täuschen, Einschüchtern, Bestehlen, Angreifen), `BrawlService` (Regeln der Schlägerei; die Kämpfer `BrawlFight` und `Brawler` zeichnet das Frontend)
 * `Domain/Reputation`: `Faction`, `ReputationState` (mit `ReputationService`)
 * `Domain/Time`: `GameClock`, `SaveData` (mit `SaveSerializer`)
 * `Domain/World`: `WorldState` (mit `WorldService`), `WorldEffectDef`
@@ -199,7 +201,7 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 * `Ai`: `ILlmProvider`, `GeminiProvider`, `OfflineDemoProvider`, `FallbackProvider`, `LlmProviderFactory`, `PromptComposer`, `EmotionTag`, `LlmLog`
 * `Voice`: `ITtsProvider` (mit `WavFile`), `TtsService`, `VoiceQueue`, `PiperTtsProvider`, `GeminiTtsProvider`, `ElevenLabsTtsProvider`
 * `Domain/Guests`: `GuestSimulation` (mit `GuestModel`, `ServeResult`): Ankunft, Geduld, Bestellung, Servieren, Bewertung, Trinkgeld, Ruf und Gedächtnis
-* `Domain/Bar`: zusätzlich `Tray` (Regeln des Tablett-Minispiels: Schwappen, Verschütten, Pfütze)
+* `Domain/Bar`: zusätzlich `BarService` (Regeln der Tresen-Ansicht) und `Tray` (Regeln des Tablett-Minispiels: Schwappen, Verschütten, Pfütze)
 * `StarCafeGame`: die Fassade (siehe 5.2)
 * `Platform`: `IPlatform` (alle Schnittstellen), `GamePlatform`, `InMemoryPlatform`, `ConfigIo`
 
@@ -233,6 +235,7 @@ Alles liegt vorerst im globalen Namensraum, damit das Frontend nicht umgeschrieb
 | **3b. Statik hinter die Fassade** (erledigt) | 16 Frontend-Dateien auf `StarCafeGame` umgestellt; Dienste mit Spielzustand `internal`; Namensräume | Der Compiler verbietet dem Frontend den Zugriff auf `*Service`/`*State`; Export-Build startet |
 | **4a. Szenen teilen** (erledigt) | `Tavern.tscn` in 14 Teilszenen zerlegt (`Scenes/World`, `Scenes/Characters`, `Scenes/Ui`), `DepthSorter` kennt Container, Querverweise per Gruppe, `Themes/StarCafe.tres` als Theme-Datei, `PauseMenu` als erste vollständige Oberflächen-Szene | Szenenbaum vorher/nachher gleich (760 Knoten, gleiche Positionen, Tiefe, Texturen); Spiel und Export starten |
 | **4b. Oberfläche in Szenen** (erledigt, außer Launcher) | `PauseMenu`, `GameHud`, `CombatHud`, `OrderPanel`, `InventoryHud`, `BarPanel`, `EventPanel` aus Code in Szenen umgebaut. Das Layout liegt in `Scenes/Ui/*.tscn`, die Skripte holen nur noch Knoten per `[Export]` und füllen Texte, Listen und Schaltflächen. Die Holo-Schaltflächen sind als Theme-Varianten `HoloButton` / `HoloPrimaryButton` in `Themes/StarCafe.tres`. Jede Szene wurde vorher/nachher als Bild verglichen (Fenster, 1152×648, Pixelvergleich): 0 abweichende Pixel | **Offen:** `Launcher` (Animationen, erzeugte Verläufe, `SpaceBackground`) und die Hilfsfunktionen in `Holo.cs` (dynamische Knöpfe, Slots, Symbole) bleiben im Code |
+| **5. Funktionen der alten Kette übertragen** | Die Arbeit aus den offenen PRs #3–#8 (vor dem Umbau geschrieben) wird auf die neue Struktur übertragen, je Teil ein Pull Request: **5a Gesprächsaktionen** (Täuschen, Einschüchtern, Bestehlen, Angreifen; Backend `ConversationActions`/`BrawlService`, Frontend `BrawlFight`/`Brawler`, Knöpfe im `EventPanel`, Banner im `CombatHud`) – erledigt; **5b Gedächtnis und Fahndung** (Phase 4: `MemoryService` im Backend, Fahndungsanzeige im `GameHud`, verborgene Ausgänge im `EventPanel`) – erledigt; **5c neue Bar** (`BarService` im Backend; Tresen-Ansicht mit Physik `BarCounterView`/`BarProps` ersetzt das alte `BarPanel`) – erledigt | Alte Branches bleiben bestehen, bis alles übertragen ist; `UiBus` aus #2 wird nicht übernommen |
 
 Jeder Schritt ist ein eigener Pull Request und endet mit „Spiel startet, Build ohne Fehler, Tests grün“.
 

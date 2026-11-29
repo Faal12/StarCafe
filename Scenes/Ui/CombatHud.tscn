@@ -52,7 +52,25 @@ content_margin_bottom = 10.0
 shadow_color = Color(0.3, 0.9, 1, 0.12)
 shadow_size = 6
 
-[node name="CombatHud" type="CanvasLayer" node_paths=PackedStringArray("_vignette", "_bars", "_healthFill", "_energyFill", "_healthText", "_taskBox", "_taskTitle", "_taskSteps", "_taskTimer")]
+[sub_resource type="StyleBoxFlat" id="Style_banner"]
+bg_color = Color(0.03, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+shadow_color = Color(0.3, 0.9, 1, 0.12)
+shadow_size = 10
+
+[node name="CombatHud" type="CanvasLayer" node_paths=PackedStringArray("_vignette", "_bars", "_healthFill", "_energyFill", "_healthText", "_taskBox", "_taskTitle", "_taskSteps", "_taskTimer", "_brawlBanner", "_brawlLabel")]
 process_mode = 3
 layer = 14
 script = ExtResource("1_combat")
@@ -65,6 +83,8 @@ _taskBox = NodePath("TaskBox")
 _taskTitle = NodePath("TaskBox/Box/Title")
 _taskSteps = NodePath("TaskBox/Box/Steps")
 _taskTimer = NodePath("TaskBox/Box/Timer")
+_brawlBanner = NodePath("BrawlBanner")
+_brawlLabel = NodePath("BrawlBanner/Label")
 
 [node name="Vignette" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -180,3 +200,20 @@ theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 11
 text = ""
+
+[node name="BrawlBanner" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(380, 0)
+offset_left = 386.0
+offset_top = 14.0
+offset_right = 386.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_banner")
+
+[node name="Label" type="Label" parent="BrawlBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.45, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3

@@ -54,7 +54,7 @@ content_margin_top = 8.0
 content_margin_right = 10.0
 content_margin_bottom = 8.0
 
-[node name="EventPanel" type="CanvasLayer" node_paths=PackedStringArray("_root", "_portrait", "_portraitInitial", "_portraitTag", "_outcomeList", "_kind", "_title", "_speaker", "_situation", "_chat", "_status", "_inputRow", "_input", "_send", "_footer", "_turns", "_askFloki", "_walkAway", "_effects", "_world", "_radioHint", "_continue")]
+[node name="EventPanel" type="CanvasLayer" node_paths=PackedStringArray("_root", "_portrait", "_portraitInitial", "_portraitTag", "_outcomeList", "_kind", "_title", "_speaker", "_situation", "_chat", "_status", "_inputRow", "_input", "_send", "_actionRow", "_footer", "_turns", "_askFloki", "_walkAway", "_effects", "_world", "_radioHint", "_continue")]
 process_mode = 3
 layer = 30
 script = ExtResource("1_event")
@@ -72,6 +72,7 @@ _status = NodePath("Root/Center/Panel/Row/Body/Status")
 _inputRow = NodePath("Root/Center/Panel/Row/Body/InputRow")
 _input = NodePath("Root/Center/Panel/Row/Body/InputRow/Input")
 _send = NodePath("Root/Center/Panel/Row/Body/InputRow/Send")
+_actionRow = NodePath("Root/Center/Panel/Row/Body/ActionRow")
 _footer = NodePath("Root/Center/Panel/Row/Body/Footer")
 _turns = NodePath("Root/Center/Panel/Row/Body/Footer/Turns")
 _askFloki = NodePath("Root/Center/Panel/Row/Body/Footer/AskFloki")
@@ -160,7 +161,7 @@ custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
 theme_override_font_sizes/font_size = 12
-text = "Kein Knopf entscheidet: Führ das Gespräch so, dass es dort endet, wo du hinwillst."
+text = "Kein Knopf entscheidet: Führ das Gespräch so, dass es dort endet, wo du hinwillst. Lügen, Drohen, Stehlen oder Zuschlagen sind riskant – und haben Folgen."
 autowrap_mode = 3
 
 [node name="Body" type="VBoxContainer" parent="Root/Center/Panel/Row"]
@@ -221,6 +222,40 @@ custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Sagen"
+
+[node name="ActionRow" type="HBoxContainer" parent="Root/Center/Panel/Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OrAct" type="Label" parent="Root/Center/Panel/Row/Body/ActionRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.69, 1)
+theme_override_font_sizes/font_size = 13
+text = "Oder handle:"
+
+[node name="Taeuschen" type="Button" parent="Root/Center/Panel/Row/Body/ActionRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.7, 0.35, 1)
+text = "Täuschen"
+
+[node name="Einschuechtern" type="Button" parent="Root/Center/Panel/Row/Body/ActionRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.7, 0.35, 1)
+text = "Einschüchtern"
+
+[node name="Bestehlen" type="Button" parent="Root/Center/Panel/Row/Body/ActionRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.7, 0.35, 1)
+text = "Bestehlen"
+
+[node name="Angreifen" type="Button" parent="Root/Center/Panel/Row/Body/ActionRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.45, 0.4, 1)
+text = "Angreifen"
 
 [node name="Footer" type="HBoxContainer" parent="Root/Center/Panel/Row/Body"]
 layout_mode = 2

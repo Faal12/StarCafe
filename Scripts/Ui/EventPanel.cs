@@ -41,6 +41,11 @@ public partial class EventPanel : CanvasLayer
 
 	[Export] private Button _send;
 
+	/// <summary>Täuschen · Einschüchtern · Bestehlen · Angreifen (the buttons are named like <see cref="ConversationAction"/>).</summary>
+	[Export] private HBoxContainer _actionRow;
+
+	private readonly System.Collections.Generic.List<(ConversationAction Action, Button Button)> _actionButtons = new();
+
 	[Export] private HBoxContainer _footer;
 
 	[Export] private Label _turns;
@@ -89,6 +94,13 @@ public partial class EventPanel : CanvasLayer
 		_send.Pressed += OnSend;
 		_askFloki.Pressed += OnAskFloki;
 		_walkAway.Pressed += OnWalkAway;
+		foreach (ConversationAction action in Enum.GetValues<ConversationAction>())
+		{
+			Button button = _actionRow.GetNode<Button>(action.ToString());
+			ConversationAction captured = action;
+			button.Pressed += () => OnAction(captured);
+			_actionButtons.Add((action, button));
+		}
 		_continue.Pressed += Close;
 		_root.Visible = false;
 	}
@@ -129,14 +141,46 @@ public partial class EventPanel : CanvasLayer
 		UiKit.ClearChildren(_outcomeList);
 		foreach (EventOutcomeDef outcome in def.TalkOutcomes)
 		{
+			// ★ = hidden outcome the player unlocked (item, deed, flag …).
 			Label label = new Label
 			{
-				Text = "• " + outcome.Label + (outcome.Default ? "  (wenn du dich heraushältst)" : ""),
+				Text = (outcome.IsSecret ? "★ " : "• ") + outcome.Label + (outcome.Default ? "  (wenn du dich heraushältst)" : ""),
+				AutowrapMode = TextServer.AutowrapMode.WordSmart,
+				CustomMinimumSize = new Vector2(220f, 0f),
+				TooltipText = outcome.IsSecret ? "Erschlossen: " + outcome.Requires.Reason : "",
+				MouseFilter = outcome.IsSecret ? Control.MouseFilterEnum.Pass : Control.MouseFilterEnum.Ignore
+			};
+			label.AddThemeFontSizeOverride("font_size", 14);
+			label.AddThemeColorOverride("font_color", outcome.IsSecret ? UiTheme.Cyan : UiTheme.Text);
+			label.SetMeta("outcome", outcome.Id);
+			_outcomeList.AddChild(label);
+		}
+		// Hidden outcomes the player cannot reach yet.
+		foreach (EventOutcomeDef outcome in def.LockedOutcomes)
+		{
+			Label label = new Label
+			{
+				Text = "• ??? (verborgen)" + (string.IsNullOrWhiteSpace(outcome.Requires.Hint) ? "" : " – " + outcome.Requires.Hint),
+				AutowrapMode = TextServer.AutowrapMode.WordSmart,
+				CustomMinimumSize = new Vector2(220f, 0f)
+			};
+			label.AddThemeFontSizeOverride("font_size", 13);
+			label.AddThemeColorOverride("font_color", UiTheme.TextDim);
+			label.SetMeta("outcome", outcome.Id);
+			_outcomeList.AddChild(label);
+		}
+
+		// Outcomes this event has for actions (deceive, threaten, steal, attack).
+		foreach (EventOutcomeDef outcome in def.ActionOutcomes)
+		{
+			Label label = new Label
+			{
+				Text = "• " + outcome.Label + "  (" + ActionName(outcome.Action) + ")",
 				AutowrapMode = TextServer.AutowrapMode.WordSmart,
 				CustomMinimumSize = new Vector2(220f, 0f)
 			};
 			label.AddThemeFontSizeOverride("font_size", 14);
-			label.AddThemeColorOverride("font_color", UiTheme.Text);
+			label.AddThemeColorOverride("font_color", UiKit.Warn);
 			label.SetMeta("outcome", outcome.Id);
 			_outcomeList.AddChild(label);
 		}
@@ -157,11 +201,13 @@ public partial class EventPanel : CanvasLayer
 		UpdateFlokiButton();
 
 		_inputRow.Visible = true;
+		_actionRow.Visible = true;
 		_footer.Visible = true;
 		_input.Text = "";
 		_input.Editable = true;
 		_send.Disabled = false;
 		_walkAway.Disabled = false;
+		UpdateActions();
 		_effects.Visible = false;
 		_world.Visible = false;
 		_radioHint.Visible = false;
@@ -185,6 +231,7 @@ public partial class EventPanel : CanvasLayer
 		_send.Disabled = true;
 		_walkAway.Disabled = true;
 		UpdateFlokiButton();
+		UpdateActions();
 		AppendPlayer(text);
 		SetStatus(_conversation.Def.Speaker.Name + " überlegt …");
 		EventConversation conversation = _conversation;
@@ -214,16 +261,142 @@ public partial class EventPanel : CanvasLayer
 			ShowResolution(step.Outcome);
 			return;
 		}
+		ReadyForInput();
+	}
+
+	/// <summary>Back to the player after a reply: input, buttons, maybe a remark from Floki.</summary>
+	private void ReadyForInput()
+	{
 		UpdateTurns();
 		_input.Editable = true;
 		_send.Disabled = false;
 		_walkAway.Disabled = false;
 		UpdateFlokiButton();
+		UpdateActions();
 		_input.GrabFocus();
 		if (FlokiAdvisor.ShouldInterject())
 		{
 			FlokiSpeaks(hint: false);
 		}
+	}
+
+	/// <summary>Deceive, threaten, steal, attack – the logic is in <see cref="ConversationActions"/>.</summary>
+	private async void OnAction(ConversationAction action)
+	{
+		if (_busy || _conversation == null || _conversation.IsFinished || !ConversationActions.CanUse(_conversation, action, out _))
+		{
+			return;
+		}
+		string text = _input.Text.Trim();
+		if (ConversationActions.NeedsText(action) && text.Length == 0)
+		{
+			SetStatus(action == ConversationAction.Taeuschen
+				? "Schreib zuerst deine Lüge ins Feld – dann „Täuschen“."
+				: "Schreib zuerst deine Drohung ins Feld – dann „Einschüchtern“.");
+			_input.GrabFocus();
+			return;
+		}
+		_busy = true;
+		VoiceQueue.Clear();
+		_input.Text = "";
+		_input.Editable = false;
+		_send.Disabled = true;
+		_walkAway.Disabled = true;
+		UpdateFlokiButton();
+		UpdateActions();
+		if (text.Length > 0 && ConversationActions.NeedsText(action))
+		{
+			AppendPlayer(text, ConversationActions.Label(action));
+		}
+		EventConversation conversation = _conversation;
+		SetStatus(action == ConversationAction.Angreifen ? null : conversation.Def.Speaker.Name + " reagiert …");
+		ActionReport report;
+		try
+		{
+			report = action switch
+			{
+				ConversationAction.Taeuschen => await ConversationActions.DeceiveAsync(conversation, text),
+				ConversationAction.Einschuechtern => await ConversationActions.IntimidateAsync(conversation, text),
+				ConversationAction.Bestehlen => ConversationActions.Steal(conversation),
+				_ => ConversationActions.Attack(conversation),
+			};
+		}
+		catch (Exception ex)
+		{
+			LlmLog.Add("Ereignis", LlmLogKind.Fehler, "Handlung fehlgeschlagen: " + ex.Message);
+			_busy = false;
+			SetStatus("Das hat nicht geklappt – versuch etwas anderes.");
+			ReadyForInput();
+			return;
+		}
+		if (!IsOpen || conversation != _conversation)
+		{
+			return;
+		}
+		_busy = false;
+		AppendAction(report.Narration, report.Success);
+		VoiceQueue.Enqueue(LauncherConfig.NarratorSlot, StripChance(report.Narration));
+		SetStatus(report.Step?.Notice);
+		if (!string.IsNullOrWhiteSpace(report.Step?.SpeakerLine))
+		{
+			AppendSpeaker(report.Step.SpeakerLine);
+			VoiceQueue.Enqueue(conversation.Def.Speaker.Name, report.Step.SpeakerLine);
+		}
+		if (report.StartsBrawl)
+		{
+			ShowBrawlStart();
+			return;
+		}
+		if (report.Outcome != null)
+		{
+			ShowResolution(report.Outcome);
+			return;
+		}
+		ReadyForInput();
+	}
+
+	/// <summary>The conversation turned into a fight: only "Kämpfen!" is left; the brawl starts when the window closes.</summary>
+	private void ShowBrawlStart()
+	{
+		_inputRow.Visible = false;
+		_actionRow.Visible = false;
+		_footer.Visible = false;
+		SetStatus(null);
+		_effects.Text = "Schlägerei! Schlag mit Linksklick oder Leertaste zu, weich den Schlägen aus. Getränke heilen (Rechtsklick/F).";
+		_effects.Visible = true;
+		_pendingTask = null;
+		_continue.Text = "Kämpfen!";
+		_continue.Visible = true;
+		_continue.GrabFocus();
+	}
+
+	private void UpdateActions()
+	{
+		foreach ((ConversationAction action, Button button) in _actionButtons)
+		{
+			bool usable = ConversationActions.CanUse(_conversation, action, out string reason);
+			button.Disabled = _busy || !usable;
+			button.TooltipText = ConversationActions.Hint(action) + (string.IsNullOrEmpty(reason) ? "" : "\n\n" + reason);
+		}
+	}
+
+	private static string ActionName(string id)
+	{
+		foreach (ConversationAction action in Enum.GetValues<ConversationAction>())
+		{
+			if (ConversationActions.Id(action) == id)
+			{
+				return ConversationActions.Label(action);
+			}
+		}
+		return id;
+	}
+
+	/// <summary>"Täuschen (55 %): …" → "…" for the narrator voice.</summary>
+	private static string StripChance(string narration)
+	{
+		int i = (narration ?? "").IndexOf("): ", StringComparison.Ordinal);
+		return i > 0 ? narration.Substring(i + 3) : narration;
 	}
 
 	private void OnAskFloki()
@@ -311,6 +484,7 @@ public partial class EventPanel : CanvasLayer
 			SayFloki(resolution.Floki);
 		}
 		_inputRow.Visible = false;
+		_actionRow.Visible = false;
 		_footer.Visible = false;
 		SetStatus(null);
 		_effects.Text = "Ausgang: " + outcome.Label + "\n" + resolution.EffectsLine;
@@ -358,6 +532,7 @@ public partial class EventPanel : CanvasLayer
 			SayFloki(resolution.Floki);
 		}
 		_inputRow.Visible = false;
+		_actionRow.Visible = false;
 		_footer.Visible = false;
 		SetStatus(null);
 		_effects.Text = "Ausgang: " + outcome.Label + "\n" + resolution.EffectsLine;
@@ -422,9 +597,17 @@ public partial class EventPanel : CanvasLayer
 		_chat.AppendText($"[color=#{_speakerColor.Lightened(0.35f).ToHtml(false)}][b]{Escape(name)}:[/b][/color] {Escape(text)}\n");
 	}
 
-	private void AppendPlayer(string text)
+	private void AppendPlayer(string text, string actionTag = null)
 	{
-		_chat.AppendText($"[color=#{UiKit.Amber.ToHtml(false)}][b]Du:[/b][/color] {Escape(text)}\n");
+		string tag = string.IsNullOrEmpty(actionTag) ? "" : $" [color=#{UiKit.Warn.ToHtml(false)}]({Escape(actionTag)})[/color]";
+		_chat.AppendText($"[color=#{UiKit.Amber.ToHtml(false)}][b]Du:[/b][/color]{tag} {Escape(text)}\n");
+	}
+
+	/// <summary>Result of an action: green when it worked, red when it went wrong.</summary>
+	private void AppendAction(string text, bool success)
+	{
+		Color color = success ? UiKit.Good : UiKit.Bad;
+		_chat.AppendText($"[color=#{color.ToHtml(false)}][i]▸ {Escape(text)}[/i][/color]\n");
 	}
 
 	private void AppendNarration(string text)
