@@ -50,7 +50,8 @@ Debug: **Strg+Umschalt+E** löst sofort ein Ereignis aus (nicht F8 – das beend
 
 | Ordner | Inhalt |
 |---|---|
-| `Scripts/` | C#-Code: `Player`, `Dialogue`, `Llm` (KI-Anbieter), `Voice`, `Reputation`, `Time`, `Ui`, `Launcher`, `Core`, `Events` (Ereignisse), `Bar` (Mixen, Tablett), `Guests`, `Items` (Inventar), `Combat` (Kampf, Monster), `Decks` (Aufzug, Wohn- und Technikdeck), `Tasks` (Aufgaben), `Minigames`, `World` (Folgen im Schankraum) |
+| `Backend/StarCafe.Core/` | **Backend**: Spiellogik als C#-Bibliothek **ohne Godot** (Ereignisse, Reputation, Kalender, Bar, Inventar, KI, Sprachanbieter, Einstellungen, Spielstand). Tests: `Backend/StarCafe.Core.Tests` (`dotnet test Backend/StarCafe.Core.Tests`) |
+| `Scripts/` | **Frontend**: Godot-Code (Knoten, Oberfläche, Kampf, Decks, Minispiele, `Platform/GodotPlatform`). Die Ordner `Llm`, `Voice`, `Reputation` … enthalten nur noch den Godot-Teil. Früher: `Player`, `Dialogue`, `Llm` (KI-Anbieter), `Voice`, `Reputation`, `Time`, `Ui`, `Launcher`, `Core`, `Events` (Ereignisse), `Bar` (Mixen, Tablett), `Guests`, `Items` (Inventar), `Combat` (Kampf, Monster), `Decks` (Aufzug, Wohn- und Technikdeck), `Tasks` (Aufgaben), `Minigames`, `World` (Folgen im Schankraum) |
 | `Data/` | Spielinhalte als JSON, ohne Code änderbar: Ereignisse, Bar (Zutaten, Rezepte, Gäste), Gegenstände – Übersicht in `Data/README.md` |
 | `Resources/Npc/` | Figuren (Persona-Prompts), z. B. `Floki.tres` |
 | `Assets/` | Grafiken, die das Spiel wirklich lädt (Ship, Sprites/Player, Portraits, UI) |
@@ -63,7 +64,8 @@ Debug: **Strg+Umschalt+E** löst sofort ein Ereignis aus (nicht F8 – das beend
 * **Szenen (`*.tscn`) nur in Godot bearbeiten** und nicht gleichzeitig von zwei Personen ändern, sonst gibt es
   Merge-Konflikte. Menüs und Oberflächen werden bewusst **im Code** gebaut (`Scripts/Ui`), nicht als Szene.
 * Neue Grafiken nur einchecken, wenn das Spiel sie wirklich benutzt. Rohdateien und große Quellbilder bleiben lokal.
-* Vor dem Push: Projekt in Godot starten und prüfen, dass es baut (`dotnet build` im Projektordner).
+* **Frontend und Backend sind getrennt** (siehe `Docs/Architektur_Front_Back.md`): In `Backend/` darf kein Godot vorkommen. Das Frontend ruft das Backend nur über dessen öffentliche Klassen auf.
+* Vor dem Push: Projekt in Godot starten, `dotnet build` im Projektordner und `dotnet test Backend/StarCafe.Core.Tests` müssen ohne Fehler laufen.
 
 ## Demo-Build (Windows)
 

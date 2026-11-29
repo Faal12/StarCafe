@@ -2,7 +2,7 @@ using Godot;
 using Godot.Collections;
 
 [GlobalClass]
-public partial class NpcPersona : Resource
+public partial class NpcPersona : Resource, IPersona
 {
 	[Export(PropertyHint.None, "")]
 	public string DisplayName { get; set; } = "NPC";
@@ -26,6 +26,12 @@ public partial class NpcPersona : Resource
 	public string DefaultEmotion { get; set; } = "neutral";
 
 	public bool HasEmotions => Emotions != null && Emotions.Count > 0;
+
+	// IPersona: the backend sees only names, the textures stay here.
+	public System.Collections.Generic.IReadOnlyCollection<string> EmotionNames =>
+		HasEmotions ? new System.Collections.Generic.List<string>(Emotions.Keys) : new System.Collections.Generic.List<string>();
+
+	public bool HasEmotion(string name) => HasEmotions && name != null && Emotions.ContainsKey(name);
 
 	public Texture2D GetEmotion(string emotion)
 	{
