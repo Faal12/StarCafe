@@ -77,6 +77,7 @@ public partial class GuestDirector : Node2D
 		Simulation.GuestLeft += OnGuestLeft;
 		Simulation.GuestChanged += OnGuestChanged;
 		StarCafeGame.Current.ShiftEnded += OnShiftEnded;
+		StarCafeGame.BrawlRequested += OnBrawlRequested;
 	}
 
 	public override void _ExitTree()
@@ -85,7 +86,21 @@ public partial class GuestDirector : Node2D
 		Simulation.GuestLeft -= OnGuestLeft;
 		Simulation.GuestChanged -= OnGuestChanged;
 		StarCafeGame.Current.ShiftEnded -= OnShiftEnded;
+		StarCafeGame.BrawlRequested -= OnBrawlRequested;
 		Simulation.Clear();
+	}
+
+	/// <summary>
+	/// A guest who caught the Wirt stealing goes for him ("Erwischt!" → brawl): the fighter takes the guest's place,
+	/// so the figure at the table disappears (the backend lets the guest leave when the brawl is over).
+	/// </summary>
+	private void OnBrawlRequested(GameEventDef def, bool startedByPlayer)
+	{
+		Guest figure = _figures.Values.FirstOrDefault(g => g.DisplayName == def?.Speaker?.Name);
+		if (figure != null)
+		{
+			figure.Visible = false;
+		}
 	}
 
 	public override void _Process(double delta)
