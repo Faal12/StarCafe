@@ -31,6 +31,8 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
 | `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: Griff, Misstrauen, Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
+| `GuestChatPanel` (`Scenes/Ui/GuestChat.tscn`) | Plaudern mit einem Gast: Chat, Eingabe, Stimmung, „Bestellung erklärt“; wird beim ersten Mal geladen | 29 |
+| `ActionWheel` (`Scripts/Ui/ActionWheel.cs`) | **Aktionsrad** über dem Wirt (Kind des Spielers, im Code gezeichnet): kleines „E“-Abzeichen, auf E das Rad mit allen Aktionen | Welt (Z 4095) |
 | `TrayBalance` (Bar) | Tablett-Anzeige über der Schnellleiste | 15 |
 | `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |
@@ -121,6 +123,18 @@ Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; al
 | `StarCafeGame.Notice` (Text) | kurze Meldung als Toast, z. B. wenn eine Fahndungsstufe überschritten wird |
 | `GameEventDef.LockedOutcomes` / `outcome.IsSecret` / `outcome.Requires` | Verborgene Ausgänge im `EventPanel`: gesperrte als „???“ mit `Requires.Hint`, freigeschaltete mit ★ und `Requires.Reason` als Tooltip |
 
+## Aktionsrad (ein HUD für alle Interaktionen)
+
+Alles, womit man etwas tun kann, zeigt **keine eigenen „[E] …“-Schilder** mehr. Steht der Wirt in der Nähe, schwebt über
+seinem Kopf ein kleines **E**-Abzeichen mit dem Namen; **E** öffnet das Rad mit allen Aktionen (Gast: Bestellung,
+Servieren, Plaudern, Tasche). Wählen mit Maus-Richtung, A/D oder 1–9, bestätigen mit E/Klick, Esc/Rechtsklick schließt.
+Aktionen mit Taste (Q = Tasche) gehen auch ohne Rad. Am Bildschirmrand rutscht das Rad ins Bild.
+
+**Neues Objekt anschließen:** `IWheelSource` umsetzen (`WheelNode`, `WheelTitle`, `CollectOptions(liste)`) und beim
+Betreten/Verlassen der Nähe `ActionWheel.Register(this)` / `ActionWheel.Unregister(this)` aufrufen (auch in `_ExitTree`).
+Eine Aktion ist eine `WheelOption` (`Label`, `Glyph`, `Run`, optional `Enabled` + `Reason`, `Hotkey` + `HotkeyLabel`).
+Für einfache Dinge reicht `Interactable` (Decks): der `Prompt` wird zu Titel und Aktion.
+Fenster, die das Rad sperren sollen, stehen in `ActionWheel.Blocked`.
 ## Bitte nicht umbenennen
 
 - Knoten, auf die Skripte per Pfad zeigen: `Player`, `Player/Camera2D`, `DialogueUI/NpcPortraitBig/Emotion`, `WorldSpots`, `GuestSeats`, `Events`, `WorldStage`, `Technikdeck`.

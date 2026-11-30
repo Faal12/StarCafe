@@ -28,7 +28,8 @@ Der Ordner `.godot/` entsteht automatisch und ist nicht im Repository.
 | Taste | Aktion |
 |---|---|
 | **WASD** | laufen (Umschalt = vorsichtig, z. B. mit vollem Tablett) |
-| **E** | benutzen / reden (Floki, Gäste, Bar, Aufzug, Generator …) |
+| **E** | **Aktionsrad** über dem Wirt öffnen (Gäste, Floki, Bar, Aufzug, Generator …): Maus, A/D oder 1–9 wählen, E/Klick bestätigen, Esc zurück |
+| **Q** | Taschendiebstahl am Gast (halten; loslassen, wenn er herschaut) |
 | **Linksklick / Leertaste** | Schlag (Richtung Mauszeiger / Laufrichtung) |
 | **Rechtsklick / F** | ausgewählten Gegenstand benutzen (Getränk trinken = heilen) |
 | **1–8 / Mausrad** | Schnellleiste · **Tab** Inventar |
