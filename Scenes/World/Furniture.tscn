@@ -4,10 +4,14 @@
 [ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_schrank.png" id="2_schrank"]
 [ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_sofa.png" id="3_sofa"]
 [ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_sofatisch.png" id="4_sofatisch"]
-[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tische_1.png" id="5_tische1"]
-[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tische_2.png" id="6_tische2"]
-[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tische_3.png" id="7_tische3"]
-[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tische_4.png" id="8_tische4"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_1_oben.png" id="5_t1o"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_1_unten.png" id="6_t1u"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_2_oben.png" id="7_t2o"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_2_unten.png" id="8_t2u"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_3_oben.png" id="9_t3o"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_3_unten.png" id="10_t3u"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_4_oben.png" id="11_t4o"]
+[ext_resource type="Texture2D" path="res://Assets/Ship/Cafe/cafe_tisch_4_unten.png" id="12_t4u"]
 
 [sub_resource type="RectangleShape2D" id="shape_theke"]
 size = Vector2(553, 78)
@@ -15,8 +19,29 @@ size = Vector2(553, 78)
 [sub_resource type="RectangleShape2D" id="shape_sofa"]
 size = Vector2(329, 222)
 
-[sub_resource type="RectangleShape2D" id="shape_tische"]
-size = Vector2(250, 360)
+[sub_resource type="RectangleShape2D" id="shape_t1o"]
+size = Vector2(206, 110)
+
+[sub_resource type="RectangleShape2D" id="shape_t1u"]
+size = Vector2(208, 132)
+
+[sub_resource type="RectangleShape2D" id="shape_t2o"]
+size = Vector2(215, 116)
+
+[sub_resource type="RectangleShape2D" id="shape_t2u"]
+size = Vector2(216, 130)
+
+[sub_resource type="RectangleShape2D" id="shape_t3o"]
+size = Vector2(218, 116)
+
+[sub_resource type="RectangleShape2D" id="shape_t3u"]
+size = Vector2(220, 128)
+
+[sub_resource type="RectangleShape2D" id="shape_t4o"]
+size = Vector2(210, 110)
+
+[sub_resource type="RectangleShape2D" id="shape_t4u"]
+size = Vector2(210, 132)
 
 [node name="Furniture" type="Node2D" groups=["DepthContainer"]]
 
@@ -48,42 +73,68 @@ texture = ExtResource("3_sofa")
 position = Vector2(0, 35)
 shape = SubResource("shape_sofa")
 
-[node name="Tische1" type="StaticBody2D" parent="."]
-position = Vector2(152.5, 532.5)
+[node name="Tisch1Oben" type="Sprite2D" parent="."]
+position = Vector2(186.5, 435.5)
+texture = ExtResource("5_t1o")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tische1"]
-texture = ExtResource("5_tische1")
+[node name="Tisch1Unten" type="Sprite2D" parent="."]
+position = Vector2(118, 627)
+texture = ExtResource("6_t1u")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tische1"]
-position = Vector2(0, 28.5)
-shape = SubResource("shape_tische")
+[node name="Tisch2Oben" type="Sprite2D" parent="."]
+position = Vector2(644.5, 446.5)
+texture = ExtResource("7_t2o")
 
-[node name="Tische2" type="StaticBody2D" parent="."]
-position = Vector2(619, 545.5)
+[node name="Tisch2Unten" type="Sprite2D" parent="."]
+position = Vector2(593, 642)
+texture = ExtResource("8_t2u")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tische2"]
-texture = ExtResource("6_tische2")
+[node name="Tisch3Oben" type="Sprite2D" parent="."]
+position = Vector2(1166.5, 437.5)
+texture = ExtResource("9_t3o")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tische2"]
-position = Vector2(0, 33.5)
-shape = SubResource("shape_tische")
+[node name="Tisch3Unten" type="Sprite2D" parent="."]
+position = Vector2(1219, 626)
+texture = ExtResource("10_t3u")
 
-[node name="Tische3" type="StaticBody2D" parent="."]
-position = Vector2(1192.5, 536.5)
+[node name="Tisch4Oben" type="Sprite2D" parent="."]
+position = Vector2(1717.5, 418.5)
+texture = ExtResource("11_t4o")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tische3"]
-texture = ExtResource("7_tische3")
+[node name="Tisch4Unten" type="Sprite2D" parent="."]
+position = Vector2(1786, 610.5)
+texture = ExtResource("12_t4u")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tische3"]
-position = Vector2(0, 33.5)
-shape = SubResource("shape_tische")
+[node name="TischKollision" type="StaticBody2D" parent="."]
 
-[node name="Tische4" type="StaticBody2D" parent="."]
-position = Vector2(1751.5, 516)
+[node name="Tisch1Oben" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(185, 489)
+shape = SubResource("shape_t1o")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tische4"]
-texture = ExtResource("8_tische4")
+[node name="Tisch1Unten" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(116, 663)
+shape = SubResource("shape_t1u")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tische4"]
-position = Vector2(0, 29)
-shape = SubResource("shape_tische")
+[node name="Tisch2Oben" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(643.5, 500)
+shape = SubResource("shape_t2o")
+
+[node name="Tisch2Unten" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(591, 672)
+shape = SubResource("shape_t2u")
+
+[node name="Tisch3Oben" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(1165, 491)
+shape = SubResource("shape_t3o")
+
+[node name="Tisch3Unten" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(1219, 664)
+shape = SubResource("shape_t3u")
+
+[node name="Tisch4Oben" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(1716, 472)
+shape = SubResource("shape_t4o")
+
+[node name="Tisch4Unten" type="CollisionShape2D" parent="TischKollision"]
+position = Vector2(1784, 646)
+shape = SubResource("shape_t4u")

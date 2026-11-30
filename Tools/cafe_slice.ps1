@@ -45,6 +45,7 @@ public static class Slicer
     /// <summary>Bounding box of pixels with alpha > threshold inside [x0,x1).</summary>
     public static Rectangle Box(Bitmap bmp, int x0, int x1, int threshold)
     {
+        x1 = Math.Min(x1, bmp.Width);
         byte[] a = Alpha(bmp);
         int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
         for (int y = 0; y < bmp.Height; y++)
@@ -80,6 +81,59 @@ public static class Slicer
     {
         using (var part = bmp.Clone(r, PixelFormat.Format32bppArgb)) part.Save(path, ImageFormat.Png);
     }
+
+    /// <summary>
+    /// Splits the region r (one column: upper table group above the lower one, the chairs touch) along the
+    /// horizontal seam with the least alpha inside the band [r.Y + from*h, r.Y + to*h]. The seam may step up to
+    /// maxStep rows per pixel, so it slips through the gaps between the chairs. Returns the seam (world y per x).
+    /// </summary>
+    public static int[] Seam(Bitmap bmp, Rectangle r, double from, double to, int maxStep)
+    {
+        byte[] a = Alpha(bmp);
+        int y0 = r.Y + (int)(r.Height * from), y1 = r.Y + (int)(r.Height * to);
+        int rows = y1 - y0 + 1;
+        var cost = new long[r.Width, rows];
+        var prev = new int[r.Width, rows];
+        for (int x = 0; x < r.Width; x++)
+            for (int j = 0; j < rows; j++)
+            {
+                long here = a[(y0 + j) * bmp.Width + r.X + x];
+                if (x == 0) { cost[x, j] = here; continue; }
+                long best = long.MaxValue; int bestJ = j;
+                for (int d = -maxStep; d <= maxStep; d++)
+                {
+                    int k = j + d;
+                    if (k < 0 || k >= rows) continue;
+                    long c = cost[x - 1, k] + Math.Abs(d);
+                    if (c < best) { best = c; bestJ = k; }
+                }
+                cost[x, j] = best + here;
+                prev[x, j] = bestJ;
+            }
+        int end = 0;
+        for (int j = 1; j < rows; j++) if (cost[r.Width - 1, j] < cost[r.Width - 1, end]) end = j;
+        var seam = new int[r.Width];
+        for (int x = r.Width - 1; x >= 0; x--) { seam[x] = y0 + end; end = prev[x, end]; }
+        return seam;
+    }
+
+    /// <summary>Copy of r where only the pixels above (upper = true) or below the seam stay visible.</summary>
+    public static Bitmap Part(Bitmap bmp, Rectangle r, int[] seam, bool upper)
+    {
+        var part = bmp.Clone(r, PixelFormat.Format32bppArgb);
+        var data = part.LockBits(new Rectangle(0, 0, part.Width, part.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+        byte[] raw = new byte[data.Stride * part.Height];
+        Marshal.Copy(data.Scan0, raw, 0, raw.Length);
+        for (int y = 0; y < part.Height; y++)
+            for (int x = 0; x < part.Width; x++)
+            {
+                bool above = r.Y + y < seam[x];
+                if (above != upper) raw[y * data.Stride + x * 4 + 3] = 0;
+            }
+        Marshal.Copy(raw, 0, data.Scan0, raw.Length);
+        part.UnlockBits(data);
+        return part;
+    }
 }
 '@
 
@@ -104,16 +158,23 @@ foreach ($pair in @(@('theke', 'cafe_theke'), @('schrank', 'cafe_schrank'), @('s
     $b.Dispose()
 }
 
-# Tables: one sprite per column of tables (upper + lower table touch each other)
+# Tables: four columns with two table groups each. The chairs of the upper and lower group touch, so every
+# column is cut along a seam into "oben" and "unten" (own sprite = own depth, the Wirt can walk between them).
 $b = [Slicer]::Scale("$Src\tische-mit-stuhlen.png", $W, $H)
 $cols = [Slicer]::Columns($b, 24, 12)
 $i = 1
 foreach ($c in $cols) {
     $r = [Slicer]::Box($b, $c[0], $c[1], 24)
     if ($r.Width -lt 40) { continue }
-    $name = "cafe_tische_$i"
-    [Slicer]::Crop($b, $r, "$Dst\$name.png")
-    $out[$name] = @($r.X, $r.Y, $r.Width, $r.Height)
+    $seam = [Slicer]::Seam($b, $r, 0.42, 0.62, 4)
+    foreach ($half in @(@('oben', $true), @('unten', $false))) {
+        $part = [Slicer]::Part($b, $r, $seam, $half[1])
+        $box = [Slicer]::Box($part, 0, $part.Width, 24)
+        $name = "cafe_tisch_$($i)_$($half[0])"
+        [Slicer]::Crop($part, $box, "$Dst\$name.png")
+        $out[$name] = @(($r.X + $box.X), ($r.Y + $box.Y), $box.Width, $box.Height)
+        $part.Dispose()
+    }
     $i++
 }
 $b.Dispose()

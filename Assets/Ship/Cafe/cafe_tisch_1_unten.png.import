@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvq8kulhwo6mj"
-path="res://.godot/imported/cafe_tische_3.png-7f4c3e627e41d119387b034365b6f1a7.ctex"
+uid="uid://cwg5j62xqptjc"
+path="res://.godot/imported/cafe_tisch_1_unten.png-2b46516b5e3f01a034bc0009468e9ebf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Ship/Cafe/cafe_tische_3.png"
-dest_files=["res://.godot/imported/cafe_tische_3.png-7f4c3e627e41d119387b034365b6f1a7.ctex"]
+source_file="res://Assets/Ship/Cafe/cafe_tisch_1_unten.png"
+dest_files=["res://.godot/imported/cafe_tisch_1_unten.png-2b46516b5e3f01a034bc0009468e9ebf.ctex"]
 
 [params]
 

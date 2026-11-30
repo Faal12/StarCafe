@@ -37,10 +37,11 @@ public partial class GuestDirector : Node2D
 	public static readonly float[] Aisles = { 388f, 905f, 1470f };
 
 	/// <summary>
-	/// Z of a seated guest: in front of the table groups (their footprints end at y ≈ 760), so a guest on a front chair
-	/// is not hidden by the chairs of the same table. Walking guests are sorted by their feet as usual.
+	/// A seated guest is sorted this far below the seat: just in front of the own table (its chair feet end
+	/// ≈ 20–50 px under the seat), so the chair back does not hide the guest, but still behind the next table.
+	/// Walking guests are sorted by their feet as usual.
 	/// </summary>
-	public const int SeatedZ = 770;
+	public const float SeatedLift = 50f;
 
 	/// <summary>The aisle closest to a seat.</summary>
 	public static float AisleFor(float x)
