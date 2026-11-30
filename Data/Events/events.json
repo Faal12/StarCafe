@@ -1787,6 +1787,70 @@
           "world": [ { "type": "flag", "id": "lizenz_auflagen", "weeks": 8 } ]
         }
       ]
+    },
+    {
+      "id": "erwischt",
+      "kind": "Konflikt",
+      "title": "Erwischt!",
+      "template": true,
+      "speaker": {
+        "name": "{gast}",
+        "faction": "",
+        "persona": "Ein Gast der Taverne, der den Wirt gerade mit der Hand in der eigenen Tasche erwischt hat. Empört, laut, aber nicht dumm: Eine glaubhafte, harmlose Erklärung (Fussel, heruntergefallene Münze, Scherz unter Stammgästen) oder echte Reue mit Wiedergutmachung beruhigen. Offensichtlich gelogene Ausreden machen alles schlimmer. Droht mit der Sternenwacht.",
+        "placeholder": true,
+        "strength": 2, "wits": 2
+      },
+      "text": "{gast} packt dein Handgelenk – deine Finger stecken noch in der fremden Tasche. Am Nebentisch dreht sich jemand um. Für einen Moment ist es sehr still im Schankraum.",
+      "opening": "Was wird das, Wirt? Das ist MEINE Tasche!",
+      "floki": "Ich habe nichts gesehen. Ich bin eine Kaffeemaschine. Viel Glück.",
+      "weight": 1,
+      "maxTurns": 4,
+      "offlineLines": [
+        "Ich warte auf eine Erklärung, Wirt. Eine gute.",
+        "Soll ich die Sternenwacht rufen? Die ist schnell hier."
+      ],
+      "outcomes": [
+        {
+          "id": "rausgeredet",
+          "label": "Du redest dich heraus – {gast} glaubt an ein Versehen",
+          "condition": "Der Wirt erklärt glaubhaft und harmlos, warum seine Hand dort war (ein Fussel, eine heruntergefallene Münze, ein Scherz), ohne zu drohen. Der Gast glaubt die Erklärung, bleibt sitzen – passt aber ab jetzt auf die eigene Tasche auf.",
+          "keywords": ["versehen", "fussel", "muenze", "scherz", "aufgehoben", "runtergefallen"],
+          "gastrecht": -1,
+          "result": "{gast} mustert dich lange und lässt los. „Na gut. Aber ich behalte meine Tasche im Auge.“ Die Tasche wandert demonstrativ auf den Tisch.",
+          "floki": "Ein Fussel. Ernsthaft. Und es hat funktioniert. Ich habe so viel über diese Galaxis gelernt."
+        },
+        {
+          "id": "wiedergutgemacht",
+          "label": "Du gibst es zu und machst es wieder gut",
+          "condition": "Der Wirt gibt den Versuch zu, entschuldigt sich ehrlich und bietet Wiedergutmachung an (Getränk aufs Haus, Runde für den Tisch). Der Gast nimmt an und geht danach, ohne die Sternenwacht zu rufen.",
+          "keywords": ["entschuldig", "tut mir leid", "aufs haus", "runde", "wiedergutmach", "zugeben"],
+          "gastrecht": -3,
+          "wanted": -5,
+          "result": "{gast} schnaubt, trinkt den Drink aufs Haus in einem Zug und geht. Wenigstens ohne Anzeige.",
+          "floki": "Ehrlichkeit. Mutig. Teuer, aber mutig."
+        },
+        {
+          "id": "eingeschuechtert",
+          "label": "{gast} lässt sich einschüchtern und schweigt",
+          "action": "einschuechtern",
+          "actionResult": "erfolg",
+          "gastrecht": -4,
+          "result": "{gast} lässt dein Handgelenk los, legt Geld auf den Tisch und verschwindet – ohne ein Wort zur Sternenwacht. Die anderen Gäste haben trotzdem zugesehen.",
+          "floki": "Von dort kommt keine Anzeige. Von den anderen Tischen vielleicht schon."
+        },
+        {
+          "id": "angezeigt",
+          "label": "{gast} geht und meldet dich der Sternenwacht",
+          "condition": "Der Wirt hat keine überzeugende Erklärung, lügt plump oder hält sich heraus. Der Gast geht empört und zeigt ihn an.",
+          "default": true,
+          "keywords": [],
+          "gastrecht": -6,
+          "wanted": 10,
+          "result": "{gast} stößt den Stuhl zurück. „Das wird die Sternenwacht interessieren.“ Die Schleuse zischt. Zwei Tische weiter wird getuschelt.",
+          "floki": "Die Anzeige ist schon unterwegs. Ich habe den Funkverkehr gesehen. Es tut mir leid. Ein bisschen.",
+          "world": [ { "type": "flag", "id": "dieb_erwischt", "weeks": 3 } ]
+        }
+      ]
     }
   ]
 }

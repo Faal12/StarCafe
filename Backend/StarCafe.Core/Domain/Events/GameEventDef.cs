@@ -102,6 +102,12 @@ public sealed class GameEventDef
 	public bool WantedBoost { get; set; }
 
 	/// <summary>
+	/// A template that is never picked at random; the game fills it in for a concrete situation
+	/// (e.g. "erwischt" when a guest catches the Wirt stealing). "{gast}" in the texts becomes the guest's name.
+	/// </summary>
+	public bool Template { get; set; }
+
+	/// <summary>
 	/// Outcomes that can be reached by talking right now: not task results, not action results,
 	/// and hidden outcomes only once their requirements are met.
 	/// </summary>

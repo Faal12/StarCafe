@@ -39,6 +39,10 @@ internal static class EventService
 
 	public static bool IsEligible(GameEventDef def, bool ignoreCooldown = false)
 	{
+		if (def.Template)
+		{
+			return false; // templates only appear when the game fills them in (e.g. "erwischt")
+		}
 		GameClock clock = GameSession.Clock;
 		ReputationState rep = ReputationService.State;
 		int week = clock.Week;
