@@ -87,6 +87,15 @@ public partial class EventPanel : CanvasLayer
 		_instance?.OpenAftermath(def, outcome, resolution);
 	}
 
+	/// <summary>"Erwischt!": a guest caught the Wirt stealing – the conversation with that guest starts right away.</summary>
+	public static void ShowCaught(GameEventDef def)
+	{
+		if (_instance != null && !IsOpen)
+		{
+			_instance.ShowEvent(def);
+		}
+	}
+
 	public override void _Ready()
 	{
 		_instance = this;
