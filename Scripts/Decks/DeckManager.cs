@@ -20,7 +20,7 @@ public partial class DeckManager : Node
 	public static readonly Deck[] Decks =
 	{
 		new Deck(Wohndeck, "Deck 2 · Wohndeck", new Rect2(0f, 2000f, 1400f, 640f), new Vector2(170f, 2470f)),
-		new Deck(Schankraum, "Deck 1 · Schankraum", new Rect2(0f, 0f, 1872f, 1152f), new Vector2(1650f, 1040f)),
+		new Deck(Schankraum, "Deck 1 · Schankraum", new Rect2(0f, 0f, 1920f, 1080f), new Vector2(446f, 262f)),
 		new Deck(Technikdeck, "Unterdeck · Technik", new Rect2(0f, 3000f, 1800f, 1100f), new Vector2(230f, 3990f)),
 	};
 
@@ -103,7 +103,7 @@ public partial class DeckManager : Node
 	{
 		if (GetParent() is Node2D tavern)
 		{
-			Interactable elevator = DeckBuilder.Use(tavern, new Vector2(1650f, 1035f), "[E] Aufzug", 85f, new Vector2(0f, -110f));
+			Interactable elevator = DeckBuilder.Use(tavern, new Vector2(446f, 240f), "[E] Aufzug", 85f, new Vector2(0f, -110f)); // the double door top left
 			elevator.Used += OpenElevator;
 		}
 	}

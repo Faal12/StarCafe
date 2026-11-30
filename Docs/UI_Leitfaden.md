@@ -62,6 +62,26 @@ Fenster, die das Spiel anhalten, setzen `GetTree().Paused = true` und laufen sel
 Orte im Schankraum, an denen Folgen erscheinen: Knoten **WorldSpots** in `Tavern.tscn`; Sitzplätze der Gäste:
 Knoten **GuestSeats**. Beide sind Marker – im Editor verschieben genügt.
 
+## Schankraum-Grafik (Café-Design)
+
+Der Schankraum ist ein gezeichnetes Bild in Ebenen (Originale 5760×3240 in `Assets/Ship/`, **nicht** im Repo).
+Im Spiel liegen die auf 1920×1080 verkleinerten Teile in `Assets/Ship/Cafe/`:
+
+| Datei | Szene → Knoten | Hinweis |
+|---|---|---|
+| `cafe_boden.png` | `Hall.tscn` → `Floor` | Boden, Wände, Fenster, Aufzugstür, Schatten (ganz hinten, Z −4000) |
+| `cafe_vordergrund.png` | `Hall.tscn` → `Vordergrund` | Kronleuchter und Lichtkegel, liegt über allem |
+| `cafe_schrank.png`, `cafe_theke.png` | `Furniture.tscn` → `Schrank`, `BarCounter` | Regal hinter dem Tresen, Tresen mit Kollision |
+| `cafe_sofa.png`, `cafe_sofatisch.png` | `Furniture.tscn` → `Sofa`, `Sofatisch` | Sitzecke rechts oben |
+| `cafe_tisch_1…4_oben/_unten.png` | `Furniture.tscn` → `Tisch1Oben` … `Tisch4Unten` | jeder Tisch mit seinen Stühlen ein eigenes Sprite (eigene Tiefe). Die Kollision steht getrennt in `TischKollision`: nur Tisch und vordere Stühle, dazwischen bleibt ein Gang, durch den der Wirt an die Gäste herankommt |
+
+Neue Fassung vom Design: `Tools/cafe_slice.ps1 -Src <Ordner mit den Ebenen> -Dst Assets/Ship/Cafe` ausführen. Das Skript gibt die Rechtecke
+`[x, y, w, h]` der Einzelteile aus; die Sprites in `Furniture.tscn` stehen auf der Mitte (`x + w/2`, `y + h/2`).
+Wände sind Linien im Knoten `Hall.tscn` → `Walls`; die Laufwege der Gäste (Gänge zwischen den Tischspalten, Eingang unten links)
+stehen oben in `Scripts/Guests/GuestDirector.cs` (`Entrance`, `AisleY`, `Aisles`). Sitzende Gäste werden um `SeatedLift` tiefer
+einsortiert, damit der eigene Stuhl sie nicht verdeckt. Oberer und unterer Tisch einer Spalte berühren sich im Bild; das Skript
+schneidet sie entlang der Linie mit den wenigsten Pixeln auseinander.
+
 ## Handlungen im Ereignis-Gespräch (für das Ereignis-Fenster)
 
 Im Gespräch kann der Spieler nicht nur reden, sondern **täuschen, einschüchtern, bestehlen oder angreifen**. Die Regeln liegen im Backend

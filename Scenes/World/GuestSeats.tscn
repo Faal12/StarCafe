@@ -3,31 +3,49 @@
 [node name="GuestSeats" type="Node2D"]
 
 [node name="Seat1" type="Marker2D" parent="."]
-position = Vector2(272, 470)
+position = Vector2(132, 499)
 
 [node name="Seat2" type="Marker2D" parent="."]
-position = Vector2(428, 470)
+position = Vector2(217, 499)
 
 [node name="Seat3" type="Marker2D" parent="."]
-position = Vector2(772, 470)
+position = Vector2(63, 714)
 
 [node name="Seat4" type="Marker2D" parent="."]
-position = Vector2(928, 470)
+position = Vector2(147, 714)
 
 [node name="Seat5" type="Marker2D" parent="."]
-position = Vector2(1272, 470)
+position = Vector2(589, 532)
 
 [node name="Seat6" type="Marker2D" parent="."]
-position = Vector2(1426, 470)
+position = Vector2(676, 532)
 
 [node name="Seat7" type="Marker2D" parent="."]
-position = Vector2(772, 800)
+position = Vector2(543, 727)
 
 [node name="Seat8" type="Marker2D" parent="."]
-position = Vector2(928, 800)
+position = Vector2(629, 727)
 
 [node name="Seat9" type="Marker2D" parent="."]
-position = Vector2(250, 850)
+position = Vector2(1134, 523)
 
 [node name="Seat10" type="Marker2D" parent="."]
-position = Vector2(450, 850)
+position = Vector2(1219, 523)
+
+[node name="Seat11" type="Marker2D" parent="."]
+position = Vector2(1184, 718)
+
+[node name="Seat12" type="Marker2D" parent="."]
+position = Vector2(1269, 718)
+
+[node name="Seat13" type="Marker2D" parent="."]
+position = Vector2(1689, 497)
+
+[node name="Seat14" type="Marker2D" parent="."]
+position = Vector2(1769, 497)
+
+[node name="Seat15" type="Marker2D" parent="."]
+position = Vector2(1759, 697)
+
+[node name="Seat16" type="Marker2D" parent="."]
+position = Vector2(1839, 697)
