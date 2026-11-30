@@ -137,6 +137,11 @@ public sealed class StarCafeGame
 `GuestSimulation` meldet dem Frontend über Ereignisse, was zu zeichnen ist (`GuestArrived`, `GuestChanged`, `GuestLeft`);
 das Frontend meldet zurück, was passiert ist (`Seated`, `AcceptOrder`, `Serve`). Die Figur (`Guest`) kennt keine Regeln mehr.
 
+**Plaudern mit Gästen (Phase 5):** `Guests.CanChat(gast)` → `StartChat(gast)` liefert einen `GuestChat` (einmal pro Gast):
+`Opening`, `await SayAsync(text)` → `GuestChatReply` (`Line`, `Mood` −1/0/+1, `RevealedHint`, `Notice`), `TurnsLeft`, `IsOver`;
+beim Schließen `Finish()` → `GuestChatSummary` (Text mit den Folgen: Geduld, Ansehen). Klatsch je Fraktion steht in
+`Data/Guests/gossip.json`.
+
 **Taschendiebstahl (Phase 5):** `Guests.CanPickpocket(gast)` → `BeginPickpocket(gast, zeugen, sternenwachtNah)` liefert einen
 `PickpocketAttempt`; das Frontend ruft jedes Bild `UpdatePickpocket(versuch, delta, tasteGehalten)` und zeigt `Progress`,
 `Suspicion`, `Phase` (`Calm` / `Turning` / `Looking`) und `Whisper` (Flokis Warnung) an. Zeugen und Sternenwacht-Nähe zählt das

@@ -543,8 +543,15 @@ manchmal ein Gegenstand (Dienstchip, Falschgeld, Schuldschein-Liste, Datenchip),
 Jeder Gast lässt sich nur einmal bestehlen. **Erwischt:** sofort das Gespräch „Erwischt!“ mit diesem Gast (Vorlage
 `erwischt`): herausreden, ehrlich wiedergutmachen, einschüchtern, zuschlagen – oder angezeigt werden. Fahndung +15.
 
+**Gäste ansprechen (Phase 5, umgesetzt):** Mit jedem sitzenden Gast kann der Wirt einmal plaudern (bis zu drei Sätze).
+Mit KI spielt die KI den Gast (Spezies, Fraktion, Bestellung, was die Fraktion über den Wirt weiß, ein Stück Klatsch aus
+`Data/Guests/gossip.json`); ohne KI entscheiden freundliche oder unfreundliche Worte. Ein netter Plausch gibt dem Gast
+mehr Geduld und +1 bei seiner Fraktion, ein unhöflicher kostet beides. Wer nach der Bestellung fragt, bekommt sie erklärt.
+Alle Handlungen an Gästen (Bestellung, Servieren, Plaudern, Tasche) und an Orten (Bar, Floki, Aufzug …) laufen über ein
+**Aktionsrad** über dem Wirt.
+
 **Geplante nächste Phasen:**
-5. **Gäste ansprechen** und die übrigen Minispiele: *Schlossknacken* (die versiegelte Tür), *Funkpeilung*, *Andocken*.
+5. Die übrigen Minispiele: *Schlossknacken* (die versiegelte Tür), *Funkpeilung*, *Andocken*.
 
 ---
 

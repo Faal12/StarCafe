@@ -54,6 +54,9 @@ public sealed class GuestModel
 	/// <summary>Caught the Wirt stealing and stayed: keeps a hand on the pocket from now on.</summary>
 	public bool Suspicious { get; internal set; }
 
+	/// <summary>The Wirt already chatted with this guest (once per guest).</summary>
+	public bool Chatted { get; internal set; }
+
 	/// <summary>Tags describing this guest for deeds and NPC memory.</summary>
 	public List<string> Tags()
 	{
@@ -362,6 +365,24 @@ public sealed class GuestSimulation
 		return new RefuseResult(justified, justified
 			? $"{guest.DisplayName} murrt, nickt aber: Hausordnung ist Hausordnung."
 			: $"{guest.DisplayName} fühlt sich beleidigt. Es gab keinen Grund, das Getränk zu verweigern.");
+	}
+
+	// ---- small talk (phase 5) ----
+
+	/// <summary>Can the Wirt chat with this guest? (seated, not chatted yet, did not just catch him stealing)</summary>
+	public bool CanChat(GuestModel guest) =>
+		_guests.Contains(guest) && !guest.Chatted && !guest.Suspicious
+		&& guest.State is GuestState.WantsToOrder or GuestState.WaitingForDrink or GuestState.Drinking;
+
+	/// <summary>Starts the small talk (once per guest). Call <see cref="GuestChat.Finish"/> when the window closes.</summary>
+	public GuestChat StartChat(GuestModel guest)
+	{
+		if (!CanChat(guest))
+		{
+			return null;
+		}
+		guest.Chatted = true;
+		return new GuestChat(guest);
 	}
 
 	// ---- pickpocketing (phase 5) ----

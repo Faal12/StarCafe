@@ -1,0 +1,47 @@
+{
+  "openings": [
+    "Na, Wirt? Ruhige Schicht heute, oder täuscht das?",
+    "Hm? Ach, der Wirt persönlich. Setz dich, wenn du magst.",
+    "Gute Musik hier. Wer sucht die aus – der Roboter?",
+    "Du hast Zeit zum Plaudern? Dann läuft's ja gut.",
+    "Lange Reise hinter mir. Erzähl mir was, das nichts mit Fracht zu tun hat."
+  ],
+  "gossip": {
+    "Imperium": [
+      "Am Knotentor wird diese Woche jedes zweite Schiff durchsucht. Irgendwer sucht irgendwen.",
+      "Ein Offizier hat neulich seinen Dienstchip verloren. Er ist noch Leutnant – noch."
+    ],
+    "Rebellen": [
+      "Man sagt, die Kupferlerche sei nie wirklich verschrottet worden. Man sagt viel.",
+      "Auf der alten Frequenz rauscht es nachts. Manche schwören, sie hören eine Stimme."
+    ],
+    "Soeldner": [
+      "Gute Aufträge sind selten geworden. Die Grauen Hände zahlen, aber sie zahlen schlecht.",
+      "Wer am Tresen eine Schlägerei gewinnt, kriegt bei uns schneller einen Auftrag. Nur so."
+    ],
+    "Silberkiel": [
+      "Die Gilde kauft gerade jeden Liegeplatz am Knoten. Fragt sich, wofür.",
+      "Gute Getränke sind ein Geschäft. Gute Gäste ein besseres. Merk dir das, Wirt."
+    ],
+    "GraueHaende": [
+      "Pass auf, wem du Kredit gibst. Manche Listen sind länger, als man denkt.",
+      "In der Ladebucht vier wechseln nachts Kisten den Besitzer. Ich hab nichts gesagt."
+    ],
+    "Sternenwacht": [
+      "Die Streifen sollen öfter kommen, wenn eine Taverne auffällt. Fällt deine auf, Wirt?",
+      "Wir suchen einen Fälscher. Glatte Credits, zu glatt. Wenn dir welche unterkommen …"
+    ],
+    "Funkenwerkstatt": [
+      "Euer Generator klingt, als hätte er Würmer. Kabelfresser vielleicht? Die lieben alte Leitungen.",
+      "Wir bauen eine Drohne, die selbst einschenkt. Nicht weitersagen – dein Roboter wäre beleidigt."
+    ],
+    "Weitwanderer": [
+      "Die Alten erzählen von einem Licht, das früher über diesem Knoten brannte. Weißt du davon?",
+      "Unser Konvoi bleibt nur, wo man uns gut behandelt. Hier ist es bisher gut."
+    ],
+    "": [
+      "Die Konjunktion bringt mehr Leute als Ärger. Meistens.",
+      "Hast du gehört? Im Technikdeck soll es nachts rascheln."
+    ]
+  }
+}
