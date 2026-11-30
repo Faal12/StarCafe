@@ -104,11 +104,12 @@ internal static class Pickpocket
 		bool drinking = a.Guest.State == GuestState.Drinking;
 		if (holding)
 		{
-			double speed = drinking ? 0.36 : a.Guest.OnDuty ? 0.22 : 0.28;
+			// About 5 s of holding: longer than the longest calm phase, so nobody gets through without one glance.
+			double speed = drinking ? 0.22 : a.Guest.OnDuty ? 0.15 : 0.19;
 			a.Progress = Math.Min(1, a.Progress + speed * delta);
 			double rise = a.Phase switch
 			{
-				PickpocketPhase.Looking => 1.6,
+				PickpocketPhase.Looking => 2.2,
 				PickpocketPhase.Turning => 0.14,
 				_ => 0.05,
 			};

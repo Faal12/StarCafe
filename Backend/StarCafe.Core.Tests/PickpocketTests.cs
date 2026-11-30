@@ -78,6 +78,19 @@ public class PickpocketTests
 	}
 
 	[Fact]
+	public void NeverLettingGoIsAlwaysCaughtEvenWithoutWitnesses()
+	{
+		// Balance: the grip takes longer than the longest calm phase, so greed always meets a glance.
+		for (int i = 0; i < 40; i++)
+		{
+			(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+			PickpocketAttempt attempt = simulation.BeginPickpocket(guest, witnesses: 0, watchNearby: false);
+			Run(simulation, attempt, _ => true);
+			Assert.False(attempt.Result.Success, $"Versuch {i}: gierig, aber nicht erwischt");
+		}
+	}
+
+	[Fact]
 	public void CaughtGuestLeavesUnlessTalkedOut()
 	{
 		(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
