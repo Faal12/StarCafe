@@ -122,7 +122,12 @@ public sealed class StarCafeGame
 			: EventLibrary.Events.FirstOrDefault(e => e.Id == forced.Trim());
 	}
 
-	public EventResolution ResolveEvent(GameEventDef def, EventOutcomeDef outcome) => EventService.Resolve(def, outcome);
+	public EventResolution ResolveEvent(GameEventDef def, EventOutcomeDef outcome)
+	{
+		EventResolution resolution = EventService.Resolve(def, outcome);
+		Guests.OnEventResolved(def, outcome?.Id);
+		return resolution;
+	}
 
 	// ---- player ----
 
@@ -225,7 +230,12 @@ public sealed class StarCafeGame
 	public void BrawlCancelled() => BrawlService.Cancel();
 
 	/// <summary>The fight is over (<c>sieg</c>, <c>niederlage</c> or <c>flucht</c>): remembers it and returns the event's outcome.</summary>
-	public BrawlEnd FinishBrawl(GameEventDef def, string result, bool startedByPlayer, int witnesses) => BrawlService.Finish(def, result, startedByPlayer, witnesses);
+	public BrawlEnd FinishBrawl(GameEventDef def, string result, bool startedByPlayer, int witnesses)
+	{
+		BrawlEnd end = BrawlService.Finish(def, result, startedByPlayer, witnesses);
+		Guests.OnEventResolved(def, end.Outcome?.Id);
+		return end;
+	}
 
 	// ---- notifications ----
 

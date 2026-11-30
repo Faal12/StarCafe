@@ -63,7 +63,7 @@ public partial class Guest : Node2D
 		_bubble.AddThemeColorOverride("font_outline_color", Colors.Black);
 		_bubble.AddThemeConstantOverride("outline_size", 6);
 		AddChild(_bubble);
-		_prompt = new Label { Position = new Vector2(-70f, -168f), Size = new Vector2(140f, 20f), HorizontalAlignment = HorizontalAlignment.Center, Visible = false };
+		_prompt = new Label { Position = new Vector2(-90f, -168f), Size = new Vector2(180f, 20f), HorizontalAlignment = HorizontalAlignment.Center, Visible = false };
 		_prompt.AddThemeFontSizeOverride("font_size", 12);
 		_prompt.AddThemeColorOverride("font_color", Holo.Accent);
 		_prompt.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -123,9 +123,23 @@ public partial class Guest : Node2D
 		}
 	}
 
+	private bool CanPickpocket => StarCafeGame.Current.Guests.CanPickpocket(Model);
+
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!_playerInRange || !@event.IsActionPressed("interact") || @event.IsEcho())
+		if (!_playerInRange || @event.IsEcho())
+		{
+			return;
+		}
+		// Q: reach into this guest's pocket (phase 5). The panel runs the attempt.
+		if (@event.IsActionPressed("pickpocket") && CanPickpocket && !PickpocketHud.IsOpen && !OrderPanel.IsOpen
+			&& !EventPanel.IsOpen && !DialogueController.IsOpen && !BarCounterView.IsOpen)
+		{
+			GetViewport().SetInputAsHandled();
+			PickpocketHud.Start(this);
+			return;
+		}
+		if (!@event.IsActionPressed("interact") || PickpocketHud.IsOpen)
 		{
 			return;
 		}
@@ -198,7 +212,39 @@ public partial class Guest : Node2D
 			_bubble.Text = "";
 			break;
 		}
-		_prompt.Visible = _playerInRange && (Current == GuestState.WantsToOrder || Current == GuestState.WaitingForDrink);
-		_prompt.Text = Current == GuestState.WantsToOrder ? "[E] Bestellung" : "[E] Servieren";
+		bool orderOrServe = Current == GuestState.WantsToOrder || Current == GuestState.WaitingForDrink;
+		bool steal = Model != null && CanPickpocket;
+		_prompt.Visible = _playerInRange && (orderOrServe || steal);
+		string main = Current == GuestState.WantsToOrder ? "[E] Bestellung" : (Current == GuestState.WaitingForDrink ? "[E] Servieren" : "");
+		_prompt.Text = main + (steal ? (main.Length > 0 ? " · " : "") + "[Q] Tasche" : "");
+	}
+
+	/// <summary>
+	/// While the Wirt reaches into the pocket: "?" when the guest is about to turn around, a red eye while looking.
+	/// Null = back to the normal bubble.
+	/// </summary>
+	public void ShowAlert(PickpocketPhase? phase)
+	{
+		if (_bubble == null)
+		{
+			return;
+		}
+		switch (phase)
+		{
+		case PickpocketPhase.Turning:
+			_bubble.Text = "?";
+			_bubble.AddThemeColorOverride("font_color", Holo.Strong);
+			break;
+		case PickpocketPhase.Looking:
+			_bubble.Text = "◉";
+			_bubble.AddThemeColorOverride("font_color", new Color(1f, 0.4f, 0.35f));
+			break;
+		case PickpocketPhase.Calm:
+			_bubble.Text = "";
+			break;
+		default:
+			Refresh();
+			break;
+		}
 	}
 }

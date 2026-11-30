@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Ui/PickpocketHud.cs" id="1_pickpocket"]
+[ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="Style_frame"]
+bg_color = Color(0.03, 0.06, 0.09, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.55)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+shadow_color = Color(0.3, 0.9, 1, 0.15)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_bg"]
+bg_color = Color(0, 0, 0, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Style_grip"]
+bg_color = Color(0.45, 0.95, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.45, 0.95, 1, 0.5)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_suspicion"]
+bg_color = Color(1, 0.4, 0.35, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(1, 0.4, 0.35, 0.5)
+shadow_size = 4
+
+[node name="PickpocketHud" type="CanvasLayer" node_paths=PackedStringArray("_root", "_title", "_grip", "_suspicion", "_status", "_hint")]
+layer = 26
+script = ExtResource("1_pickpocket")
+_root = NodePath("Root")
+_title = NodePath("Root/Frame/Column/Title")
+_grip = NodePath("Root/Frame/Column/Grip")
+_suspicion = NodePath("Root/Frame/Column/Suspicion")
+_status = NodePath("Root/Frame/Column/Status")
+_hint = NodePath("Root/Frame/Column/Hint")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_left = 366.0
+offset_top = 404.0
+offset_right = 786.0
+offset_bottom = 556.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_frame")
+
+[node name="Column" type="VBoxContainer" parent="Root/Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "TASCHENDIEBSTAHL"
+
+[node name="GripLabel" type="Label" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 11
+text = "GRIFF"
+
+[node name="Grip" type="ProgressBar" parent="Root/Frame/Column"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_grip")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="SuspicionLabel" type="Label" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 11
+text = "MISSTRAUEN"
+
+[node name="Suspicion" type="ProgressBar" parent="Root/Frame/Column"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_suspicion")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Status" type="Label" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 11
+text = "Q halten = zugreifen · loslassen, wenn der Gast herschaut · Esc = abbrechen"
+horizontal_alignment = 1
+autowrap_mode = 3

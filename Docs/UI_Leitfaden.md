@@ -30,6 +30,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Kasse, Radio) | 20 |
 | `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
+| `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: Griff, Misstrauen, Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
 | `TrayBalance` (Bar) | Tablett-Anzeige über der Schnellleiste | 15 |
 | `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |

@@ -118,6 +118,7 @@ Das Spiel lädt **jede** `.json`-Datei hier – man kann also auch neue Dateien 
 | `minReputation` / `maxReputation` | Ansehen-Bedingungen je Fraktion (−100 … 100) | keine |
 | `minGastrecht` / `maxGastrecht` | Gastrecht-Bedingung (0 … 100) | 0 / 100 |
 | `requiresAlive` | Schlüsselfiguren dieser Fraktionen müssen leben | keine |
+| `template` | **Vorlage**, kommt nie zufällig: das Spiel füllt sie für eine Situation aus. `{gast}` in Texten wird zum Namen des Gastes. Bisher: `erwischt` (beim Taschendiebstahl ertappt) | `false` |
 | `outcomes` | **mindestens zwei** Ausgänge, **genau einer** mit `"default": true` | – (Pflicht) |
 
 ### Felder eines Ausgangs

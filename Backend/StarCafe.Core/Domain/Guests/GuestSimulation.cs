@@ -48,6 +48,15 @@ public sealed class GuestModel
 
 	internal double DrinkingLeft { get; set; }
 
+	/// <summary>The Wirt already emptied this guest's pockets (once per guest).</summary>
+	public bool Robbed { get; internal set; }
+
+	/// <summary>Caught the Wirt stealing and stayed: keeps a hand on the pocket from now on.</summary>
+	public bool Suspicious { get; internal set; }
+
+	/// <summary>The Wirt already chatted with this guest (once per guest).</summary>
+	public bool Chatted { get; internal set; }
+
 	/// <summary>Tags describing this guest for deeds and NPC memory.</summary>
 	public List<string> Tags()
 	{
@@ -153,6 +162,7 @@ public sealed class GuestSimulation
 	{
 		_guests.Clear();
 		_openOrders.Clear();
+		_caught.Clear();
 	}
 
 	/// <summary>Advances time. <paramref name="powerOn"/> is false in a blackout: nobody comes into a dark tavern.</summary>
@@ -355,6 +365,79 @@ public sealed class GuestSimulation
 		return new RefuseResult(justified, justified
 			? $"{guest.DisplayName} murrt, nickt aber: Hausordnung ist Hausordnung."
 			: $"{guest.DisplayName} fühlt sich beleidigt. Es gab keinen Grund, das Getränk zu verweigern.");
+	}
+
+	// ---- small talk (phase 5) ----
+
+	/// <summary>Can the Wirt chat with this guest? (seated, not chatted yet, did not just catch him stealing)</summary>
+	public bool CanChat(GuestModel guest) =>
+		_guests.Contains(guest) && !guest.Chatted && !guest.Suspicious
+		&& guest.State is GuestState.WantsToOrder or GuestState.WaitingForDrink or GuestState.Drinking;
+
+	/// <summary>Starts the small talk (once per guest). Call <see cref="GuestChat.Finish"/> when the window closes.</summary>
+	public GuestChat StartChat(GuestModel guest)
+	{
+		if (!CanChat(guest))
+		{
+			return null;
+		}
+		guest.Chatted = true;
+		return new GuestChat(guest);
+	}
+
+	// ---- pickpocketing (phase 5) ----
+
+	private readonly Dictionary<GameEventDef, GuestModel> _caught = new Dictionary<GameEventDef, GuestModel>();
+
+	/// <summary>Can the Wirt try to pick this guest's pocket right now? (seated, not robbed, not warned)</summary>
+	public bool CanPickpocket(GuestModel guest) => _guests.Contains(guest) && Pickpocket.CanTry(guest);
+
+	/// <summary>
+	/// Starts an attempt. <paramref name="witnesses"/>: other guests close by; <paramref name="watchNearby"/>:
+	/// a Sternenwacht guest close by (both counted by the frontend, which knows where the figures are).
+	/// </summary>
+	public PickpocketAttempt BeginPickpocket(GuestModel guest, int witnesses, bool watchNearby) =>
+		CanPickpocket(guest) ? Pickpocket.Begin(guest, witnesses, watchNearby) : null;
+
+	/// <summary>
+	/// Call every frame while the attempt runs. <paramref name="holding"/>: the key is held (hand in the pocket).
+	/// When <see cref="PickpocketAttempt.Result"/> is set it is over; on "caught" show <see cref="PickpocketResult.CaughtEvent"/>.
+	/// </summary>
+	public void UpdatePickpocket(PickpocketAttempt attempt, double delta, bool holding)
+	{
+		if (attempt == null || attempt.Done)
+		{
+			return;
+		}
+		Pickpocket.Update(attempt, delta, holding);
+		if (attempt.Result?.CaughtEvent != null)
+		{
+			_caught[attempt.Result.CaughtEvent] = attempt.Guest;
+		}
+	}
+
+	public void AbortPickpocket(PickpocketAttempt attempt)
+	{
+		if (attempt != null)
+		{
+			Pickpocket.Abort(attempt);
+		}
+	}
+
+	/// <summary>
+	/// An event conversation ended. If it was the "Erwischt!" talk with a guest, the guest leaves –
+	/// unless the Wirt talked his way out ("rausgeredet"), then the guest stays but keeps a hand on the pocket.
+	/// </summary>
+	internal void OnEventResolved(GameEventDef def, string outcomeId)
+	{
+		if (def == null || !_caught.Remove(def, out GuestModel guest) || !_guests.Contains(guest))
+		{
+			return;
+		}
+		if (outcomeId != "rausgeredet")
+		{
+			Leave(guest);
+		}
 	}
 
 	/// <summary>The guest goes now.</summary>

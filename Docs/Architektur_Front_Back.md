@@ -137,6 +137,18 @@ public sealed class StarCafeGame
 `GuestSimulation` meldet dem Frontend über Ereignisse, was zu zeichnen ist (`GuestArrived`, `GuestChanged`, `GuestLeft`);
 das Frontend meldet zurück, was passiert ist (`Seated`, `AcceptOrder`, `Serve`). Die Figur (`Guest`) kennt keine Regeln mehr.
 
+**Plaudern mit Gästen (Phase 5):** `Guests.CanChat(gast)` → `StartChat(gast)` liefert einen `GuestChat` (einmal pro Gast):
+`Opening`, `await SayAsync(text)` → `GuestChatReply` (`Line`, `Mood` −1/0/+1, `RevealedHint`, `Notice`), `TurnsLeft`, `IsOver`;
+beim Schließen `Finish()` → `GuestChatSummary` (Text mit den Folgen: Geduld, Ansehen). Klatsch je Fraktion steht in
+`Data/Guests/gossip.json`.
+
+**Taschendiebstahl (Phase 5):** `Guests.CanPickpocket(gast)` → `BeginPickpocket(gast, zeugen, sternenwachtNah)` liefert einen
+`PickpocketAttempt`; das Frontend ruft jedes Bild `UpdatePickpocket(versuch, delta, tasteGehalten)` und zeigt `Progress`,
+`Suspicion`, `Phase` (`Calm` / `Turning` / `Looking`) und `Whisper` (Flokis Warnung) an. Zeugen und Sternenwacht-Nähe zählt das
+Frontend (es kennt die Positionen). Ist `Result` gesetzt, ist es vorbei: Beute (`Credits`, `Items`, `Message`) oder
+`CaughtEvent` – das Gespräch „Erwischt!“, das wie ein normales Ereignis im `EventPanel` gezeigt wird. Ob der Gast danach geht,
+entscheidet das Backend beim Auflösen des Ereignisses (`ResolveEvent` / `FinishBrawl`).
+
 **Schritt 3b (erledigt):** Die Dienste mit Spielzustand (`GameSession`, `PlayerState`, `ReputationService`, `WorldService`, `EventService`, `TaskService`, `Economy`) sind jetzt `internal`.
 Das Godot-Projekt kann sie nicht mehr aufrufen, der Compiler meldet es; alles läuft über `StarCafeGame` (Tests dürfen per `InternalsVisibleTo` dahinter schauen).
 Weiterhin öffentlich, weil sie Katalog oder Einstellung sind und keinen Spielstand halten: `BarLibrary`, `ItemLibrary`, `EventLibrary` (Daten aus `Data/*.json`),
