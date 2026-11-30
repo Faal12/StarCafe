@@ -102,7 +102,9 @@ public partial class Guest : Node2D, IWheelSource
 
 	public override void _Process(double delta)
 	{
-		ZIndex = Mathf.Clamp(Mathf.RoundToInt(Position.Y), -3999, 4000);
+		// Walking: sorted by the feet. Seated: in front of the table group, so the chairs do not hide the guest.
+		bool seated = Current is not (GuestState.Arriving or GuestState.Leaving);
+		ZIndex = seated ? GuestDirector.SeatedZ : Mathf.Clamp(Mathf.RoundToInt(Position.Y), -3999, 4000);
 		if (Current is GuestState.WantsToOrder or GuestState.WaitingForDrink)
 		{
 			float left = (float)Model.PatienceFraction;

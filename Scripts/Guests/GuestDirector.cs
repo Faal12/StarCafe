@@ -27,11 +27,34 @@ public partial class GuestDirector : Node2D
 	[Export]
 	public float SpawnDelayMax { get; set; } = 36f;
 
-	/// <summary>Where guests enter and leave.</summary>
-	public static Vector2 Entrance = new Vector2(1060f, 1060f);
+	/// <summary>Where guests enter and leave: the opening bottom left, under the front edge of the hall.</summary>
+	public static Vector2 Entrance = new Vector2(300f, 1010f);
 
-	/// <summary>The free aisle between the table rows.</summary>
-	public const float AisleY = 640f;
+	/// <summary>The free strip in front of the tables (bottom of the hall).</summary>
+	public const float AisleY = 860f;
+
+	/// <summary>The free aisles between the four columns of tables (x).</summary>
+	public static readonly float[] Aisles = { 388f, 905f, 1470f };
+
+	/// <summary>
+	/// Z of a seated guest: in front of the table groups (their footprints end at y ≈ 760), so a guest on a front chair
+	/// is not hidden by the chairs of the same table. Walking guests are sorted by their feet as usual.
+	/// </summary>
+	public const int SeatedZ = 770;
+
+	/// <summary>The aisle closest to a seat.</summary>
+	public static float AisleFor(float x)
+	{
+		float best = Aisles[0];
+		foreach (float aisle in Aisles)
+		{
+			if (Mathf.Abs(aisle - x) < Mathf.Abs(best - x))
+			{
+				best = aisle;
+			}
+		}
+		return best;
+	}
 
 	private readonly List<Vector2> _seats = new List<Vector2>();
 
@@ -116,10 +139,18 @@ public partial class GuestDirector : Node2D
 		return model != null && _figures.TryGetValue(model.Id, out Guest figure) ? figure : null;
 	}
 
-	/// <summary>Path from a seat back to the airlock.</summary>
+	/// <summary>Path from a seat back to the entrance: sideways into the nearest aisle, down, along the front strip, out.</summary>
 	public static IReadOnlyList<Vector2> ExitPath(Vector2 from)
 	{
-		return new[] { new Vector2(from.X, AisleY), new Vector2(Entrance.X, AisleY), Entrance };
+		float aisle = AisleFor(from.X);
+		return new[] { new Vector2(aisle, from.Y), new Vector2(aisle, AisleY), new Vector2(Entrance.X, AisleY), Entrance };
+	}
+
+	/// <summary>Path from the entrance to a seat: along the front strip, up the nearest aisle, sideways onto the chair.</summary>
+	public static IReadOnlyList<Vector2> EntryPath(Vector2 seat)
+	{
+		float aisle = AisleFor(seat.X);
+		return new[] { new Vector2(Entrance.X, AisleY), new Vector2(aisle, AisleY), new Vector2(aisle, seat.Y), seat };
 	}
 
 	private void OnGuestArrived(GuestModel model)
@@ -129,7 +160,7 @@ public partial class GuestDirector : Node2D
 		_figures[model.Id] = guest;
 		AddChild(guest);
 		Vector2 target = _seats[model.SeatIndex];
-		guest.WalkIn(new[] { new Vector2(Entrance.X, AisleY), new Vector2(target.X, AisleY), target });
+		guest.WalkIn(EntryPath(target));
 	}
 
 	private void OnGuestLeft(GuestModel model, bool annoyed)
