@@ -6,7 +6,7 @@ using Godot;
 /// (<see cref="GuestModel"/> in <see cref="GuestSimulation"/>): walks in, sits down, shows ! … ☺,
 /// walks out. Interact with E to take the order or serve a drink.
 /// </summary>
-public partial class Guest : Node2D
+public partial class Guest : Node2D, IWheelSource
 {
 	private const float WalkSpeed = 120f;
 
@@ -34,10 +34,6 @@ public partial class Guest : Node2D
 
 	private Panel _patienceFill;
 
-	private Label _prompt;
-
-	private bool _playerInRange;
-
 	/// <summary>Result glyph shown above the head while the guest drinks.</summary>
 	private string _reaction = "";
 
@@ -63,12 +59,6 @@ public partial class Guest : Node2D
 		_bubble.AddThemeColorOverride("font_outline_color", Colors.Black);
 		_bubble.AddThemeConstantOverride("outline_size", 6);
 		AddChild(_bubble);
-		_prompt = new Label { Position = new Vector2(-90f, -168f), Size = new Vector2(180f, 20f), HorizontalAlignment = HorizontalAlignment.Center, Visible = false };
-		_prompt.AddThemeFontSizeOverride("font_size", 12);
-		_prompt.AddThemeColorOverride("font_color", Holo.Accent);
-		_prompt.AddThemeColorOverride("font_outline_color", Colors.Black);
-		_prompt.AddThemeConstantOverride("outline_size", 4);
-		AddChild(_prompt);
 		if (Model.OnDuty)
 		{
 			// Guest card in the world: guards and officials on duty (house rules apply to them).
@@ -81,8 +71,9 @@ public partial class Guest : Node2D
 		}
 		Area2D area = new Area2D { CollisionMask = 1, Monitorable = false };
 		area.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = InteractRadius }, Position = new Vector2(0f, -10f) });
-		area.BodyEntered += body => { if (body.IsInGroup("Player")) { _playerInRange = true; Refresh(); } };
-		area.BodyExited += body => { if (body.IsInGroup("Player")) { _playerInRange = false; Refresh(); } };
+		// All actions on a guest go through the action wheel above the Wirt.
+		area.BodyEntered += body => { if (body.IsInGroup("Player")) { ActionWheel.Register(this); } };
+		area.BodyExited += body => { if (body.IsInGroup("Player")) { ActionWheel.Unregister(this); } };
 		AddChild(area);
 		Refresh();
 	}
@@ -125,33 +116,51 @@ public partial class Guest : Node2D
 
 	private bool CanPickpocket => StarCafeGame.Current.Guests.CanPickpocket(Model);
 
-	public override void _UnhandledInput(InputEvent @event)
+	public override void _ExitTree()
 	{
-		if (!_playerInRange || @event.IsEcho())
+		ActionWheel.Unregister(this);
+	}
+
+	public Node2D WheelNode => this;
+
+	public string WheelTitle => DisplayName;
+
+	/// <summary>What the Wirt can do with this guest right now (order, serve, chat, pocket).</summary>
+	public void CollectOptions(List<WheelOption> options)
+	{
+		if (Model == null || Current is GuestState.Arriving or GuestState.Leaving)
 		{
 			return;
 		}
-		// Q: reach into this guest's pocket (phase 5). The panel runs the attempt.
-		if (@event.IsActionPressed("pickpocket") && CanPickpocket && !PickpocketHud.IsOpen && !OrderPanel.IsOpen
-			&& !EventPanel.IsOpen && !DialogueController.IsOpen && !BarCounterView.IsOpen)
-		{
-			GetViewport().SetInputAsHandled();
-			PickpocketHud.Start(this);
-			return;
-		}
-		if (!@event.IsActionPressed("interact") || PickpocketHud.IsOpen)
-		{
-			return;
-		}
+		GuestSimulation guests = StarCafeGame.Current.Guests;
 		if (Current == GuestState.WantsToOrder)
 		{
-			GetViewport().SetInputAsHandled();
-			OrderPanel.ShowOrder(this, () => StarCafeGame.Current.Guests.AcceptOrder(Model));
+			options.Add(new WheelOption { Label = "Bestellung", Glyph = "!", Run = () => OrderPanel.ShowOrder(this, () => guests.AcceptOrder(Model)) });
 		}
 		else if (Current == GuestState.WaitingForDrink)
 		{
-			GetViewport().SetInputAsHandled();
-			TryServe();
+			options.Add(new WheelOption { Label = "Servieren", Glyph = "◎", Run = TryServe });
+		}
+		options.Add(new WheelOption
+		{
+			Label = "Plaudern",
+			Glyph = "…",
+			Run = () => GuestChatPanel.Open(this),
+			Enabled = guests.CanChat(Model),
+			Reason = Model.Suspicious ? "Nach dem Diebstahl will niemand mit dir plaudern." : "Ihr habt schon geplaudert.",
+		});
+		if (guests.CanPickpocket(Model) || Model.Robbed || Model.Suspicious)
+		{
+			options.Add(new WheelOption
+			{
+				Label = "Tasche",
+				Glyph = "¤",
+				Run = () => PickpocketHud.Start(this),
+				Enabled = guests.CanPickpocket(Model),
+				Reason = Model.Robbed ? "Die Taschen sind schon leer." : "Der Gast passt jetzt auf.",
+				Hotkey = "pickpocket",
+				HotkeyLabel = "Q",
+			});
 		}
 	}
 
@@ -212,11 +221,6 @@ public partial class Guest : Node2D
 			_bubble.Text = "";
 			break;
 		}
-		bool orderOrServe = Current == GuestState.WantsToOrder || Current == GuestState.WaitingForDrink;
-		bool steal = Model != null && CanPickpocket;
-		_prompt.Visible = _playerInRange && (orderOrServe || steal);
-		string main = Current == GuestState.WantsToOrder ? "[E] Bestellung" : (Current == GuestState.WaitingForDrink ? "[E] Servieren" : "");
-		_prompt.Text = main + (steal ? (main.Length > 0 ? " · " : "") + "[Q] Tasche" : "");
 	}
 
 	/// <summary>

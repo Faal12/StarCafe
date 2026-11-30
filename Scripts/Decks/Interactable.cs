@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
-/// <summary>Generic "walk up and press E" object (elevator, generator, bed, toolbox, doors …).</summary>
-public partial class Interactable : Node2D
+/// <summary>
+/// Generic usable object (elevator, generator, bed, toolbox, doors …). Close to it, the action wheel above the Wirt
+/// offers it; the prompt text ("[E] Aufzug") becomes the wheel's title and action.
+/// </summary>
+public partial class Interactable : Node2D, IWheelSource
 {
 	[Export]
 	public string Prompt { get; set; } = "[E] Benutzen";
@@ -10,62 +14,56 @@ public partial class Interactable : Node2D
 	[Export]
 	public float Radius { get; set; } = 70f;
 
+	/// <summary>Kept for compatibility; the wheel floats above the Wirt instead.</summary>
 	[Export]
 	public Vector2 PromptOffset { get; set; } = new Vector2(0f, -80f);
 
-	/// <summary>Raised when the player presses E nearby.</summary>
+	/// <summary>Raised when the player picks the action.</summary>
 	public event Action Used;
 
-	/// <summary>Optional check; when false, the prompt is hidden and E does nothing.</summary>
+	/// <summary>Optional check; when false, the object is not offered.</summary>
 	public Func<bool> IsAvailable;
-
-	private Label _label;
-
-	private bool _inRange;
 
 	public override void _Ready()
 	{
 		Area2D area = new Area2D { CollisionMask = 1, Monitorable = false };
 		area.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius } });
-		area.BodyEntered += body => { if (body.IsInGroup("Player")) { _inRange = true; Refresh(); } };
-		area.BodyExited += body => { if (body.IsInGroup("Player")) { _inRange = false; Refresh(); } };
+		area.BodyEntered += body => { if (body.IsInGroup("Player")) { ActionWheel.Register(this); } };
+		area.BodyExited += body => { if (body.IsInGroup("Player")) { ActionWheel.Unregister(this); } };
 		AddChild(area);
-		_label = new Label { Text = Prompt, HorizontalAlignment = HorizontalAlignment.Center, Size = new Vector2(220f, 20f), Position = PromptOffset - new Vector2(110f, 10f), Visible = false, ZIndex = 4090, ZAsRelative = false };
-		_label.AddThemeFontSizeOverride("font_size", 13);
-		_label.AddThemeColorOverride("font_color", Holo.Accent);
-		_label.AddThemeColorOverride("font_outline_color", Colors.Black);
-		_label.AddThemeConstantOverride("outline_size", 4);
-		AddChild(_label);
+	}
+
+	public override void _ExitTree()
+	{
+		ActionWheel.Unregister(this);
 	}
 
 	public void SetPrompt(string text)
 	{
 		Prompt = text;
-		if (_label != null)
+	}
+
+	/// <summary>"[E] Schlafen (Schicht beenden)" → "Schlafen (Schicht beenden)".</summary>
+	private string Action => (Prompt ?? "").Replace("[E]", "").Trim();
+
+	public Node2D WheelNode => this;
+
+	public string WheelTitle
+	{
+		get
 		{
-			_label.Text = text;
+			string action = Action;
+			int bracket = action.IndexOf(" (", StringComparison.Ordinal);
+			return bracket > 0 ? action.Substring(0, bracket) : action;
 		}
 	}
 
-	public override void _Process(double delta)
+	public void CollectOptions(List<WheelOption> options)
 	{
-		if (_inRange)
+		if (!(IsAvailable?.Invoke() ?? true))
 		{
-			Refresh();
+			return;
 		}
-	}
-
-	private void Refresh()
-	{
-		_label.Visible = _inRange && (IsAvailable?.Invoke() ?? true);
-	}
-
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (_inRange && @event.IsActionPressed("interact") && !@event.IsEcho() && (IsAvailable?.Invoke() ?? true))
-		{
-			GetViewport().SetInputAsHandled();
-			Used?.Invoke();
-		}
+		options.Add(new WheelOption { Label = Action, Glyph = "◆", Run = () => Used?.Invoke() });
 	}
 }
