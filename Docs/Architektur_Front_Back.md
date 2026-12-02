@@ -143,8 +143,10 @@ beim Schließen `Finish()` → `GuestChatSummary` (Text mit den Folgen: Geduld, 
 `Data/Guests/gossip.json`.
 
 **Taschendiebstahl (Phase 5):** `Guests.CanPickpocket(gast)` → `BeginPickpocket(gast, zeugen, sternenwachtNah)` liefert einen
-`PickpocketAttempt`; das Frontend ruft jedes Bild `UpdatePickpocket(versuch, delta, tasteGehalten)` und zeigt `Progress`,
-`Suspicion`, `Phase` (`Calm` / `Turning` / `Looking`) und `Whisper` (Flokis Warnung) an. Zeugen und Sternenwacht-Nähe zählt das
+`PickpocketAttempt`; das Frontend ruft jedes Bild `UpdatePickpocket(versuch, delta, tasteGehalten)` und zeigt `Stage`
+(`Gather` / `Loot`), `Bank` (gesammelte Zeit, Marke `MinBank`), `Suspicion`, `Phase` (`Calm` / `Turning` / `Looking`) und
+`Whisper` (Flokis Warnung) an. In der offenen Tasche (`Pocket`, Liste von `PocketSlot` mit `Cost`, `Credits`, `ItemId`,
+`Hidden`) ruft es `TakeFromPocket(versuch, nr)` und zum Schluss `LeavePocket(versuch)`. Zeugen und Sternenwacht-Nähe zählt das
 Frontend (es kennt die Positionen). Ist `Result` gesetzt, ist es vorbei: Beute (`Credits`, `Items`, `Message`) oder
 `CaughtEvent` – das Gespräch „Erwischt!“, das wie ein normales Ereignis im `EventPanel` gezeigt wird. Ob der Gast danach geht,
 entscheidet das Backend beim Auflösen des Ereignisses (`ResolveEvent` / `FinishBrawl`).

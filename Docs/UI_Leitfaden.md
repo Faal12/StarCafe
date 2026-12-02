@@ -30,7 +30,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Kasse, Radio) | 20 |
 | `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
-| `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: gezeichnete Szene `PocketView` (Kopf des Gastes dreht sich, Hand in der Tasche, Misstrauens-Auge), Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
+| `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: gezeichnetes Zifferblatt `PocketDial` (Kopf des Gastes, Zeit-Ring mit Marke, Beute-Marken um den Ring mit Kosten-Vorschau, Misstrauens-Auge; mittig zentriert über der Schnellleiste), Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
 | `GuestChatPanel` (`Scenes/Ui/GuestChat.tscn`) | Plaudern mit einem Gast: Chat, Eingabe, Stimmung, „Bestellung erklärt“; wird beim ersten Mal geladen | 29 |
 | `ActionWheel` (`Scripts/Ui/ActionWheel.cs`) | **Aktionsrad** über dem Wirt (Kind des Spielers, im Code gezeichnet): kleines „E“-Abzeichen, auf E das Rad mit allen Aktionen | Welt (Z 4095) |
 | `TrayBalance` / `TrayView` (Bar) | Tablett mit einem Glas pro Getränk über dem Kopf des Wirts (Weltraum, Z 4090): Flüssigkeit schwappt, Tropfen, roter Rand am Überlaufen, „Gerade noch!“ | – |

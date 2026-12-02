@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://Themes/StarCafe.tres" id="2_theme"]
 
 [sub_resource type="StyleBoxFlat" id="Style_frame"]
-bg_color = Color(0.03, 0.06, 0.09, 0.86)
+bg_color = Color(0.03, 0.06, 0.09, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -127,6 +127,6 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.68, 0.74, 1)
 theme_override_font_sizes/font_size = 11
-text = "Q halten = zugreifen · loslassen, wenn der Gast herschaut · Esc = abbrechen"
+text = "Q halten = Zeit sammeln (loslassen, wenn der Gast herschaut) · hinter der Marke loslassen = Tasche auf · Esc = abbrechen"
 horizontal_alignment = 1
 autowrap_mode = 3
