@@ -331,6 +331,177 @@ public class MinigameTests
 		}
 	}
 
+	// ───────────── Andocken ─────────────
+
+	/// <summary>A calm pilot: steers the collar onto the port, holds the ship while it is not lined up close to the port.</summary>
+	private static DockingEvent Pilot(DockingApproach dock, double dt, bool patient = true)
+	{
+		double x = Math.Clamp(-(1.2 * dock.OffsetX + 2.2 * dock.VelocityX), -1, 1);
+		double y = Math.Clamp(-(1.2 * dock.OffsetY + 2.2 * dock.VelocityY), -1, 1);
+		double r = Math.Clamp(-(0.12 * dock.Roll + 0.3 * dock.RollRate), -1, 1);
+		bool hold = patient && dock.Range < 6 && dock.Problem != DockingProblem.None;
+		return dock.Update(dt, x, y, r, hold);
+	}
+
+	[Fact]
+	public void ACalmPilotDocksTheWholeConvoyWithoutABounce()
+	{
+		for (int seed = 1; seed <= 30; seed++)
+		{
+			DockingApproach dock = new DockingApproach(new InMemoryPlatform.SystemRandom(seed));
+			DockingEvent all = DockingEvent.None;
+			for (int i = 0; i < 60 * 240 && !dock.Done; i++)
+			{
+				all |= Pilot(dock, 1.0 / 60.0);
+			}
+			Assert.True(dock.Done, $"seed {seed}");
+			Assert.Equal(0, dock.Bounces);
+			Assert.Equal(3, dock.Stars);
+			Assert.True(all.HasFlag(DockingEvent.NextShip));
+			Assert.True(all.HasFlag(DockingEvent.AllDocked));
+			Assert.InRange(dock.Elapsed, 20, 150); // each ship takes a little while, but not forever
+		}
+	}
+
+	[Fact]
+	public void DoingNothingBouncesOffThePort()
+	{
+		DockingApproach dock = new DockingApproach(new InMemoryPlatform.SystemRandom(3));
+		DockingEvent events = DockingEvent.None;
+		for (int i = 0; i < 60 * 60 && !events.HasFlag(DockingEvent.Bounced); i++)
+		{
+			events = dock.Update(1.0 / 60.0, 0, 0, 0, hold: false);
+		}
+		Assert.True(events.HasFlag(DockingEvent.Bounced));
+		Assert.Equal(1, dock.Bounces);
+		Assert.Equal(DockingApproach.BounceRange, dock.Range, 3);
+		Assert.Equal(0, dock.ShipIndex); // the same ship tries again
+		Assert.False(dock.Done);
+	}
+
+	[Fact]
+	public void HoldingStopsTheApproach()
+	{
+		DockingApproach dock = new DockingApproach(new InMemoryPlatform.SystemRandom(5));
+		for (int i = 0; i < 60 * 4; i++)
+		{
+			dock.Update(1.0 / 60.0, 0, 0, 0, hold: true);
+		}
+		double range = dock.Range;
+		for (int i = 0; i < 60 * 10; i++)
+		{
+			dock.Update(1.0 / 60.0, 0, 0, 0, hold: true);
+		}
+		Assert.True(dock.ClosingSpeed < 0.01);
+		Assert.True(range - dock.Range < 0.05);
+		Assert.True(dock.Range > 5);
+	}
+
+	[Fact]
+	public void ContactNeedsOffsetRollAndSlideInsideTheTolerances()
+	{
+		DockingShip calm = new DockingShip("Test", "shuttle", 1, 0, 0, 20);
+		// Lined up: docks.
+		DockingApproach good = new DockingApproach(new InMemoryPlatform.SystemRandom(1), new[] { calm });
+		good.Place(0.3, -0.2, 4, 0.5);
+		DockingEvent events = Run(good);
+		Assert.True(events.HasFlag(DockingEvent.Docked));
+		Assert.True(good.Done);
+		// Rolled too far: bounces.
+		DockingApproach rolled = new DockingApproach(new InMemoryPlatform.SystemRandom(1), new[] { calm });
+		rolled.Place(0, 0, DockingApproach.RollTolerance + 5, 0.5);
+		Assert.Equal(DockingProblem.Roll, rolled.Problem);
+		Assert.True(Run(rolled).HasFlag(DockingEvent.Bounced));
+		// Off centre: bounces.
+		DockingApproach off = new DockingApproach(new InMemoryPlatform.SystemRandom(1), new[] { calm });
+		off.Place(DockingApproach.Tolerance + 0.3, 0, 0, 0.5);
+		Assert.Equal(DockingProblem.Offset, off.Problem);
+		Assert.True(Run(off).HasFlag(DockingEvent.Bounced));
+		Assert.Equal(1, off.Bounces);
+
+		static DockingEvent Run(DockingApproach dock)
+		{
+			DockingEvent all = DockingEvent.None;
+			for (int i = 0; i < 60 * 5 && all == DockingEvent.None; i++)
+			{
+				all |= dock.Update(1.0 / 60.0, 0, 0, 0, hold: false);
+			}
+			return all;
+		}
+	}
+
+	[Fact]
+	public void TheClampsCloseBeforeTheNextShipComes()
+	{
+		DockingShip calm = new DockingShip("Test", "shuttle", 1, 0, 0, 20);
+		DockingApproach dock = new DockingApproach(new InMemoryPlatform.SystemRandom(2), new[] { calm, calm });
+		dock.Place(0, 0, 0, 0.2);
+		DockingEvent events = DockingEvent.None;
+		for (int i = 0; i < 60 && events == DockingEvent.None; i++)
+		{
+			events = dock.Update(1.0 / 60.0, 0, 0, 0, false);
+		}
+		Assert.Equal(DockingEvent.Docked, events);
+		Assert.True(dock.Latching);
+		double time = 0;
+		events = DockingEvent.None;
+		while (events == DockingEvent.None && time < 10)
+		{
+			events = dock.Update(1.0 / 60.0, 1, 1, 1, false); // thrusters do nothing while the clamps close
+			time += 1.0 / 60.0;
+			if (dock.Latching)
+			{
+				Assert.Equal(0, dock.Range);
+			}
+		}
+		Assert.Equal(DockingEvent.NextShip, events);
+		Assert.InRange(time, DockingApproach.LatchTime - 0.05, DockingApproach.LatchTime + 0.05);
+		Assert.Equal(1, dock.ShipIndex);
+		Assert.Equal(20, dock.Range, 1);
+		Assert.False(dock.Done);
+		Assert.Equal(0, dock.Stars); // not done yet
+	}
+
+	[Fact]
+	public void HeavyShipsAnswerTheThrustersSlowerAndTheApproachSlowsNearThePort()
+	{
+		DockingShip light = new DockingShip("Leicht", "shuttle", 0.8, 0, 0, 30);
+		DockingShip heavy = new DockingShip("Schwer", "freighter", 1.7, 0, 0, 30);
+		DockingApproach a = new DockingApproach(new InMemoryPlatform.SystemRandom(4), new[] { light });
+		DockingApproach b = new DockingApproach(new InMemoryPlatform.SystemRandom(4), new[] { heavy });
+		a.Place(0, 0, 0, 30);
+		b.Place(0, 0, 0, 30);
+		a.Update(0.5, 1, 0, 0, true);
+		b.Update(0.5, 1, 0, 0, true);
+		Assert.True(a.VelocityX > b.VelocityX * 1.8);
+		Assert.True(DockingApproach.ApproachSpeed(30) > DockingApproach.ApproachSpeed(10));
+		Assert.True(DockingApproach.ApproachSpeed(10) > DockingApproach.ApproachSpeed(1));
+		Assert.True(DockingApproach.ApproachSpeed(0) > 0);
+	}
+
+	[Fact]
+	public void StarsCountTheBounces()
+	{
+		DockingShip calm = new DockingShip("Test", "shuttle", 1, 0, 0, 20);
+		DockingApproach dock = new DockingApproach(new InMemoryPlatform.SystemRandom(6), new[] { calm });
+		for (int bounce = 1; bounce <= 3; bounce++)
+		{
+			dock.Place(3, 0, 0, 0.2);
+			for (int i = 0; i < 60 && dock.Bounces < bounce; i++)
+			{
+				dock.Update(1.0 / 60.0, 0, 0, 0, false);
+			}
+		}
+		Assert.Equal(3, dock.Bounces);
+		dock.Place(0, 0, 0, 0.2);
+		for (int i = 0; i < 60 && !dock.Done; i++)
+		{
+			dock.Update(1.0 / 60.0, 0, 0, 0, false);
+		}
+		Assert.True(dock.Done);
+		Assert.Equal(1, dock.Stars);
+	}
+
 	// ───────────── Druckventil ─────────────
 
 	/// <summary>Runs the valve for at most the time limit with 60 steps per second.</summary>
