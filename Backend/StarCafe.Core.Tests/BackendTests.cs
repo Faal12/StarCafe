@@ -305,6 +305,23 @@ public class GuestTests
 	}
 
 	[Fact]
+	public void ACalmlyCarriedDrink_EarnsTheSteadyBonus_AShakenOneDoesNot()
+	{
+		GuestSimulation simulation = NewSimulation(seats: 2);
+		GuestModel calmGuest = SeatedAndOrdered(simulation);
+		Assert.True(PlayerState.Inventory.TryAdd(Drink()));
+		ServeResult calm = simulation.Serve(calmGuest);
+		Assert.True(calm.Served);
+		Assert.Equal(calm.Rule == null ? Tray.SteadyBonus : 0, calm.SteadyBonus);
+
+		GuestModel shakenGuest = SeatedAndOrdered(simulation);
+		ItemStack shaken = Drink();
+		shaken.Data[Tray.ShakenKey] = "1";
+		Assert.True(PlayerState.Inventory.TryAdd(shaken));
+		Assert.Equal(0, simulation.Serve(shakenGuest).SteadyBonus);
+	}
+
+	[Fact]
 	public void ServingADrink_RatesItTakesItAndLetsTheGuestDrinkThenLeave()
 	{
 		GuestSimulation simulation = NewSimulation(seats: 2);
@@ -363,34 +380,85 @@ public class TrayTests
 		GameSession.NewGame();
 	}
 
+	/// <summary>
+	/// Plays a walk at 60 steps per second: each leg is (velocity x, velocity y, seconds). Velocity changes are
+	/// instant, as in the game. Returns everything that happened.
+	/// </summary>
+	private static TrayEvent Walk(Tray tray, int drinks, bool careful, params (double Vx, double Vy, double Seconds)[] legs)
+	{
+		TrayEvent all = TrayEvent.None;
+		double vx = 0, vy = 0;
+		foreach ((double Vx, double Vy, double Seconds) leg in legs)
+		{
+			int steps = (int)(leg.Seconds * 60);
+			for (int i = 0; i < steps; i++)
+			{
+				double dvx = i == 0 ? leg.Vx - vx : 0, dvy = i == 0 ? leg.Vy - vy : 0;
+				all |= tray.Step(dvx, dvy, drinks, careful, 1.0 / 60.0);
+			}
+			vx = leg.Vx;
+			vy = leg.Vy;
+		}
+		return all;
+	}
+
+	private static (double, double, double)[] ZigZag(int turns, double speed) =>
+		Enumerable.Range(0, turns).Select(i => (i % 2 == 0 ? speed : -speed, 0.0, 0.55)).ToArray();
+
 	[Fact]
 	public void EvenWalking_NeverSpills()
 	{
 		Tray tray = new Tray();
 		for (int i = 0; i < 600; i++)
 		{
-			Assert.False(tray.Step(0, drinks: 2, careful: false, delta: 0.016));
+			Assert.Equal(TrayEvent.None, tray.Step(0, 0, drinks: 2, careful: false, delta: 0.016));
 		}
 		Assert.Equal(0, tray.Tilt);
 	}
 
 	[Fact]
-	public void ZigZagging_SpillsAndCarefulWalkingIsGentler()
+	public void AnOrdinaryWayToTheTable_DoesNotSpill()
 	{
-		Tray rough = new Tray();
-		Tray careful = new Tray();
-		int roughSteps = 0;
-		int carefulSteps = 0;
-		while (!rough.Step(400, 1, false, 0.016) && roughSteps < 10000)
-		{
-			roughSteps++;
-		}
-		while (!careful.Step(400, 1, true, 0.016) && carefulSteps < 10000)
-		{
-			carefulSteps++;
-		}
-		Assert.InRange(roughSteps, 1, 9999);
-		Assert.True(careful.Tilt < rough.Tilt || carefulSteps > roughSteps);
+		// From the bar: right, stop, down, stop, left, stop – with two drinks, without Shift.
+		Tray tray = new Tray();
+		TrayEvent events = Walk(tray, 2, false,
+			(220, 0, 1.4), (0, 0, 0.5), (0, 220, 1.2), (0, 0, 0.4), (-220, 0, 0.8), (0, 0, 1.0));
+		Assert.False(events.HasFlag(TrayEvent.Spill));
+		Assert.InRange(tray.Tilt, 0, 0.3); // calmed down again
+	}
+
+	[Fact]
+	public void ZigZaggingInTheRhythm_Spills_CarefulWalkingDoesNot()
+	{
+		// Turning around every half swing builds the sloshing up.
+		Assert.True(Walk(new Tray(), 2, false, ZigZag(10, 220)).HasFlag(TrayEvent.Spill));
+		// Shift: slower and gentler.
+		Assert.False(Walk(new Tray(), 2, true, ZigZag(10, 220 * 0.55)).HasFlag(TrayEvent.Spill));
+	}
+
+	[Fact]
+	public void AShortPeakOverTheRim_IsForgiven()
+	{
+		Tray tray = new Tray();
+		// Four hard turns in the rhythm: the liquid reaches the rim, but stopping in time saves the drink.
+		TrayEvent events = Walk(tray, 1, false, ZigZag(4, 220).Append((0.0, 0.0, 2.0)).ToArray());
+		Assert.True(events.HasFlag(TrayEvent.Wobble));
+		Assert.True(events.HasFlag(TrayEvent.Overflowing));
+		Assert.True(events.HasFlag(TrayEvent.Saved));
+		Assert.False(events.HasFlag(TrayEvent.Spill));
+	}
+
+	[Fact]
+	public void OnlyCalmlyCarriedDrinks_EarnTheSteadyBonus()
+	{
+		Assert.True(PlayerState.Inventory.TryAdd(new ItemStack { ItemId = "getraenk", Data = { ["name"] = "Ruhig" } }));
+		ItemStack calm = PlayerState.Inventory.All().First(s => s.Stack.ItemId == "getraenk").Stack;
+		Tray tray = new Tray();
+		Walk(tray, 1, false, (220, 0, 1.0), (0, 0, 1.0));
+		Assert.True(Tray.CarriedCalmly(calm));
+
+		Walk(tray, 1, false, ZigZag(4, 220));
+		Assert.False(Tray.CarriedCalmly(calm));
 	}
 
 	[Fact]
