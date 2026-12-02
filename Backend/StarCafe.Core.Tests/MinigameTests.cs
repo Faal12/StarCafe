@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using StarCafe.Core.Domain.Minigames;
@@ -220,6 +221,114 @@ public class MinigameTests
 		SolveSeal(seal);
 		Assert.True(seal.Solved);
 		Assert.True(seal.Stars < 3);
+	}
+
+	// ───────────── Funkpeilung ─────────────
+
+	/// <summary>A sensible operator: tune by ear (towards a clearer signal), then turn the antenna, then hold.</summary>
+	private static void OperateRadio(RadioFix radio, double seconds = 120)
+	{
+		const double dt = 1.0 / 30.0;
+		double tuneStep = 0.25, turnStep = 6.0;
+		for (double t = 0; t < seconds && !radio.Fixed; t += dt)
+		{
+			if (radio.Clarity < 0.9)
+			{
+				// Sweep the band until something comes through, then climb towards the clearer side.
+				double before = radio.Clarity;
+				radio.Tune(tuneStep);
+				if (radio.Clarity < before && before > 0.05)
+				{
+					tuneStep = -tuneStep * 0.6;
+				}
+				if (radio.Frequency >= RadioFix.MaxFrequency || radio.Frequency <= RadioFix.MinFrequency)
+				{
+					tuneStep = -tuneStep;
+				}
+				if (Math.Abs(tuneStep) < 0.02)
+				{
+					tuneStep = 0.05 * Math.Sign(tuneStep);
+				}
+			}
+			else if (radio.Beam < 0.97)
+			{
+				double before = radio.Beam;
+				radio.Rotate(turnStep);
+				if (radio.Beam < before && before > 0.3)
+				{
+					turnStep = -turnStep * 0.6;
+				}
+				if (Math.Abs(turnStep) < 0.5)
+				{
+					turnStep = 0.5 * Math.Sign(turnStep);
+				}
+			}
+			radio.Update(dt, holding: radio.Strength >= RadioFix.LockThreshold);
+		}
+	}
+
+	[Fact]
+	public void TheSignalIsStrongestOnItsFrequencyAndBearing()
+	{
+		RadioFix radio = new RadioFix(new InMemoryPlatform.SystemRandom(4), targetBearing: 200);
+		Assert.True(radio.Strength < 0.3); // starts off the signal
+		radio.Tune(radio.TargetFrequency - radio.Frequency);
+		Assert.True(radio.Clarity > 0.99);
+		radio.Rotate(200 - radio.Bearing);
+		Assert.True(radio.Strength > 0.99);
+		radio.Rotate(90);
+		Assert.True(radio.Strength < 0.5);
+		Assert.Null(radio.Station);
+	}
+
+	[Fact]
+	public void TheSignalNeverSitsOnABroadcaster()
+	{
+		for (int seed = 1; seed <= 100; seed++)
+		{
+			RadioFix radio = new RadioFix(new InMemoryPlatform.SystemRandom(seed));
+			foreach (RadioStation station in RadioFix.Stations)
+			{
+				Assert.True(Math.Abs(station.Frequency - radio.TargetFrequency) > 1.5, $"seed {seed}");
+			}
+			Assert.InRange(radio.TargetFrequency, RadioFix.MinFrequency, RadioFix.MaxFrequency);
+		}
+	}
+
+	[Fact]
+	public void HoldingOnlyCountsWithAStrongSignal()
+	{
+		RadioFix radio = new RadioFix(new InMemoryPlatform.SystemRandom(8), targetBearing: 90);
+		for (int i = 0; i < 120; i++)
+		{
+			Assert.False(radio.Update(1.0 / 30.0, holding: true)); // still noise
+		}
+		Assert.Equal(0, radio.Lock);
+		radio.Tune(radio.TargetFrequency - radio.Frequency);
+		radio.Rotate(90 - radio.Bearing);
+		bool fixedNow = false;
+		for (int i = 0; i < 60 && !fixedNow; i++)
+		{
+			fixedNow = radio.Update(1.0 / 30.0, holding: true);
+		}
+		Assert.True(fixedNow);
+		Assert.True(radio.Fixed);
+		double frequency = radio.Frequency;
+		radio.Tune(5);
+		Assert.Equal(frequency, radio.Frequency); // a fixed bearing stays
+	}
+
+	[Fact]
+	public void ASensibleOperatorFindsEverySignal()
+	{
+		for (int seed = 1; seed <= 30; seed++)
+		{
+			RadioFix radio = new RadioFix(new InMemoryPlatform.SystemRandom(seed));
+			OperateRadio(radio);
+			Assert.True(radio.Fixed, $"seed {seed}");
+			Assert.True(RadioFix.AngleBetween(radio.Bearing, radio.TargetBearing) < 25);
+			Assert.True(radio.Stars >= 1);
+		}
 	}
 
 	// ───────────── Druckventil ─────────────
