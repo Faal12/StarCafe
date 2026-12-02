@@ -12,7 +12,7 @@ public partial class WorldStage : Node2D
 	[Export]
 	public NodePath SpotsPath { get; set; } = new NodePath("../WorldSpots");
 
-	private static readonly Vector2 FallbackSpot = new Vector2(936f, 640f);
+	private static readonly Vector2 FallbackSpot = new Vector2(960f, 860f);
 
 	private readonly Dictionary<string, Vector2> _spots = new Dictionary<string, Vector2>(System.StringComparer.OrdinalIgnoreCase);
 

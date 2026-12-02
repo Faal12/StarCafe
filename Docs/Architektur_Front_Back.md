@@ -178,9 +178,9 @@ Faustregel: Wer eine Datei besitzt, ändert sie; der andere schreibt einen Wunsc
 | Szene | Inhalt | Besitzer |
 |---|---|---|
 | `Tavern.tscn` | nur noch das Gerüst: bindet die Teile unten ein, dazu Systemknoten (Gäste, Ereignisse, Decks) | Hauke |
-| `Scenes/World/Hall.tscn` | Boden, Wände, Tür, Bar-Bildschirm, Aufzug | Hauke |
-| `Scenes/World/Furniture.tscn` | Tresen, Tische, Stühle, Sofas, Bank, Raumteiler … | Hauke |
-| `Scenes/World/Decor.tscn` | Dekoration (Statue, Uhr, Regale, Vase, Server …) | Hauke |
+| `Scenes/World/Hall.tscn` | Boden-Bild (Café-Design), Wände als Kollisionslinien, Vordergrund (Kronleuchter) | Hauke |
+| `Scenes/World/Furniture.tscn` | Tresen, Regal, Tischspalten, Sofa (Sprites aus `Assets/Ship/Cafe/`) | Hauke |
+| `Scenes/World/Decor.tscn` | zusätzliche Dekoration (derzeit leer, alles steckt im Café-Bild) | Hauke |
 | `Scenes/World/GuestSeats.tscn`, `WorldSpots.tscn` | Sitzplätze der Gäste, Orte für Ereignisfolgen (Marker) | Hauke |
 | `Scenes/Characters/Player.tscn`, `Floki.tscn` | Spielfigur (mit Kampf), Floki | Renat |
 | `Scenes/Ui/*.tscn` | Panels und Anzeigen: `DialogueUI`, `PauseMenu`, `GameHud`, `InventoryHud`, `OrderPanel`, `EventPanel`, `CombatHud` (Layout in der Szene; die Tresen-Ansicht `BarCounter` zeichnet sich selbst), Skript füllt nur Texte und Listen) | Hauke |
