@@ -17,6 +17,9 @@ Fehlt eine Datei, bleibt es still – das Spiel läuft weiter. Das Tablett nutzt
 | `pocket_rustle*` | Taschendiebstahl: Stoff raschelt, solange die Finger arbeiten |
 | `letgo` | Taschendiebstahl: Hand loslassen |
 | `coins` | Taschendiebstahl gelungen (Münzen) |
+| `ring` | Schlossknacken: Ring knarzt beim Drehen |
+| `click` | Schlossknacken: Ring rastet ein |
+| `unlock` | Schlossknacken: das Siegel gibt nach |
 
 Geprüft vor der Übernahme: Lizenz, Spitzenpegel (keine übersteuerten Dateien), kaum Stille am Anfang, kurze Klänge unter 1 s,
 Schleifen 5 s.
@@ -41,3 +44,6 @@ Alle Dateien sind **CC0 (Public Domain)** von [Kenney](https://kenney.nl) (Namen
 | `pocket_rustle3.ogg` | `cloth3.ogg` | RPG Audio |
 | `coins.ogg` | `handleCoins.ogg` | RPG Audio |
 | `letgo.ogg` | `beltHandle1.ogg` | RPG Audio |
+| `ring.ogg` | `creak3.ogg` | RPG Audio |
+| `click.ogg` | `metalClick.ogg` | RPG Audio |
+| `unlock.ogg` | `doorOpen_001.ogg` | Sci-Fi Sounds |

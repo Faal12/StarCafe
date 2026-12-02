@@ -94,18 +94,62 @@ public partial class TechnikDeck : Node2D
 		Interactable core = DeckBuilder.Use(this, new Vector2(1560f, 3430f), "[E] Rechenkern", 70f);
 		core.Used += () => VoiceQueue.Enqueue(FlokiAdvisor.Name, "Ja, das bin ich. Nein, du darfst mich nicht anfassen. Ja, auch nicht mit der Rohrzange.");
 
-		// Sealed door to the cargo hold (story goal, phase 5).
-		DeckBuilder.Block(this, new Rect2(820f, 4000f, 160f, 40f), new Color(0.55f, 0.36f, 0.2f), "VERSIEGELT · FRACHTRAUM", labelSize: 10);
+		// Sealed door to the cargo hold (story goal). With the lark seal from the third frame (flag "spant_geoeffnet")
+		// the lock can be cracked (mini-game "Schlossknacken"); behind it waits Varga's encrypted memory core (act III).
+		Node2D doorBlock = DeckBuilder.Block(this, new Rect2(820f, 4000f, 160f, 40f), new Color(0.55f, 0.36f, 0.2f), DoorLabel(), labelSize: 10);
 		DeckBuilder.Glow(this, new Vector2(900f, 3990f), new Color(1f, 0.6f, 0.3f), 1.5f, 0.6f);
 		Interactable door = DeckBuilder.Use(this, new Vector2(900f, 3950f), "[E] Versiegelte Tür", 70f);
-		door.Used += () =>
-		{
-			bool seal = StarCafeGame.Current.World.HasFlag("spant_geoeffnet");
-			InventoryHud.Toast(seal ? "Das Lerchen-Siegel passt in die Vertiefung … aber das Schloss klemmt noch." : "Versiegelt. In der Mitte eine Vertiefung in Form einer Lerche.", Holo.Strong);
-			VoiceQueue.Enqueue(FlokiAdvisor.Name, seal ? "Das Siegel passt! Jetzt fehlt nur noch … alles andere." : "Die Tür. Mein Lieblingsrätsel. Ich hasse sie.");
-		};
+		door.Used += () => UseSealedDoor(doorBlock);
 
 		SetGeneratorBroken(!DeckManager.PowerOn);
+	}
+
+	private const string SealFlag = "spant_geoeffnet";
+
+	private const string OpenFlag = "frachtraum_entsiegelt";
+
+	private static string DoorLabel() => StarCafeGame.Current.World.HasFlag(OpenFlag) ? "ENTSIEGELT · SPEICHERKERN" : "VERSIEGELT · FRACHTRAUM";
+
+	private static void UseSealedDoor(Node2D doorBlock)
+	{
+		WorldState world = StarCafeGame.Current.World;
+		if (world.HasFlag(OpenFlag))
+		{
+			InventoryHud.Toast("Hinter der Tür summt der alte Speicherkern der Kupferlerche. Verschlüsselt – Vargas Schlüssel fehlt noch.", Holo.Strong);
+			VoiceQueue.Enqueue(FlokiAdvisor.Name, "Da drin bin ich nicht. Da drin ist … sie. Ich warte. Geduldig. Ungefähr.");
+			return;
+		}
+		if (!world.HasFlag(SealFlag))
+		{
+			InventoryHud.Toast("Versiegelt. In der Mitte eine Vertiefung in Form einer Lerche.", Holo.Strong);
+			VoiceQueue.Enqueue(FlokiAdvisor.Name, "Die Tür. Mein Lieblingsrätsel. Ich hasse sie.");
+			return;
+		}
+		VoiceQueue.Enqueue(FlokiAdvisor.Name, "Das Siegel passt. Jetzt die Ringe. Von außen nach innen, Chef. Sagt mein Bauchgefühl. Ich habe keinen Bauch.");
+		SealLockGame.Open(opened =>
+		{
+			if (!opened)
+			{
+				return;
+			}
+			world.Apply(new WorldEffectDef { Type = "flag", Id = OpenFlag }, StarCafeGame.Current.Clock.Week);
+			if (doorBlock.GetNodeOrNull<Label>("Label") is Label label)
+			{
+				label.Text = DoorLabel();
+			}
+			else
+			{
+				foreach (Node child in doorBlock.GetChildren())
+				{
+					if (child is Label text)
+					{
+						text.Text = DoorLabel();
+					}
+				}
+			}
+			InventoryHud.Toast("Die Lerche ist ganz – die Tür gleitet auf. Dahinter: der alte Speicherkern. Verschlüsselt.", Holo.Accent);
+			VoiceQueue.Enqueue(FlokiAdvisor.Name, "Offen. Nach all der Zeit. Ich bin nicht gerührt. Das ist Kondenswasser.");
+		});
 	}
 
 	public override void _ExitTree()
