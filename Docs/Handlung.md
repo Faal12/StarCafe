@@ -535,9 +535,11 @@ sinkt jede Woche: ab 30 mehr Streifen, ab 60 **Durchsuchung**, ab 90 **Anhörung
 Auflagen). Senken lässt sie sich durch Kooperation, Beweise gegen andere und gute Worte bei der Sternenwacht.
 Bestechung bleibt ein Wirtschafts-Platzhalter (12, Punkt 15).
 
-**Taschendiebstahl (Phase 5, erster Teil, umgesetzt):** Jedem sitzenden Gast kann der Wirt in die Tasche greifen
-(Taste halten). Der Griff füllt sich, das Misstrauen des Gastes wächst – langsam, solange er ins Glas schaut, sehr
-schnell, wenn er sich umdreht und herschaut. Floki warnt flüsternd („Psst! Dreht sich um!“). Zeugen an den Nachbartischen
+**Taschendiebstahl (Phase 5, erster Teil, umgesetzt):** Jedem sitzenden Gast kann der Wirt in die Tasche greifen,
+in zwei Stufen auf einem Zifferblatt: **Zeit sammeln** (Taste halten – das Misstrauen des Gastes wächst langsam, solange
+er ins Glas schaut, sehr schnell, wenn er sich umdreht und herschaut) und, nach dem Loslassen hinter der Marke, **aus der
+offenen Tasche wählen**: Kleingeld, Geldbeutel, ein Fraktions-Gegenstand, manchmal ein verdecktes Fach „?“. Jedes Teil
+kostet Zeit, die Zeit läuft ab – rechtzeitig die Hand herausziehen. Floki warnt flüsternd („Psst! Dreht sich um!“). Zeugen an den Nachbartischen
 und die Sternenwacht in der Nähe machen Gäste wachsamer, wer gerade trinkt, ist abgelenkt. Beute je Fraktion: Credits,
 manchmal ein Gegenstand (Dienstchip, Falschgeld, Schuldschein-Liste, Datenchip), der verborgene Ausgänge öffnet.
 Jeder Gast lässt sich nur einmal bestehlen. **Erwischt:** sofort das Gespräch „Erwischt!“ mit diesem Gast (Vorlage
