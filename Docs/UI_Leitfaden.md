@@ -31,11 +31,13 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
 | `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: Griff, Misstrauen, Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
+| `GuestChatPanel` (`Scenes/Ui/GuestChat.tscn`) | Plaudern mit einem Gast: Chat, Eingabe, Stimmung, „Bestellung erklärt“; wird beim ersten Mal geladen | 29 |
+| `ActionWheel` (`Scripts/Ui/ActionWheel.cs`) | **Aktionsrad** über dem Wirt (Kind des Spielers, im Code gezeichnet): kleines „E“-Abzeichen, auf E das Rad mit allen Aktionen | Welt (Z 4095) |
 | `TrayBalance` (Bar) | Tablett-Anzeige über der Schnellleiste | 15 |
 | `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |
 | `EventPanel` | Ereignis als Gespräch (Chat, Ausgänge, Floki) | 30 |
-| `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`) | 32 |
+| `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`; gemeinsamer Rahmen, Sterne, Schrauben, Blitze, Wackeln in `MinigameShell.cs`) | 32 |
 | `DeckManager` | Aufzug-Menü, Abblende beim Deckwechsel | 40 |
 | `PauseMenu` | Pause | 100 |
 | `DialogueController` (Szene) | Gespräch mit Floki, Porträts | Szene `Tavern.tscn` → `DialogueUI` |
@@ -59,6 +61,26 @@ Fenster, die das Spiel anhalten, setzen `GetTree().Paused = true` und laufen sel
 
 Orte im Schankraum, an denen Folgen erscheinen: Knoten **WorldSpots** in `Tavern.tscn`; Sitzplätze der Gäste:
 Knoten **GuestSeats**. Beide sind Marker – im Editor verschieben genügt.
+
+## Schankraum-Grafik (Café-Design)
+
+Der Schankraum ist ein gezeichnetes Bild in Ebenen (Originale 5760×3240 in `Assets/Ship/`, **nicht** im Repo).
+Im Spiel liegen die auf 1920×1080 verkleinerten Teile in `Assets/Ship/Cafe/`:
+
+| Datei | Szene → Knoten | Hinweis |
+|---|---|---|
+| `cafe_boden.png` | `Hall.tscn` → `Floor` | Boden, Wände, Fenster, Aufzugstür, Schatten (ganz hinten, Z −4000) |
+| `cafe_vordergrund.png` | `Hall.tscn` → `Vordergrund` | Kronleuchter und Lichtkegel, liegt über allem |
+| `cafe_schrank.png`, `cafe_theke.png` | `Furniture.tscn` → `Schrank`, `BarCounter` | Regal hinter dem Tresen, Tresen mit Kollision |
+| `cafe_sofa.png`, `cafe_sofatisch.png` | `Furniture.tscn` → `Sofa`, `Sofatisch` | Sitzecke rechts oben |
+| `cafe_tisch_1…4_oben/_unten.png` | `Furniture.tscn` → `Tisch1Oben` … `Tisch4Unten` | jeder Tisch mit seinen Stühlen ein eigenes Sprite (eigene Tiefe). Die Kollision steht getrennt in `TischKollision`: nur Tisch und vordere Stühle, dazwischen bleibt ein Gang, durch den der Wirt an die Gäste herankommt |
+
+Neue Fassung vom Design: `Tools/cafe_slice.ps1 -Src <Ordner mit den Ebenen> -Dst Assets/Ship/Cafe` ausführen. Das Skript gibt die Rechtecke
+`[x, y, w, h]` der Einzelteile aus; die Sprites in `Furniture.tscn` stehen auf der Mitte (`x + w/2`, `y + h/2`).
+Wände sind Linien im Knoten `Hall.tscn` → `Walls`; die Laufwege der Gäste (Gänge zwischen den Tischspalten, Eingang unten links)
+stehen oben in `Scripts/Guests/GuestDirector.cs` (`Entrance`, `AisleY`, `Aisles`). Sitzende Gäste werden um `SeatedLift` tiefer
+einsortiert, damit der eigene Stuhl sie nicht verdeckt. Oberer und unterer Tisch einer Spalte berühren sich im Bild; das Skript
+schneidet sie entlang der Linie mit den wenigsten Pixeln auseinander.
 
 ## Handlungen im Ereignis-Gespräch (für das Ereignis-Fenster)
 
@@ -108,7 +130,8 @@ nur am Tresen bewegt man Dinge. Regeln, Zahlen und Texte kommen aus dem Backend;
 
 **Ton:** Jede Handlung hat ihr eigenes Geräusch (`BarSfx.Kind`: aufnehmen, abstellen, eingießen, Klirren, Schütteln, Zischen, Glocke, Ablehnen, Stempel, Papier, Umrühren). Liegt unter `Assets/Audio/Bar/`
 eine Datei mit dem passenden Namen (`pick.ogg`, `pour2.wav` … siehe README dort), wird sie benutzt (bei mehreren zufällig eine); sonst erzeugt `BarSfx.cs` das Geräusch im Code
-(Glas mit Obertönen, Eis als viele kleine Klicks, Flüssigkeit mit Blasen, Holz dumpf; rauschige Töne bewusst leise). Die Minispiele Schaltkreis und Druckventil nutzen dieselben Töne.
+(Glas mit Obertönen, Eis als viele kleine Klicks, Flüssigkeit mit Blasen, Holz dumpf; rauschige Töne bewusst leise). Die Minispiele Schaltkreis und Druckventil haben zusätzlich eigene Klänge (Metall-Klack beim Drehen, Funken, Zischen
+des Ventils, Brummen des Generators) in `Assets/Audio/Minigames/` (CC0 von Kenney, Quellen im README dort), abgespielt über `MinigameSfx`.
 
 ## Gedächtnis, Gerüchte und Fahndung (Phase 4)
 
@@ -121,6 +144,18 @@ Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; al
 | `StarCafeGame.Notice` (Text) | kurze Meldung als Toast, z. B. wenn eine Fahndungsstufe überschritten wird |
 | `GameEventDef.LockedOutcomes` / `outcome.IsSecret` / `outcome.Requires` | Verborgene Ausgänge im `EventPanel`: gesperrte als „???“ mit `Requires.Hint`, freigeschaltete mit ★ und `Requires.Reason` als Tooltip |
 
+## Aktionsrad (ein HUD für alle Interaktionen)
+
+Alles, womit man etwas tun kann, zeigt **keine eigenen „[E] …“-Schilder** mehr. Steht der Wirt in der Nähe, schwebt über
+seinem Kopf ein kleines **E**-Abzeichen mit dem Namen; **E** öffnet das Rad mit allen Aktionen (Gast: Bestellung,
+Servieren, Plaudern, Tasche). Wählen mit Maus-Richtung, A/D oder 1–9, bestätigen mit E/Klick, Esc/Rechtsklick schließt.
+Aktionen mit Taste (Q = Tasche) gehen auch ohne Rad. Am Bildschirmrand rutscht das Rad ins Bild.
+
+**Neues Objekt anschließen:** `IWheelSource` umsetzen (`WheelNode`, `WheelTitle`, `CollectOptions(liste)`) und beim
+Betreten/Verlassen der Nähe `ActionWheel.Register(this)` / `ActionWheel.Unregister(this)` aufrufen (auch in `_ExitTree`).
+Eine Aktion ist eine `WheelOption` (`Label`, `Glyph`, `Run`, optional `Enabled` + `Reason`, `Hotkey` + `HotkeyLabel`).
+Für einfache Dinge reicht `Interactable` (Decks): der `Prompt` wird zu Titel und Aktion.
+Fenster, die das Rad sperren sollen, stehen in `ActionWheel.Blocked`.
 ## Bitte nicht umbenennen
 
 - Knoten, auf die Skripte per Pfad zeigen: `Player`, `Player/Camera2D`, `DialogueUI/NpcPortraitBig/Emotion`, `WorldSpots`, `GuestSeats`, `Events`, `WorldStage`, `Technikdeck`.

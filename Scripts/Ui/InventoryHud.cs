@@ -123,7 +123,8 @@ public partial class InventoryHud : CanvasLayer
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (DialogueController.IsOpen || EventPanel.IsOpen || BarCounterView.IsOpen || OrderPanel.IsOpen)
+		if (DialogueController.IsOpen || EventPanel.IsOpen || BarCounterView.IsOpen || OrderPanel.IsOpen
+			|| ActionWheel.IsOpen || GuestChatPanel.IsOpen || PickpocketHud.IsOpen)
 		{
 			return;
 		}

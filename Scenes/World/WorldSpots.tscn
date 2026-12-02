@@ -3,40 +3,40 @@
 [node name="WorldSpots" type="Node2D"]
 
 [node name="Tresen" type="Marker2D" parent="."]
-position = Vector2(700, 300)
+position = Vector2(700, 330)
 
 [node name="TresenRechts" type="Marker2D" parent="."]
-position = Vector2(1180, 300)
+position = Vector2(1150, 330)
 
 [node name="Tisch1" type="Marker2D" parent="."]
-position = Vector2(430, 480)
+position = Vector2(388, 520)
 
 [node name="Tisch2" type="Marker2D" parent="."]
-position = Vector2(930, 480)
+position = Vector2(905, 520)
 
 [node name="Tisch3" type="Marker2D" parent="."]
-position = Vector2(1270, 480)
+position = Vector2(1470, 520)
 
 [node name="Tisch4" type="Marker2D" parent="."]
-position = Vector2(930, 810)
+position = Vector2(905, 760)
 
 [node name="Sitzecke" type="Marker2D" parent="."]
-position = Vector2(350, 780)
+position = Vector2(1520, 420)
 
 [node name="Schleuse" type="Marker2D" parent="."]
-position = Vector2(1060, 1050)
+position = Vector2(300, 900)
 
 [node name="Kapitaensecke" type="Marker2D" parent="."]
-position = Vector2(1500, 660)
+position = Vector2(1700, 860)
 
 [node name="Technikecke" type="Marker2D" parent="."]
-position = Vector2(1700, 720)
+position = Vector2(1830, 880)
 
 [node name="Aufzug" type="Marker2D" parent="."]
-position = Vector2(1560, 980)
+position = Vector2(560, 250)
 
 [node name="Wand" type="Marker2D" parent="."]
-position = Vector2(620, 150)
+position = Vector2(1300, 230)
 
 [node name="Mitte" type="Marker2D" parent="."]
-position = Vector2(936, 640)
+position = Vector2(960, 860)
