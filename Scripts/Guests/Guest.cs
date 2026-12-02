@@ -176,6 +176,12 @@ public partial class Guest : Node2D, IWheelSource
 			return;
 		}
 		OrderPanel.ShowRating(this, result.Drink.DisplayName, result.Rating, result);
+		if (result.SteadyBonus > 0)
+		{
+			// Carried calmly all the way: a small extra tip.
+			InventoryHud.Toast($"Ruhige Hand  +{result.SteadyBonus} ₡", Holo.Accent);
+			BarSfx.Play(this, BarSfx.Kind.Clink, 0.35f, 1.4f);
+		}
 		_reaction = result.Rating.Band switch
 		{
 			"perfekt" => "♥",

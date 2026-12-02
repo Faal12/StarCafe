@@ -1,9 +1,9 @@
 # Minispiel-Sounds
 
-Klänge der Generator-Minispiele (Schaltkreis, Druckventil). Abgespielt über `Scripts/Minigames/MinigameSfx.cs`:
+Klänge der Minispiele (Schaltkreis, Druckventil, Taschendiebstahl). Abgespielt über `Scripts/Minigames/MinigameSfx.cs`:
 `MinigameSfx.Play(knoten, "rotate")` wählt zufällig eine Variante (`rotate.ogg`, `rotate2.ogg` …),
 `MinigameSfx.Loop(knoten, "hiss_loop")` spielt in Schleife (Lautstärke im Code regeln).
-Fehlt eine Datei, bleibt es still – das Spiel läuft weiter.
+Fehlt eine Datei, bleibt es still – das Spiel läuft weiter. Das Tablett nutzt die Bar-Klänge (`Assets/Audio/Bar/`).
 
 | Datei | Wann |
 |---|---|
@@ -14,22 +14,30 @@ Fehlt eine Datei, bleibt es still – das Spiel läuft weiter.
 | `hum_loop` | Generator brummt im Hintergrund (Schleife, leise) |
 | `surge` | Druckstoß trifft ein |
 | `burst` | Dampfstoß (über 100 bar) |
+| `pocket_rustle*` | Taschendiebstahl: Stoff raschelt, solange die Finger arbeiten |
+| `letgo` | Taschendiebstahl: Hand loslassen |
+| `coins` | Taschendiebstahl gelungen (Münzen) |
 
-Geprüft vor der Übernahme: Spitzenpegel um 0,9, keine Stille am Anfang, kurze Klänge unter 1 s, Schleifen 5 s.
+Geprüft vor der Übernahme: Lizenz, Spitzenpegel (keine übersteuerten Dateien), kaum Stille am Anfang, kurze Klänge unter 1 s,
+Schleifen 5 s.
 
 ## Quellen
 
-Alle Dateien sind **CC0 (Public Domain)** aus dem Paket [Sci-Fi Sounds 1.0 von Kenney](https://kenney.nl/assets/sci-fi-sounds)
-(Namensnennung nicht nötig, aber gern):
+Alle Dateien sind **CC0 (Public Domain)** von [Kenney](https://kenney.nl) (Namensnennung nicht nötig, aber gern):
 
-| Datei hier | Original |
-|---|---|
-| `rotate.ogg` | `impactMetal_000.ogg` |
-| `rotate2.ogg` | `impactMetal_002.ogg` |
-| `rotate3.ogg` | `impactMetal_004.ogg` |
-| `spark.ogg` | `explosionCrunch_000.ogg` |
-| `power.ogg` | `forceField_000.ogg` |
-| `hiss_loop.ogg` | `thrusterFire_000.ogg` |
-| `hum_loop.ogg` | `spaceEngineLow_000.ogg` |
-| `surge.ogg` | `lowFrequency_explosion_001.ogg` |
-| `burst.ogg` | `explosionCrunch_003.ogg` |
+| Datei hier | Original | Paket |
+|---|---|---|
+| `rotate.ogg` | `impactMetal_000.ogg` | [Sci-Fi Sounds 1.0](https://kenney.nl/assets/sci-fi-sounds) |
+| `rotate2.ogg` | `impactMetal_002.ogg` | Sci-Fi Sounds |
+| `rotate3.ogg` | `impactMetal_004.ogg` | Sci-Fi Sounds |
+| `spark.ogg` | `explosionCrunch_000.ogg` | Sci-Fi Sounds |
+| `power.ogg` | `forceField_000.ogg` | Sci-Fi Sounds |
+| `hiss_loop.ogg` | `thrusterFire_000.ogg` | Sci-Fi Sounds |
+| `hum_loop.ogg` | `spaceEngineLow_000.ogg` | Sci-Fi Sounds |
+| `surge.ogg` | `lowFrequency_explosion_001.ogg` | Sci-Fi Sounds |
+| `burst.ogg` | `explosionCrunch_003.ogg` | Sci-Fi Sounds |
+| `pocket_rustle.ogg` | `cloth1.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) |
+| `pocket_rustle2.ogg` | `cloth2.ogg` | RPG Audio |
+| `pocket_rustle3.ogg` | `cloth3.ogg` | RPG Audio |
+| `coins.ogg` | `handleCoins.ogg` | RPG Audio |
+| `letgo.ogg` | `beltHandle1.ogg` | RPG Audio |
