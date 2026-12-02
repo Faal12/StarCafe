@@ -78,7 +78,7 @@ public sealed class GuestModel
 /// <see cref="Rule"/> is the house rule the drink broke (then the rating has no tip), <see cref="Warnings"/> the warnings of this shift so far,
 /// <see cref="Fine"/> the fine that came with a third warning.
 /// </summary>
-public sealed record ServeResult(ItemStack Drink, DrinkRating Rating, HouseRule Rule = null, int Warnings = 0, int Fine = 0)
+public sealed record ServeResult(ItemStack Drink, DrinkRating Rating, HouseRule Rule = null, int Warnings = 0, int Fine = 0, int SteadyBonus = 0)
 {
 	public bool Served => Drink != null;
 }
@@ -297,6 +297,14 @@ public sealed class GuestSimulation
 			Stats.Tips += rating.Tip;
 		}
 
+		// Carried calmly (the tray never wobbled hard): a little extra.
+		int steady = broken == null && Tray.CarriedCalmly(drink) ? Tray.SteadyBonus : 0;
+		if (steady > 0)
+		{
+			PlayerState.AddCredits(steady, "Ruhige Hand – " + guest.DisplayName);
+			Stats.Tips += steady;
+		}
+
 		if (broken == null && EventLibrary.TryFaction(guest.Faction, out Faction faction))
 		{
 			if (rating.Score >= 90)
@@ -325,7 +333,7 @@ public sealed class GuestSimulation
 		PlayerState.Record("serviert", $"{drink.DisplayName} an {guest.DisplayName} serviert ({rating.Band}).", tags);
 		SetState(guest, GuestState.Drinking);
 		guest.DrinkingLeft = DrinkingTime;
-		return new ServeResult(drink, rating, broken, Stats.RuleBreaks, fine);
+		return new ServeResult(drink, rating, broken, Stats.RuleBreaks, fine, steady);
 	}
 
 	/// <summary>
