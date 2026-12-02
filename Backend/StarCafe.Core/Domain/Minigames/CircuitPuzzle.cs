@@ -170,12 +170,22 @@ public sealed class CircuitPuzzle
 		{
 			return null;
 		}
+		Cell? cell = NextWrongTile();
+		if (cell != null)
+		{
+			HintsUsed++;
+			TimeLeft = Math.Max(0, TimeLeft - HintCost);
+		}
+		return cell;
+	}
+
+	/// <summary>Like <see cref="Hint"/>, but free and not counted: for demos and automated tests only.</summary>
+	public Cell? NextWrongTile()
+	{
 		foreach (Cell cell in _path)
 		{
 			if (_mask[cell.X, cell.Y] != _solution[cell.X, cell.Y])
 			{
-				HintsUsed++;
-				TimeLeft = Math.Max(0, TimeLeft - HintCost);
 				return cell;
 			}
 		}
