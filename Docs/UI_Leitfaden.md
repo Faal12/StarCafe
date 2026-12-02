@@ -37,6 +37,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |
 | `EventPanel` | Ereignis als Gespräch (Chat, Ausgänge, Floki) | 30 |
+| `RadioGame` | Minispiel Funkpeilung: Funkgerät mit Peilschirm (Keule aus Pegel-Punkten), Frequenzskala mit Sendern, Oszilloskop, Pegel-Instrument, Knöpfe; Rauschen und Piepen im Code erzeugt (`RadioSound`). Das Gerät im Schankraum: `Scripts/World/ShipRadio.cs` | 32 |
 | `SealLockGame` | Minispiel Schlossknacken: Kupfer-Siegel mit Ringen und Lerchen-Wappen (selbst gezeichnet in `SealBoard._Draw`, Wappen aus `Geometry2D` in Ringstücke geschnitten) | 32 |
 | `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`; gemeinsamer Rahmen, Sterne, Schrauben, Blitze, Wackeln in `MinigameShell.cs`) | 32 |
 | `DeckManager` | Aufzug-Menü, Abblende beim Deckwechsel | 40 |

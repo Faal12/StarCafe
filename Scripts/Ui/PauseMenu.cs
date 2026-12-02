@@ -34,7 +34,7 @@ public partial class PauseMenu : CanvasLayer
 			GetViewport().SetInputAsHandled();
 		}
 		else if (!DialogueController.IsOpen && !EventPanel.IsOpen && !BarCounterView.IsOpen && !OrderPanel.IsOpen && !InventoryHud.IsPanelOpen
-			&& !CircuitGame.IsOpen && !PressureGame.IsOpen && !SealLockGame.IsOpen && !DeckManager.MenuOpen)
+			&& !CircuitGame.IsOpen && !PressureGame.IsOpen && !SealLockGame.IsOpen && !RadioGame.IsOpen && !DeckManager.MenuOpen)
 		{
 			Open();
 			GetViewport().SetInputAsHandled();
