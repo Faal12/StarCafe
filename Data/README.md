@@ -62,8 +62,11 @@ Code: `Scripts/Combat/Monsters.cs` (Werte wie Leben, Schaden, Geschwindigkeit st
 |---|---|---|
 | **Am Tresen** | Getränke mixen (Geschmacksachsen, Rezepte) | Bar |
 | **Tablett** | Getränke tragen, ohne zu verschütten | überall |
-| **Schaltkreis** | Leitungsstücke drehen (Links-/Rechtsklick), bis Strom vom Eingang zum Generator fließt. Rote Stücke sind kaputt, leiten nicht und **sprühen Funken**, wenn man Strom hineinleitet. Immer lösbar, 60 s | Generator |
-| **Druckventil** | Druck steigt ruckartig, **Druckstöße** werden angekündigt. Leertaste/Maus halten = Ventil auf. 7 s im (wandernden) grünen Bereich halten. Über 100 bar = Dampfstoß (Schaden, Fortschritt weg). 50 s | Generator |
+| **Schaltkreis** | Leitungsstücke drehen, bis Strom vom Eingang zum Generator fließt; der Strom läuft sichtbar Stück für Stück durch. Maus: Linksklick/Mausrad runter = drehen, Rechtsklick/Mausrad hoch = zurück. Tastatur: Pfeile/WASD wählen, E/Leertaste drehen, Q zurück. **H** = Tipp (markiert ein falsch gedrehtes Stück, kostet 8 s). Rote Stücke sind kaputt, leiten nicht und **sprühen Funken** (Schaden), wenn man Strom hineinleitet. Immer lösbar, 60 s, 1–3 Sterne nach Zügen, Funken und Tipps | Generator |
+| **Druckventil** | Manometer mit Nadel, wanderndem grünem Bereich und rotem Gefahrenbereich. Leertaste/Maus halten = das Handrad öffnet das Ventil (nicht sofort, es dreht sich erst auf), Dampf zischt ab. 7 s im grünen Bereich halten (Ring um das Manometer). Die gelbe Lampe blinkt vor einem **Druckstoß**. Über 100 bar = Dampfstoß (Schaden, ein Viertel Fortschritt weg). 50 s, 1–3 Sterne nach Zeit und Dampfstößen | Generator |
+
+Die Regeln beider Minispiele stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, mit Tests),
+die Fenster in `Scripts/Minigames/` zeichnen nur. Klänge: `Assets/Audio/Minigames/` (CC0, Kenney).
 
 Geplant: Taschendiebstahl, Schlossknacken (versiegelte Tür), Funkpeilung, Andocken.
 
@@ -85,3 +88,4 @@ Neue Aufgabentypen: Klasse wie `Scripts/Tasks/GeneratorTask.cs` anlegen und in `
 | `STARCAFE_OFFLINE=1` | Ereignisse im Offline-Modus (Schlüsselwörter statt KI) |
 | `STARCAFE_NO_EVENTS=1` | keine automatischen Ereignisse |
 | `STARCAFE_TEST_AUTOWIN=1` | Minispiele gelten nach 1,5 s als gewonnen (für automatische Tests) |
+| `STARCAFE_TEST_DEMO=1` | Minispiele spielen sich selbst vor (Schaltkreis Stück für Stück, Ventil wie ein geübter Spieler), für Bildschirmfotos |
