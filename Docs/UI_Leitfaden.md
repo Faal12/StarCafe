@@ -37,7 +37,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `BarCounterView` (`Scripts/Ui/BarCounter/`, Szene `Scenes/Ui/BarCounter.tscn`) | Ansicht hinter dem Tresen: Regale, Shaker, Werkzeuge, Zettel, Rezeptbuch – mit Physik in eigenem `SubViewport`; Holo-Anzeige, aufgeschlagenes Buch | 28 |
 | `OrderPanel` | Bestellung / Bewertung am Tisch | 28 |
 | `EventPanel` | Ereignis als Gespräch (Chat, Ausgänge, Floki) | 30 |
-| `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`) | 32 |
+| `CircuitGame` / `PressureGame` | Minispiele Schaltkreis / Druckventil (selbst gezeichnet in `CircuitBoard._Draw` / `PressureGauge._Draw`; gemeinsamer Rahmen, Sterne, Schrauben, Blitze, Wackeln in `MinigameShell.cs`) | 32 |
 | `DeckManager` | Aufzug-Menü, Abblende beim Deckwechsel | 40 |
 | `PauseMenu` | Pause | 100 |
 | `DialogueController` (Szene) | Gespräch mit Floki, Porträts | Szene `Tavern.tscn` → `DialogueUI` |
@@ -130,7 +130,8 @@ nur am Tresen bewegt man Dinge. Regeln, Zahlen und Texte kommen aus dem Backend;
 
 **Ton:** Jede Handlung hat ihr eigenes Geräusch (`BarSfx.Kind`: aufnehmen, abstellen, eingießen, Klirren, Schütteln, Zischen, Glocke, Ablehnen, Stempel, Papier, Umrühren). Liegt unter `Assets/Audio/Bar/`
 eine Datei mit dem passenden Namen (`pick.ogg`, `pour2.wav` … siehe README dort), wird sie benutzt (bei mehreren zufällig eine); sonst erzeugt `BarSfx.cs` das Geräusch im Code
-(Glas mit Obertönen, Eis als viele kleine Klicks, Flüssigkeit mit Blasen, Holz dumpf; rauschige Töne bewusst leise). Die Minispiele Schaltkreis und Druckventil nutzen dieselben Töne.
+(Glas mit Obertönen, Eis als viele kleine Klicks, Flüssigkeit mit Blasen, Holz dumpf; rauschige Töne bewusst leise). Die Minispiele Schaltkreis und Druckventil haben zusätzlich eigene Klänge (Metall-Klack beim Drehen, Funken, Zischen
+des Ventils, Brummen des Generators) in `Assets/Audio/Minigames/` (CC0 von Kenney, Quellen im README dort), abgespielt über `MinigameSfx`.
 
 ## Gedächtnis, Gerüchte und Fahndung (Phase 4)
 
