@@ -61,14 +61,15 @@ Code: `Scripts/Combat/Monsters.cs` (Werte wie Leben, Schaden, Geschwindigkeit st
 | Minispiel | Ablauf | Wo |
 |---|---|---|
 | **Am Tresen** | Getränke mixen (Geschmacksachsen, Rezepte) | Bar |
-| **Tablett** | Getränke tragen, ohne zu verschütten | überall |
+| **Tablett** | Getränke tragen: das Tablett mit einem Glas pro Getränk schwebt über dem Wirt, die Flüssigkeit schwappt wie an einer Feder. Losgehen, Anhalten, Abbiegen schubsen sie; im Takt hin und her schaukelt auf, gegen den Schwung beruhigt. Ein normaler Weg zum Tisch verschüttet nichts. Am Rand blinkt der Rand rot („!“) – kurz ruhig halten rettet das Getränk („Gerade noch!“), erst nach 0,3 s über dem Rand ist es weg (Pfütze). **Umschalt** = vorsichtig. Ruhig getragen gibt es beim Servieren **+1 ₡** („Ruhige Hand“) | überall |
+| **Taschendiebstahl** | Am Gast **Q** halten: die Hand geht in die Tasche. Der Kopf des Gastes dreht sich sichtbar, bevor er herschaut („?“) – dann loslassen. Misstrauen als Auge, das sich öffnet. Klänge: Stoff, Münzen | Gäste |
 | **Schaltkreis** | Leitungsstücke drehen, bis Strom vom Eingang zum Generator fließt; der Strom läuft sichtbar Stück für Stück durch. Maus: Linksklick/Mausrad runter = drehen, Rechtsklick/Mausrad hoch = zurück. Tastatur: Pfeile/WASD wählen, E/Leertaste drehen, Q zurück. **H** = Tipp (markiert ein falsch gedrehtes Stück, kostet 8 s). Rote Stücke sind kaputt, leiten nicht und **sprühen Funken** (Schaden), wenn man Strom hineinleitet. Immer lösbar, 60 s, 1–3 Sterne nach Zügen, Funken und Tipps | Generator |
 | **Druckventil** | Manometer mit Nadel, wanderndem grünem Bereich und rotem Gefahrenbereich. Leertaste/Maus halten = das Handrad öffnet das Ventil (nicht sofort, es dreht sich erst auf), Dampf zischt ab. 7 s im grünen Bereich halten (Ring um das Manometer). Die gelbe Lampe blinkt vor einem **Druckstoß**. Über 100 bar = Dampfstoß (Schaden, ein Viertel Fortschritt weg). 50 s, 1–3 Sterne nach Zeit und Dampfstößen | Generator |
 
 Die Regeln beider Minispiele stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, mit Tests),
 die Fenster in `Scripts/Minigames/` zeichnen nur. Klänge: `Assets/Audio/Minigames/` (CC0, Kenney).
 
-Geplant: Taschendiebstahl, Schlossknacken (versiegelte Tür), Funkpeilung, Andocken.
+Geplant: Schlossknacken (versiegelte Tür), Funkpeilung, Andocken.
 
 ## Aufgaben
 

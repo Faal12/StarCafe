@@ -69,7 +69,7 @@ theme = ExtResource("2_theme")
 [node name="Frame" type="PanelContainer" parent="Root"]
 layout_mode = 0
 offset_left = 366.0
-offset_top = 404.0
+offset_top = 300.0
 offset_right = 786.0
 offset_bottom = 556.0
 mouse_filter = 2
