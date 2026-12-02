@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using System.Linq;
+using StarCafe.Core.Domain.Minigames;
+using Xunit;
+
+/// <summary>Rules of the generator mini-games: circuit board and pressure valve.</summary>
+public class MinigameTests
+{
+	// ───────────── Schaltkreis ─────────────
+
+	/// <summary>Turns every tile of the laid path into place (what a perfect player does).</summary>
+	private static void SolveAlongPath(CircuitPuzzle puzzle)
+	{
+		foreach (Cell cell in puzzle.SolutionPath)
+		{
+			for (int i = 0; i < 4 && puzzle.Mask(cell.X, cell.Y) != puzzle.SolutionMask(cell.X, cell.Y); i++)
+			{
+				puzzle.Rotate(cell.X, cell.Y, clockwise: true);
+			}
+		}
+	}
+
+	[Fact]
+	public void EveryBoardStartsUnsolvedAndIsSolvable()
+	{
+		for (int seed = 1; seed <= 200; seed++)
+		{
+			CircuitPuzzle puzzle = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(seed));
+			Assert.False(puzzle.Solved);
+			Assert.True(puzzle.Par >= 3);
+			Assert.Equal(0, puzzle.Moves);
+			SolveAlongPath(puzzle);
+			Assert.True(puzzle.Solved, $"seed {seed}");
+		}
+	}
+
+	[Fact]
+	public void DamagedTilesAreOffThePathAndCannotTurn()
+	{
+		for (int seed = 1; seed <= 50; seed++)
+		{
+			CircuitPuzzle puzzle = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(seed));
+			HashSet<Cell> path = puzzle.SolutionPath.ToHashSet();
+			List<Cell> damaged = new List<Cell>();
+			for (int x = 0; x < puzzle.Cols; x++)
+			{
+				for (int y = 0; y < puzzle.Rows; y++)
+				{
+					if (puzzle.IsDamaged(x, y))
+					{
+						damaged.Add(new Cell(x, y));
+					}
+				}
+			}
+			Assert.Equal(3, damaged.Count);
+			foreach (Cell cell in damaged)
+			{
+				Assert.DoesNotContain(cell, path);
+				int before = puzzle.Mask(cell.X, cell.Y);
+				Assert.False(puzzle.Rotate(cell.X, cell.Y, true).Rotated);
+				Assert.Equal(before, puzzle.Mask(cell.X, cell.Y));
+			}
+		}
+	}
+
+	[Fact]
+	public void FourTurnsBringATileBack()
+	{
+		CircuitPuzzle puzzle = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(7));
+		Cell cell = puzzle.SolutionPath[1];
+		int before = puzzle.Mask(cell.X, cell.Y);
+		for (int i = 0; i < 4; i++)
+		{
+			puzzle.Rotate(cell.X, cell.Y, clockwise: true);
+		}
+		Assert.Equal(before, puzzle.Mask(cell.X, cell.Y));
+		puzzle.Rotate(cell.X, cell.Y, clockwise: true);
+		puzzle.Rotate(cell.X, cell.Y, clockwise: false);
+		Assert.Equal(before, puzzle.Mask(cell.X, cell.Y));
+		Assert.Equal(6, puzzle.Moves);
+	}
+
+	[Fact]
+	public void CurrentIntoADamagedTileSparks()
+	{
+		// Input → straight piece → damaged tile. Turning the straight piece away and back re-ignites the sparks.
+		int[,] masks = { { CircuitPuzzle.W | CircuitPuzzle.E }, { CircuitPuzzle.W | CircuitPuzzle.E } };
+		bool[,] damaged = { { false }, { true } };
+		CircuitPuzzle puzzle = CircuitPuzzle.FromLayout(masks, damaged, 0, 0);
+		Assert.Contains(new Cell(1, 0), puzzle.Sparking);
+		Assert.True(puzzle.IsPowered(0, 0));
+
+		CircuitMove away = puzzle.Rotate(0, 0, clockwise: true);
+		Assert.Equal(0, away.NewSparks);
+		Assert.Empty(puzzle.Sparking);
+		Assert.False(puzzle.IsPowered(0, 0));
+
+		CircuitMove back = puzzle.Rotate(0, 0, clockwise: false);
+		Assert.Equal(1, back.NewSparks);
+		Assert.Equal(1, puzzle.SparksHit);
+		Assert.False(puzzle.Solved);
+	}
+
+	[Fact]
+	public void PowerDepthFollowsTheCurrent()
+	{
+		int w = CircuitPuzzle.W, e = CircuitPuzzle.E;
+		int[,] masks = { { w | e }, { w | e }, { w | e } };
+		CircuitPuzzle puzzle = CircuitPuzzle.FromLayout(masks, new bool[3, 1], 0, 0);
+		Assert.True(puzzle.Solved);
+		Assert.Equal(0, puzzle.PowerDepth(0, 0));
+		Assert.Equal(1, puzzle.PowerDepth(1, 0));
+		Assert.Equal(2, puzzle.PowerDepth(2, 0));
+	}
+
+	[Fact]
+	public void HintPointsAtAWrongTileAndCostsTime()
+	{
+		CircuitPuzzle puzzle = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(11));
+		Cell? hint = puzzle.Hint();
+		Assert.NotNull(hint);
+		Assert.NotEqual(puzzle.SolutionMask(hint.Value.X, hint.Value.Y), puzzle.Mask(hint.Value.X, hint.Value.Y));
+		Assert.Equal(CircuitPuzzle.TimeLimit - CircuitPuzzle.HintCost, puzzle.TimeLeft, 3);
+		Assert.Equal(1, puzzle.HintsUsed);
+	}
+
+	[Fact]
+	public void StarsRewardFewClicksWithoutHints()
+	{
+		CircuitPuzzle perfect = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(3));
+		SolveAlongPath(perfect);
+		Assert.Equal(3, perfect.Stars);
+
+		CircuitPuzzle hinted = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(3));
+		hinted.Hint();
+		SolveAlongPath(hinted);
+		Assert.True(hinted.Stars <= 2);
+	}
+
+	[Fact]
+	public void TheClockRunsOutAndStopsTheBoard()
+	{
+		CircuitPuzzle puzzle = CircuitPuzzle.Generate(new InMemoryPlatform.SystemRandom(5));
+		Assert.False(puzzle.Tick(30));
+		Assert.True(puzzle.Tick(31));
+		Assert.True(puzzle.TimedOut);
+		Cell cell = puzzle.SolutionPath[0];
+		Assert.False(puzzle.Rotate(cell.X, cell.Y, true).Rotated);
+	}
+
+	// ───────────── Druckventil ─────────────
+
+	/// <summary>Runs the valve for at most the time limit with 60 steps per second.</summary>
+	private static List<(double Time, ValveEvent Events)> Run(PressureValve valve, System.Func<PressureValve, bool> hold)
+	{
+		List<(double, ValveEvent)> log = new List<(double, ValveEvent)>();
+		for (int i = 0; i < 60 * 60 && !valve.Done; i++)
+		{
+			ValveEvent events = valve.Update(1.0 / 60.0, hold(valve));
+			if (events != ValveEvent.None)
+			{
+				log.Add((valve.Clock, events));
+			}
+		}
+		return log;
+	}
+
+	[Fact]
+	public void SkilledOperatorStabilisesThePressure()
+	{
+		for (int seed = 1; seed <= 20; seed++)
+		{
+			PressureValve valve = new PressureValve(new InMemoryPlatform.SystemRandom(seed));
+			// Aim for the middle of the zone, open earlier when a surge is announced.
+			Run(valve, v => v.Pressure > v.Zone + PressureValve.ZoneSize * (v.SurgeWarning ? 0.2f : 0.5f));
+			Assert.True(valve.Won, $"seed {seed}");
+			Assert.Equal(0, valve.Bursts);
+			Assert.Equal(3, valve.Stars);
+		}
+	}
+
+	[Fact]
+	public void NeverOpeningEndsInASteamBurst()
+	{
+		PressureValve valve = new PressureValve(new InMemoryPlatform.SystemRandom(2));
+		List<(double Time, ValveEvent Events)> log = Run(valve, _ => false);
+		Assert.Contains(log, e => e.Events.HasFlag(ValveEvent.Burst));
+		Assert.False(valve.Won);
+		Assert.True(valve.Bursts >= 2);
+	}
+
+	[Fact]
+	public void AlwaysOpenNeverWins()
+	{
+		PressureValve valve = new PressureValve(new InMemoryPlatform.SystemRandom(4));
+		List<(double Time, ValveEvent Events)> log = Run(valve, _ => true);
+		Assert.False(valve.Won);
+		Assert.Equal(0f, valve.Pressure, 1);
+		Assert.True(log[^1].Events.HasFlag(ValveEvent.TimedOut));
+	}
+
+	[Fact]
+	public void SurgesAreAnnouncedBeforeTheyHit()
+	{
+		PressureValve valve = new PressureValve(new InMemoryPlatform.SystemRandom(9));
+		List<(double Time, ValveEvent Events)> log = Run(valve, v => v.Pressure > 70f);
+		List<double> warnings = log.Where(e => e.Events.HasFlag(ValveEvent.SurgeWarning)).Select(e => e.Time).ToList();
+		List<double> surges = log.Where(e => e.Events.HasFlag(ValveEvent.Surge)).Select(e => e.Time).ToList();
+		Assert.NotEmpty(surges);
+		foreach (double surge in surges)
+		{
+			double warning = warnings.Last(w => w < surge);
+			Assert.InRange(surge - warning, PressureValve.WarningTime - 0.05, PressureValve.WarningTime + 0.05);
+		}
+	}
+
+	[Fact]
+	public void TheValveOpensGradually()
+	{
+		PressureValve valve = new PressureValve(new InMemoryPlatform.SystemRandom(1));
+		ValveEvent first = valve.Update(0.05, holding: true);
+		Assert.True(first.HasFlag(ValveEvent.Opened));
+		Assert.InRange(valve.Opening, 0.3f, 0.4f);
+		valve.Update(0.2, holding: true);
+		Assert.Equal(1f, valve.Opening);
+		Assert.True(valve.Update(0.05, holding: false).HasFlag(ValveEvent.Closed));
+	}
+}
