@@ -424,6 +424,30 @@ public sealed class GuestSimulation
 		}
 	}
 
+	/// <summary>Loot stage: takes the thing at <paramref name="index"/> from the open pocket (costs its time).</summary>
+	public bool TakeFromPocket(PickpocketAttempt attempt, int index)
+	{
+		if (attempt == null)
+		{
+			return false;
+		}
+		bool took = Pickpocket.Take(attempt, index);
+		if (attempt.Result?.CaughtEvent != null)
+		{
+			_caught[attempt.Result.CaughtEvent] = attempt.Guest;
+		}
+		return took;
+	}
+
+	/// <summary>Loot stage: pulls the hand out with what was taken – the loot is paid out.</summary>
+	public void LeavePocket(PickpocketAttempt attempt)
+	{
+		if (attempt != null)
+		{
+			Pickpocket.Leave(attempt);
+		}
+	}
+
 	public void AbortPickpocket(PickpocketAttempt attempt)
 	{
 		if (attempt != null)

@@ -29,6 +29,16 @@ public class PickpocketTests
 		}
 	}
 
+	/// <summary>Gathers time only while the guest is calm (lets go when they turn), until the pocket is open.</summary>
+	private static void GatherCalmly(GuestSimulation simulation, PickpocketAttempt attempt, double until = PickpocketAttempt.MaxBank)
+	{
+		for (int i = 0; i < 600 && !attempt.Done && attempt.Stage == PickpocketStage.Gather; i++)
+		{
+			bool hold = attempt.Phase == PickpocketPhase.Calm && attempt.Bank < until;
+			simulation.UpdatePickpocket(attempt, 0.05, hold);
+		}
+	}
+
 	[Fact]
 	public void PatientThiefGetsTheLoot()
 	{
@@ -36,12 +46,27 @@ public class PickpocketTests
 		int creditsBefore = PlayerState.Credits;
 		PickpocketAttempt attempt = simulation.BeginPickpocket(guest, witnesses: 0, watchNearby: false);
 		Assert.NotNull(attempt);
+		Assert.NotEmpty(attempt.Pocket);
 
-		// Only reach in while the guest is calm, let go when they turn around.
-		Run(simulation, attempt, a => a.Phase == PickpocketPhase.Calm);
+		// Only reach in while the guest is calm, let go when they turn around: the pocket opens.
+		GatherCalmly(simulation, attempt);
+		Assert.Equal(PickpocketStage.Loot, attempt.Stage);
+		Assert.True(attempt.Bank >= PickpocketAttempt.MinBank - 0.2);
+
+		// Take the cheapest things while the time lasts comfortably, then leave.
+		foreach (int index in Enumerable.Range(0, attempt.Pocket.Count).OrderBy(i => attempt.Pocket[i].Cost))
+		{
+			if (attempt.Bank - attempt.Pocket[index].Cost > 0.4)
+			{
+				Assert.True(simulation.TakeFromPocket(attempt, index));
+			}
+		}
+		Assert.Contains(attempt.Pocket, s => s.Taken);
+		simulation.LeavePocket(attempt);
 
 		Assert.NotNull(attempt.Result);
 		Assert.True(attempt.Result.Success);
+		Assert.Equal(attempt.Pocket.Where(s => s.Taken).Sum(s => s.Credits), attempt.Result.Credits);
 		Assert.Equal(creditsBefore + attempt.Result.Credits, PlayerState.Credits);
 		Assert.True(guest.Robbed);
 		Assert.False(simulation.CanPickpocket(guest)); // once per guest
@@ -122,6 +147,90 @@ public class PickpocketTests
 		Assert.True(attempt.Done);
 		Assert.Null(attempt.Result);
 		Assert.True(simulation.CanPickpocket(guest)); // an aborted try costs nothing
+	}
+
+	[Fact]
+	public void LettingGoBeforeTheMarkKeepsThePocketClosed()
+	{
+		(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+		PickpocketAttempt attempt = simulation.BeginPickpocket(guest, 0, false);
+		simulation.UpdatePickpocket(attempt, 0.5, holding: true);
+		simulation.UpdatePickpocket(attempt, 0.05, holding: false);
+		Assert.Equal(PickpocketStage.Gather, attempt.Stage);
+		Assert.False(simulation.TakeFromPocket(attempt, 0)); // nothing to take yet
+		Assert.True(attempt.Bank > 0); // the time gathered so far stays
+	}
+
+	[Fact]
+	public void TakingTooMuchRunsOutOfTimeAndGetsYouCaught()
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+			PickpocketAttempt attempt = simulation.BeginPickpocket(guest, 0, false);
+			// Just past the mark, then grab everything.
+			GatherCalmly(simulation, attempt, until: PickpocketAttempt.MinBank + 0.1);
+			if (attempt.Stage != PickpocketStage.Loot || attempt.Pocket.Sum(s => s.Cost) <= attempt.Bank + 0.1)
+			{
+				continue; // a poor guest with almost nothing in the pocket
+			}
+			for (int s = 0; s < attempt.Pocket.Count && !attempt.Done; s++)
+			{
+				simulation.TakeFromPocket(attempt, s);
+			}
+			Assert.NotNull(attempt.Result);
+			Assert.False(attempt.Result.Success);
+			Assert.NotNull(attempt.Result.CaughtEvent);
+			Assert.True(guest.Suspicious);
+			return;
+		}
+		Assert.Fail("No guest with a full enough pocket in 30 tries.");
+	}
+
+	[Fact]
+	public void DawdlingInTheOpenPocketRunsOutOfTime()
+	{
+		(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+		PickpocketAttempt attempt = simulation.BeginPickpocket(guest, 0, false);
+		GatherCalmly(simulation, attempt);
+		Assert.Equal(PickpocketStage.Loot, attempt.Stage);
+		Run(simulation, attempt, _ => false); // just waits with the hand in the pocket
+		Assert.False(attempt.Result.Success);
+	}
+
+	[Fact]
+	public void LeavingEmptyHandedChangesNothing()
+	{
+		(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+		int credits = PlayerState.Credits;
+		PickpocketAttempt attempt = simulation.BeginPickpocket(guest, 0, false);
+		GatherCalmly(simulation, attempt);
+		simulation.LeavePocket(attempt);
+		Assert.True(attempt.Result.Success);
+		Assert.Equal(credits, PlayerState.Credits);
+		Assert.False(guest.Robbed);
+		Assert.True(simulation.CanPickpocket(guest));
+	}
+
+	[Fact]
+	public void HiddenPocketsAreRevealedOnlyByTakingThem()
+	{
+		for (int i = 0; i < 40; i++)
+		{
+			(GuestSimulation simulation, GuestModel guest) = SeatedGuest();
+			PickpocketAttempt attempt = simulation.BeginPickpocket(guest, 0, false);
+			int hidden = attempt.Pocket.ToList().FindIndex(s => s.Hidden);
+			if (hidden < 0)
+			{
+				continue;
+			}
+			GatherCalmly(simulation, attempt);
+			Assert.True(simulation.TakeFromPocket(attempt, hidden));
+			Assert.True(attempt.Pocket[hidden].Taken);
+			Assert.False(simulation.TakeFromPocket(attempt, hidden)); // only once
+			return;
+		}
+		Assert.Fail("No hidden pocket in 40 guests.");
 	}
 
 	[Fact]
