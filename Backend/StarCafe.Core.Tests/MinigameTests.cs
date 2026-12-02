@@ -148,6 +148,80 @@ public class MinigameTests
 		Assert.False(puzzle.Rotate(cell.X, cell.Y, true).Rotated);
 	}
 
+	// ───────────── Siegel-Schloss ─────────────
+
+	/// <summary>A perfect player: outermost ring first, always the shorter way.</summary>
+	private static void SolveSeal(SealLock seal)
+	{
+		for (int guard = 0; guard < 100 && !seal.Solved; guard++)
+		{
+			int ring = seal.NextRing();
+			int turn = seal.ShortestTurn(ring);
+			seal.Turn(ring, clockwise: turn > 0);
+		}
+	}
+
+	[Fact]
+	public void EverySealStartsLockedAndOpensInParMoves()
+	{
+		for (int seed = 1; seed <= 200; seed++)
+		{
+			SealLock seal = SealLock.Generate(new InMemoryPlatform.SystemRandom(seed));
+			Assert.False(seal.Solved);
+			Assert.True(seal.Par >= 4, $"seed {seed}");
+			SolveSeal(seal);
+			Assert.True(seal.Solved, $"seed {seed}");
+			Assert.Equal(seal.Par, seal.Moves);
+			Assert.Equal(3, seal.Stars);
+		}
+	}
+
+	[Fact]
+	public void RingsAreGearedTogether()
+	{
+		SealLock seal = SealLock.FromPositions(0, 0, 0, 3);
+		SealLockMove move = seal.Turn(0, clockwise: true);
+		Assert.True(move.Turned);
+		Assert.Equal(1, move.CoupledRing);
+		Assert.Equal(1, seal.Position(0));
+		Assert.Equal(SealLock.Steps - 1, seal.Position(1)); // the other way
+		Assert.Equal(0, seal.Position(2));                  // only the next ring moves
+
+		SealLockMove inner = seal.Turn(3, clockwise: true);
+		Assert.Equal(-1, inner.CoupledRing);                // the innermost ring turns alone
+		Assert.Equal(4, seal.Position(3));
+	}
+
+	[Fact]
+	public void AFullTurnBringsARingBackAndTheLockKnowsWhenItIsOpen()
+	{
+		SealLock seal = SealLock.FromPositions(0, 0, 1);
+		for (int i = 0; i < SealLock.Steps; i++)
+		{
+			seal.Turn(1, clockwise: true);
+			seal.Turn(1, clockwise: false);
+		}
+		Assert.Equal(1, seal.Position(2));
+		Assert.Equal(2, seal.NextRing());
+		SealLockMove last = seal.Turn(2, clockwise: false);
+		Assert.True(last.RingAligned);
+		Assert.True(last.Solved);
+		Assert.False(seal.Turn(0, true).Turned); // an open lock stays open
+	}
+
+	[Fact]
+	public void WanderingAroundCostsStars()
+	{
+		SealLock seal = SealLock.FromPositions(2, 0, 0, 0);
+		for (int i = 0; i < 6; i++)
+		{
+			seal.Turn(3, clockwise: true);
+		}
+		SolveSeal(seal);
+		Assert.True(seal.Solved);
+		Assert.True(seal.Stars < 3);
+	}
+
 	// ───────────── Druckventil ─────────────
 
 	/// <summary>Runs the valve for at most the time limit with 60 steps per second.</summary>
