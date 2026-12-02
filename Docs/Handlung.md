@@ -553,7 +553,7 @@ Alle Handlungen an Gästen (Bestellung, Servieren, Plaudern, Tasche) und an Orte
 **Aktionsrad** über dem Wirt.
 
 **Geplante nächste Phasen:**
-5. Die übrigen Minispiele: *Schlossknacken* (die versiegelte Tür), *Funkpeilung*, *Andocken*.
+5. Die übrigen Minispiele: ~~*Schlossknacken*~~ ✔ (Lerchen-Siegel an der versiegelten Tür: mit dem Siegel aus dem dritten Spant lässt sich die Tür öffnen; dahinter wartet der verschlüsselte Speicherkern für Akt III), *Funkpeilung*, *Andocken*.
 
 ---
 

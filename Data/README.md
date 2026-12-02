@@ -65,11 +65,12 @@ Code: `Scripts/Combat/Monsters.cs` (Werte wie Leben, Schaden, Geschwindigkeit st
 | **Taschendiebstahl** | Zifferblatt in zwei Stufen. **Zeit sammeln:** am Gast **Q** halten, der Ring füllt sich; der Kopf des Gastes dreht sich sichtbar, bevor er herschaut („?“) – dann loslassen. Hinter der Marke „ÖFFNEN“ loslassen öffnet die Tasche. **Tasche:** Kleingeld, Geldbeutel, Gegenstände, verdeckte Fächer „?“ liegen um den Ring; Zeigen zeigt die Kosten rot auf dem Ring, Klick oder **1–9** nimmt, **Q**/Esc/Mitte = Hand raus. Die Zeit läuft ab (schneller, wenn er herschaut) – Zeit aus = erwischt. Misstrauen als Auge. Klänge: Stoff, Münzen | Gäste |
 | **Schaltkreis** | Leitungsstücke drehen, bis Strom vom Eingang zum Generator fließt; der Strom läuft sichtbar Stück für Stück durch. Maus: Linksklick/Mausrad runter = drehen, Rechtsklick/Mausrad hoch = zurück. Tastatur: Pfeile/WASD wählen, E/Leertaste drehen, Q zurück. **H** = Tipp (markiert ein falsch gedrehtes Stück, kostet 8 s). Rote Stücke sind kaputt, leiten nicht und **sprühen Funken** (Schaden), wenn man Strom hineinleitet. Immer lösbar, 60 s, 1–3 Sterne nach Zügen, Funken und Tipps | Generator |
 | **Druckventil** | Manometer mit Nadel, wanderndem grünem Bereich und rotem Gefahrenbereich. Leertaste/Maus halten = das Handrad öffnet das Ventil (nicht sofort, es dreht sich erst auf), Dampf zischt ab. 7 s im grünen Bereich halten (Ring um das Manometer). Die gelbe Lampe blinkt vor einem **Druckstoß**. Über 100 bar = Dampfstoß (Schaden, ein Viertel Fortschritt weg). 50 s, 1–3 Sterne nach Zeit und Dampfstößen | Generator |
+| **Schlossknacken** | Vargas Lerchen-Siegel an der versiegelten Tür (Technikdeck), sobald das Siegel aus dem dritten Spant gefunden ist: vier Kupferringe mit Teilen des Lerchen-Wappens. Jeder Ring nimmt über ein Zahnrad den nächsten inneren in die Gegenrichtung mit, der innerste dreht allein – von außen nach innen lösen. Maus: Klick/Mausrad dreht den Ring unter dem Zeiger, Rechtsklick zurück; Tastatur: W/S wählen, A/D drehen; **H** = Hinweis (kostenlos). Kein Zeitdruck, 1–3 Sterne nach Zügen. Danach ist die Tür offen – dahinter der verschlüsselte Speicherkern | Technikdeck |
 
-Die Regeln beider Minispiele stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, mit Tests),
+Die Regeln der Generator-Minispiele und des Siegels stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, `SealLock`, mit Tests),
 die Fenster in `Scripts/Minigames/` zeichnen nur. Klänge: `Assets/Audio/Minigames/` (CC0, Kenney).
 
-Geplant: Schlossknacken (versiegelte Tür), Funkpeilung, Andocken.
+Geplant: Funkpeilung, Andocken.
 
 ## Aufgaben
 
@@ -89,4 +90,4 @@ Neue Aufgabentypen: Klasse wie `Scripts/Tasks/GeneratorTask.cs` anlegen und in `
 | `STARCAFE_OFFLINE=1` | Ereignisse im Offline-Modus (Schlüsselwörter statt KI) |
 | `STARCAFE_NO_EVENTS=1` | keine automatischen Ereignisse |
 | `STARCAFE_TEST_AUTOWIN=1` | Minispiele gelten nach 1,5 s als gewonnen (für automatische Tests) |
-| `STARCAFE_TEST_DEMO=1` | Minispiele spielen sich selbst vor (Schaltkreis Stück für Stück, Ventil wie ein geübter Spieler), für Bildschirmfotos |
+| `STARCAFE_TEST_DEMO=1` | Minispiele spielen sich selbst vor (Schaltkreis Stück für Stück, Ventil wie ein geübter Spieler, Siegel Ring für Ring), für Bildschirmfotos |
