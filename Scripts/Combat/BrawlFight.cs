@@ -68,7 +68,7 @@ public partial class BrawlFight : Node2D
 			return;
 		}
 		EventSpeaker speaker = _def.Speaker;
-		Vector2 at = player.GlobalPosition + new Vector2(player.GlobalPosition.X > 936f ? -120f : 120f, -10f);
+		Vector2 at = player.GlobalPosition + new Vector2(player.GlobalPosition.X > 960f ? -120f : 120f, -10f);
 		_main = Spawn(speaker.Name, speaker.Faction, speaker.Strength, ally: false, at);
 
 		// Friends of the same faction jump in: strong speakers have one, mercenaries always bring one more.
