@@ -118,7 +118,7 @@ public partial class ActionWheel : Node2D
 	/// <summary>Other windows are open, the game is paused or the lift is moving: no wheel.</summary>
 	private bool Blocked =>
 		GetTree().Paused || DialogueController.IsOpen || EventPanel.IsOpen || OrderPanel.IsOpen || BarCounterView.IsOpen
-		|| PickpocketHud.IsOpen || GuestChatPanel.IsOpen || CircuitGame.IsOpen || PressureGame.IsOpen || SealLockGame.IsOpen || RadioGame.IsOpen || DeckManager.IsTraveling || DeckManager.MenuOpen;
+		|| PickpocketHud.IsOpen || GuestChatPanel.IsOpen || CircuitGame.IsOpen || PressureGame.IsOpen || SealLockGame.IsOpen || RadioGame.IsOpen || DockingGame.IsOpen || DeckManager.IsTraveling || DeckManager.MenuOpen;
 
 	private IWheelSource Nearest()
 	{
