@@ -1,6 +1,6 @@
 # Minispiel-Sounds
 
-Klänge der Minispiele (Schaltkreis, Druckventil, Taschendiebstahl). Abgespielt über `Scripts/Minigames/MinigameSfx.cs`:
+Klänge der Minispiele (Schaltkreis, Druckventil, Taschendiebstahl, Schlossknacken, Andocken). Abgespielt über `Scripts/Minigames/MinigameSfx.cs`:
 `MinigameSfx.Play(knoten, "rotate")` wählt zufällig eine Variante (`rotate.ogg`, `rotate2.ogg` …),
 `MinigameSfx.Loop(knoten, "hiss_loop")` spielt in Schleife (Lautstärke im Code regeln).
 Fehlt eine Datei, bleibt es still – das Spiel läuft weiter. Das Tablett nutzt die Bar-Klänge (`Assets/Audio/Bar/`).
@@ -20,6 +20,11 @@ Fehlt eine Datei, bleibt es still – das Spiel läuft weiter. Das Tablett nutzt
 | `ring` | Schlossknacken: Ring knarzt beim Drehen |
 | `click` | Schlossknacken: Ring rastet ein |
 | `unlock` | Schlossknacken: das Siegel gibt nach |
+| `engine_loop` | Andocken: Triebwerk des anfliegenden Schiffs (Schleife, lauter und höher bei mehr Tempo) |
+| `thruster_loop` | Andocken: Manövrierdüsen zischen, solange gesteuert wird (Schleife) |
+| `bump` | Andocken: Abprall am Schleusenport (dumpfer Stoß) |
+| `clamp*` | Andocken: die Klammern schließen |
+| `docked` | Andocken: Druckausgleich, das Schiff liegt fest |
 
 Geprüft vor der Übernahme: Lizenz, Spitzenpegel (keine übersteuerten Dateien), kaum Stille am Anfang, kurze Klänge unter 1 s,
 Schleifen 5 s.
@@ -47,3 +52,9 @@ Alle Dateien sind **CC0 (Public Domain)** von [Kenney](https://kenney.nl) (Namen
 | `ring.ogg` | `creak3.ogg` | RPG Audio |
 | `click.ogg` | `metalClick.ogg` | RPG Audio |
 | `unlock.ogg` | `doorOpen_001.ogg` | Sci-Fi Sounds |
+| `engine_loop.ogg` | `spaceEngine_000.ogg` | Sci-Fi Sounds |
+| `thruster_loop.ogg` | `thrusterFire_002.ogg` | Sci-Fi Sounds |
+| `bump.ogg` | `lowFrequency_explosion_000.ogg` | Sci-Fi Sounds |
+| `clamp.ogg` | `doorClose_000.ogg` | Sci-Fi Sounds |
+| `clamp2.ogg` | `doorClose_002.ogg` | Sci-Fi Sounds |
+| `docked.ogg` | `forceField_002.ogg` | Sci-Fi Sounds |

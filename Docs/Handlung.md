@@ -553,7 +553,7 @@ Alle Handlungen an Gästen (Bestellung, Servieren, Plaudern, Tasche) und an Orte
 **Aktionsrad** über dem Wirt.
 
 **Geplante nächste Phasen:**
-5. Die übrigen Minispiele: ~~*Schlossknacken*~~ ✔ (Lerchen-Siegel an der versiegelten Tür: mit dem Siegel aus dem dritten Spant lässt sich die Tür öffnen; dahinter wartet der verschlüsselte Speicherkern für Akt III), ~~*Funkpeilung*~~ ✔ (Funkgerät hinter der Bar: Frequenz und Richtantenne – die erste Peilung zeigt, dass das Licht aus dem Frachtraum hinter der versiegelten Tür sendet), *Andocken*.
+5. Die übrigen Minispiele: ~~*Schlossknacken*~~ ✔ (Lerchen-Siegel an der versiegelten Tür: mit dem Siegel aus dem dritten Spant lässt sich die Tür öffnen; dahinter wartet der verschlüsselte Speicherkern für Akt III), ~~*Funkpeilung*~~ ✔ (Funkgerät hinter der Bar: Frequenz und Richtantenne – die erste Peilung zeigt, dass das Licht aus dem Frachtraum hinter der versiegelten Tür sendet), ~~*Andocken*~~ ✔ (Andockleitstand an der Schleuse: nimmt der Wirt den Konvoi der Weitwanderer auf, werden dessen drei Schiffe eingewiesen – Dank der Weitwanderer; „Anflug üben“ jederzeit).
 
 ---
 
