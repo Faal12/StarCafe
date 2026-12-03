@@ -197,6 +197,9 @@ public sealed class StarCafeGame
 
 	public const int DebtWeeksBeforeConsequences = Economy.DebtWeeksBeforeConsequences;
 
+	/// <summary>The cash book of the running shift so far (newest last).</summary>
+	public IReadOnlyList<LedgerEntry> Ledger => PlayerState.Ledger;
+
 	/// <summary>The cash book of the last shift, grouped, with the night delivery (shift-end screen).</summary>
 	public WeekReport LastWeekReport => Economy.LastReport;
 
