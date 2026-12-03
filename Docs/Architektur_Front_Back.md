@@ -216,7 +216,7 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 * `Voice`: `ITtsProvider` (mit `WavFile`), `TtsService`, `VoiceQueue`, `PiperTtsProvider`, `GeminiTtsProvider`, `ElevenLabsTtsProvider`
 * `Domain/Guests`: `GuestSimulation` (mit `GuestModel`, `ServeResult`): Ankunft, Geduld, Bestellung, Servieren, Bewertung, Trinkgeld, Ruf und Gedächtnis
 * `Domain/Bar`: zusätzlich `BarService` (Regeln der Tresen-Ansicht) und `Tray` (Regeln des Tablett-Minispiels: Schwappen als gedämpfte Feder, Moment zum Retten, Verschütten, Pfütze, Bonus „Ruhige Hand“ über `ServeResult.SteadyBonus`)
-* `Domain/Minigames`: `CircuitPuzzle` (Schaltkreis: Brett erzeugen, drehen, Stromfluss, Funken, Tipp, Sterne), `PressureValve` (Druckventil: Druck, Zone, Druckstöße, Handrad, Dampfstoß, Sterne) und `SealLock` (Schlossknacken: gekoppelte Ringe des Lerchen-Siegels, Par, Hinweis, Sterne). Die Fenster `Scripts/Minigames/CircuitGame`, `PressureGame` zeichnen nur und reichen Eingaben weiter.
+* `Domain/Minigames`: `CircuitPuzzle` (Schaltkreis: Brett erzeugen, drehen, Stromfluss, Funken, Tipp, Sterne), `PressureValve` (Druckventil: Druck, Zone, Druckstöße, Handrad, Dampfstoß, Sterne) und `SealLock` (Schlossknacken: gekoppelte Ringe des Lerchen-Siegels, Par, Hinweis, Sterne) und `RadioFix` (Funkpeilung: Frequenz, Richtantenne, Pegel, Peilung halten, Sender, Sterne). Die Fenster `Scripts/Minigames/CircuitGame`, `PressureGame` zeichnen nur und reichen Eingaben weiter.
 * `StarCafeGame`: die Fassade (siehe 5.2)
 * `Platform`: `IPlatform` (alle Schnittstellen), `GamePlatform`, `InMemoryPlatform`, `ConfigIo`
 

@@ -66,11 +66,12 @@ Code: `Scripts/Combat/Monsters.cs` (Werte wie Leben, Schaden, Geschwindigkeit st
 | **Schaltkreis** | Leitungsstücke drehen, bis Strom vom Eingang zum Generator fließt; der Strom läuft sichtbar Stück für Stück durch. Maus: Linksklick/Mausrad runter = drehen, Rechtsklick/Mausrad hoch = zurück. Tastatur: Pfeile/WASD wählen, E/Leertaste drehen, Q zurück. **H** = Tipp (markiert ein falsch gedrehtes Stück, kostet 8 s). Rote Stücke sind kaputt, leiten nicht und **sprühen Funken** (Schaden), wenn man Strom hineinleitet. Immer lösbar, 60 s, 1–3 Sterne nach Zügen, Funken und Tipps | Generator |
 | **Druckventil** | Manometer mit Nadel, wanderndem grünem Bereich und rotem Gefahrenbereich. Leertaste/Maus halten = das Handrad öffnet das Ventil (nicht sofort, es dreht sich erst auf), Dampf zischt ab. 7 s im grünen Bereich halten (Ring um das Manometer). Die gelbe Lampe blinkt vor einem **Druckstoß**. Über 100 bar = Dampfstoß (Schaden, ein Viertel Fortschritt weg). 50 s, 1–3 Sterne nach Zeit und Dampfstößen | Generator |
 | **Schlossknacken** | Vargas Lerchen-Siegel an der versiegelten Tür (Technikdeck), sobald das Siegel aus dem dritten Spant gefunden ist: vier Kupferringe mit Teilen des Lerchen-Wappens. Jeder Ring nimmt über ein Zahnrad den nächsten inneren in die Gegenrichtung mit, der innerste dreht allein – von außen nach innen lösen. Maus: Klick/Mausrad dreht den Ring unter dem Zeiger, Rechtsklick zurück; Tastatur: W/S wählen, A/D drehen; **H** = Hinweis (kostenlos). Kein Zeitdruck, 1–3 Sterne nach Zügen. Danach ist die Tür offen – dahinter der verschlüsselte Speicherkern | Technikdeck |
+| **Funkpeilung** | Am Funkgerät hinter der Bar (Aktionsrad „Das Licht peilen“): Frequenz abstimmen (**A/D**, Umschalt = fein, Mausrad oder Ziehen an Knopf/Skala), bis aus dem Rauschen der Rhythmus des Signals wird (Oszilloskop, Piepen); dann die Richtantenne drehen (**Q/E**, Klick in den Peilschirm), bis der Pegel im Grünen steht – der Peilschirm zeichnet eine Keule in Richtung Signal. **Leertaste** (oder PEILEN) halten hält die Peilung fest. Sender des Galaktischen Radios auf der Skala zur Orientierung. Kein Zeitdruck, 1–3 Sterne nach der Zeit. Die erste Peilung zeigt: das Licht sendet aus dem Frachtraum hinter der versiegelten Tür (Flag `licht_gepeilt`) | Schankraum |
 
-Die Regeln der Generator-Minispiele und des Siegels stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, `SealLock`, mit Tests),
+Die Regeln der Generator-Minispiele, des Siegels und der Peilung stehen im Backend (`Backend/StarCafe.Core/Domain/Minigames/`: `CircuitPuzzle`, `PressureValve`, `SealLock`, `RadioFix`, mit Tests),
 die Fenster in `Scripts/Minigames/` zeichnen nur. Klänge: `Assets/Audio/Minigames/` (CC0, Kenney).
 
-Geplant: Funkpeilung, Andocken.
+Geplant: Andocken.
 
 ## Aufgaben
 
@@ -90,4 +91,4 @@ Neue Aufgabentypen: Klasse wie `Scripts/Tasks/GeneratorTask.cs` anlegen und in `
 | `STARCAFE_OFFLINE=1` | Ereignisse im Offline-Modus (Schlüsselwörter statt KI) |
 | `STARCAFE_NO_EVENTS=1` | keine automatischen Ereignisse |
 | `STARCAFE_TEST_AUTOWIN=1` | Minispiele gelten nach 1,5 s als gewonnen (für automatische Tests) |
-| `STARCAFE_TEST_DEMO=1` | Minispiele spielen sich selbst vor (Schaltkreis Stück für Stück, Ventil wie ein geübter Spieler, Siegel Ring für Ring), für Bildschirmfotos |
+| `STARCAFE_TEST_DEMO=1` | Minispiele spielen sich selbst vor (Schaltkreis Stück für Stück, Ventil wie ein geübter Spieler, Siegel Ring für Ring, Funkgerät stimmt ab und peilt), für Bildschirmfotos |

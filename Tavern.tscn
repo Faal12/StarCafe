@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Scripts/World/WorldStage.cs" id="47_worldstage_script"]
 [ext_resource type="Script" path="res://Scripts/Guests/GuestDirector.cs" id="48_guests_script"]
 [ext_resource type="Script" path="res://Scripts/Bar/BarStation.cs" id="49_bar_script"]
+[ext_resource type="Script" path="res://Scripts/World/ShipRadio.cs" id="60_radio_script"]
 [ext_resource type="Script" path="res://Scripts/Bar/TrayBalance.cs" id="50_tray_script"]
 [ext_resource type="Script" path="res://Scripts/Decks/DeckManager.cs" id="54_decks_script"]
 [ext_resource type="Script" path="res://Scripts/Decks/WohnDeck.cs" id="55_wohndeck_script"]
@@ -63,6 +64,10 @@ script = ExtResource("48_guests_script")
 [node name="Bar" type="Node2D" parent="."]
 position = Vector2(860, 312)
 script = ExtResource("49_bar_script")
+
+[node name="Funk" type="Node2D" parent="."]
+position = Vector2(690, 300)
+script = ExtResource("60_radio_script")
 
 [node name="Tray" type="Node" parent="."]
 script = ExtResource("50_tray_script")
