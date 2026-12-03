@@ -12,7 +12,7 @@ public enum LedgerCategory
 	/// <summary>Tips and the calm-hand bonus.</summary>
 	Trinkgeld,
 
-	/// <summary>Bottles from the supplier.</summary>
+	/// <summary>Bottles bought from the traders.</summary>
 	Einkauf,
 
 	/// <summary>Docking fee, energy, upkeep of the upgrades.</summary>
@@ -78,8 +78,14 @@ public sealed class EconomySnapshot
 	/// <summary>Portions on the shelf per ingredient id.</summary>
 	public Dictionary<string, int> Stock { get; set; } = new Dictionary<string, int>();
 
-	/// <summary>Bottles ordered but not delivered yet, per ingredient id.</summary>
+	/// <summary>Old saves only (one supplier): bottles ordered per ingredient id. Now: <see cref="Shipments"/>.</summary>
 	public Dictionary<string, int> Pending { get; set; } = new Dictionary<string, int>();
+
+	/// <summary>Bottles ordered for the night delivery, per trader.</summary>
+	public List<Shipment> Shipments { get; set; } = new List<Shipment>();
+
+	/// <summary>Traders, supply and demand, running market effects (null in saves from before the market).</summary>
+	public MarketSnapshot Market { get; set; }
 
 	public List<string> Upgrades { get; set; } = new List<string>();
 
@@ -92,13 +98,17 @@ public sealed class WeekReport
 {
 	public static readonly WeekReport Empty = new WeekReport(new List<LedgerEntry>(), 0, 0, new List<string>());
 
-	public WeekReport(IReadOnlyList<LedgerEntry> lines, int balance, int debtWeeks, IReadOnlyList<string> deliveries)
+	public WeekReport(IReadOnlyList<LedgerEntry> lines, int balance, int debtWeeks, IReadOnlyList<string> deliveries, IReadOnlyList<string> market = null)
 	{
 		Lines = lines;
 		Balance = balance;
 		DebtWeeks = debtWeeks;
 		Deliveries = deliveries;
+		Market = market ?? new List<string>();
 	}
+
+	/// <summary>Market news of the new week: news, big price changes.</summary>
+	public IReadOnlyList<string> Market { get; }
 
 	public IReadOnlyList<LedgerEntry> Lines { get; }
 
@@ -108,7 +118,7 @@ public sealed class WeekReport
 	/// <summary>Weeks in a row in debt (0 = no debts).</summary>
 	public int DebtWeeks { get; }
 
-	/// <summary>What the supplier brought overnight ("3× Kaldor-Stout").</summary>
+	/// <summary>What the traders brought overnight ("3× Kaldor-Stout · Kontor …"), or what was seized.</summary>
 	public IReadOnlyList<string> Deliveries { get; }
 
 	public int Income => Lines.Where(l => l.Amount > 0).Sum(l => l.Amount);

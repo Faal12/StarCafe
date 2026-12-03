@@ -194,6 +194,7 @@ internal static class EventService
 				worldLines.Add(line);
 			}
 		}
+		worldLines.AddRange(Market.ApplyEventEffects(choice.Market, def.Title));
 		string floki = (!string.IsNullOrWhiteSpace(choice.Floki) && ShouldFlokiComment()) ? choice.Floki : null;
 		return new EventResolution(choice.Result, effects.Count > 0 ? string.Join("  ·  ", effects) : "Keine Auswirkungen auf das Ansehen.", floki, hasRadio, worldLines.Count > 0 ? string.Join("\n", worldLines) : null);
 	}

@@ -158,7 +158,7 @@ public sealed class StarCafeGame
 	/// <summary>Bought from the supplier and kept in portions (false for free things and items like Alienschleim).</summary>
 	public bool IsStocked(IngredientDef ingredient) => BarStock.IsStocked(ingredient);
 
-	/// <summary>Ingredients the supplier sells, in the order of the data file.</summary>
+	/// <summary>Ingredients bought on the market, in the order of the data file.</summary>
 	public IEnumerable<IngredientDef> StockedIngredients => BarStock.StockedIngredients;
 
 	/// <summary>Portions left on the shelf.</summary>
@@ -170,10 +170,57 @@ public sealed class StarCafeGame
 	/// <summary>How many more bottles may be ordered (shelf space).</summary>
 	public int FreeShelf(string ingredientId) => BarStock.FreeShelf(ingredientId);
 
-	public int BottlePrice(IngredientDef ingredient, bool express = false) => BarStock.BottlePrice(ingredient, express);
+	/// <summary>Everything on its way with the night delivery (good, bottles, trader).</summary>
+	public IReadOnlyList<Shipment> Shipments => BarStock.Shipments;
 
-	/// <summary>Orders bottles: normally with the night delivery, express on the shelf at once (+50 %). Paid now, never on credit.</summary>
-	public StockOrderResult OrderBottles(string ingredientId, int bottles, bool express) => BarStock.Order(ingredientId, bottles, express);
+	// ---- market: traders of the factions, supply and demand ----
+
+	/// <summary>All traders at the Kreuzweg (Data/Economy/traders.json).</summary>
+	public IReadOnlyList<TraderDef> Traders => Market.Traders;
+
+	public TraderDef Trader(string id) => Market.Trader(id);
+
+	/// <summary>A trader with standing, loyalty, presence and why he does not sell (if so).</summary>
+	public TraderStatus TraderStatus(string traderId) => Market.Status(traderId);
+
+	/// <summary>Price of a bottle at a trader, with every factor that makes it (null if he does not sell it).</summary>
+	public PriceQuote Quote(string traderId, string ingredientId, bool express = false) => Market.Quote(traderId, ingredientId, express);
+
+	/// <summary>All offers for a good, those the Wirt can take first, then by price.</summary>
+	public IReadOnlyList<PriceQuote> QuotesFor(string ingredientId, bool express = false) => Market.QuotesFor(ingredientId, express);
+
+	/// <summary>The cheapest offer that can be taken now, or null.</summary>
+	public PriceQuote BestQuote(string ingredientId, bool express = false) => Market.Best(ingredientId, express);
+
+	/// <summary>Supply, demand, price level and price history of a good.</summary>
+	public MarketGood MarketGood(string ingredientId) => Market.Good(ingredientId);
+
+	/// <summary>Running market effects (decisions and news), newest first.</summary>
+	public IReadOnlyList<ActiveMarketEffect> MarketEffects => Market.Effects;
+
+	/// <summary>Weeks a running effect still lasts.</summary>
+	public int MarketWeeksLeft(ActiveMarketEffect effect) => Market.WeeksLeft(effect);
+
+	/// <summary>News of the last week change (for the ticker).</summary>
+	public IReadOnlyList<string> MarketNews => Market.News;
+
+	/// <summary>Chance that contraband in the night delivery is seized right now.</summary>
+	public double SeizeChance => Market.SeizeChance;
+
+	/// <summary>Buys bottles at a trader: night delivery, or express where offered. Paid now, never on credit.</summary>
+	public StockOrderResult BuyBottles(string traderId, string ingredientId, int bottles, bool express) => Market.Order(traderId, ingredientId, bottles, express);
+
+	/// <summary>Price of a bottle at the cheapest trader who sells it now (0 if nobody does).</summary>
+	public int BottlePrice(IngredientDef ingredient, bool express = false) => Market.Best(ingredient?.Id, express)?.Price ?? 0;
+
+	/// <summary>Quick reorder: buys at the cheapest trader who sells it now.</summary>
+	public StockOrderResult OrderBottles(string ingredientId, int bottles, bool express)
+	{
+		PriceQuote best = Market.Best(ingredientId, express);
+		return best == null
+			? new StockOrderResult(false, express ? "Gerade liefert niemand per Express." : "Gerade verkauft dir niemand diese Ware.", 0)
+			: Market.Order(best.Trader.Id, ingredientId, bottles, express);
+	}
 
 	/// <summary>All upgrades for the tavern (Data/Economy/upgrades.json).</summary>
 	public IReadOnlyList<UpgradeDef> Upgrades => TavernUpgrades.All;
@@ -203,7 +250,7 @@ public sealed class StarCafeGame
 	/// <summary>The cash book of the last shift, grouped, with the night delivery (shift-end screen).</summary>
 	public WeekReport LastWeekReport => Economy.LastReport;
 
-	/// <summary>Bottles, orders or upgrades changed.</summary>
+	/// <summary>Bottles, orders, upgrades or the market changed.</summary>
 	public event Action EconomyChanged
 	{
 		add => Economy.Changed += value;

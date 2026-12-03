@@ -6,8 +6,8 @@ namespace StarCafe.Core.Domain.Money;
 
 /// <summary>
 /// The bottles behind the bar. Every bought ingredient (price &gt; 0, no stock item like Alienschleim) is kept in portions;
-/// mixing uses them up. New bottles come from the supplier: normally with the night delivery at the end of the shift,
-/// as express right away for a surcharge. Free things (Eiswasser) never run out.
+/// mixing uses them up. New bottles are bought on the <see cref="Market"/> and come with the night delivery
+/// (or as express right away). Free things (Eiswasser) never run out.
 /// </summary>
 internal static class BarStock
 {
@@ -19,15 +19,12 @@ internal static class BarStock
 	/// <summary>Shelf space per ingredient (bottles on the shelf plus those ordered).</summary>
 	public const int MaxBottles = 6;
 
-	/// <summary>Express costs half as much again.</summary>
-	public const double ExpressSurcharge = 0.5;
-
 	/// <summary>A bottle counts as "running low" with this many portions or fewer left.</summary>
 	public const int LowPortions = 3;
 
 	private static readonly Dictionary<string, int> _portions = new Dictionary<string, int>();
 
-	private static readonly Dictionary<string, int> _pending = new Dictionary<string, int>();
+	private static readonly List<Shipment> _shipments = new List<Shipment>();
 
 	static BarStock()
 	{
@@ -35,7 +32,7 @@ internal static class BarStock
 		Reset();
 	}
 
-	/// <summary>Kept in portions (bought from the supplier)?</summary>
+	/// <summary>Kept in portions (bought on the market)?</summary>
 	public static bool IsStocked(IngredientDef ingredient) =>
 		ingredient != null && ingredient.Price > 0 && string.IsNullOrEmpty(ingredient.RequiresItem);
 
@@ -43,62 +40,17 @@ internal static class BarStock
 
 	public static int Portions(string ingredientId) => _portions.TryGetValue(ingredientId ?? "", out int n) ? n : 0;
 
-	public static int PendingBottles(string ingredientId) => _pending.TryGetValue(ingredientId ?? "", out int n) ? n : 0;
+	/// <summary>Bottles ordered for the coming night (from all traders).</summary>
+	public static int PendingBottles(string ingredientId) => _shipments.Where(s => s.Ingredient == ingredientId).Sum(s => s.Bottles);
+
+	/// <summary>Everything on its way to the tavern.</summary>
+	public static IReadOnlyList<Shipment> Shipments => _shipments;
 
 	/// <summary>How many more bottles fit on the shelf (a started bottle counts as a whole one).</summary>
 	public static int FreeShelf(string ingredientId)
 	{
 		int onShelf = (Portions(ingredientId) + PortionsPerBottle - 1) / PortionsPerBottle;
 		return Math.Max(0, MaxBottles - onShelf - PendingBottles(ingredientId));
-	}
-
-	/// <summary>Price of one bottle (portion price × portions, minus the cold-store discount; express +50 %).</summary>
-	public static int BottlePrice(IngredientDef ingredient, bool express = false)
-	{
-		if (!IsStocked(ingredient))
-		{
-			return 0;
-		}
-		double price = ingredient.Price * PortionsPerBottle * (1.0 - TavernUpgrades.Bonus(UpgradeDef.EffectSupplier));
-		if (express)
-		{
-			price *= 1.0 + ExpressSurcharge;
-		}
-		return Math.Max(1, (int)Math.Round(price, MidpointRounding.AwayFromZero));
-	}
-
-	/// <summary>Orders bottles. Paid at once (no buying on credit); express bottles are on the shelf right away.</summary>
-	public static StockOrderResult Order(string ingredientId, int bottles, bool express)
-	{
-		IngredientDef ingredient = BarLibrary.Ingredient(ingredientId);
-		if (!IsStocked(ingredient))
-		{
-			return new StockOrderResult(false, "Das führt der Lieferant nicht.", 0);
-		}
-		if (bottles <= 0)
-		{
-			return new StockOrderResult(false, "Wie viele Flaschen?", 0);
-		}
-		if (bottles > FreeShelf(ingredientId))
-		{
-			return new StockOrderResult(false, $"Kein Platz im Regal: höchstens {MaxBottles} Flaschen {ingredient.Name}.", 0);
-		}
-		int cost = BottlePrice(ingredient, express) * bottles;
-		string what = bottles == 1 ? "1 Flasche " + ingredient.Name : $"{bottles} Flaschen {ingredient.Name}";
-		if (!PlayerState.TrySpend(cost, (express ? "Expresslieferung: " : "Bestellung: ") + what, LedgerCategory.Einkauf))
-		{
-			return new StockOrderResult(false, $"Zu wenig Credits (₡{cost} nötig). Der Lieferant gibt keinen Kredit.", 0);
-		}
-		if (express)
-		{
-			Add(_portions, ingredientId, bottles * PortionsPerBottle);
-		}
-		else
-		{
-			Add(_pending, ingredientId, bottles);
-		}
-		Economy.RaiseChanged();
-		return new StockOrderResult(true, express ? what + " – per Express schon im Regal." : what + " – kommt mit der Nachtlieferung.", cost);
 	}
 
 	/// <summary>Uses one portion when a drink is finished. False if there was none.</summary>
@@ -113,31 +65,35 @@ internal static class BarStock
 		return true;
 	}
 
-	/// <summary>The night delivery: ordered bottles go on the shelf. Returns lines like "2× Kaldor-Stout".</summary>
-	public static List<string> Deliver()
+	public static void AddPortions(string ingredientId, int portions)
 	{
-		List<string> lines = new List<string>();
-		foreach ((string id, int bottles) in _pending.ToList())
+		_portions[ingredientId] = Portions(ingredientId) + portions;
+	}
+
+	/// <summary>Bottles for the night delivery (same trader and good add up).</summary>
+	public static void Ship(string ingredientId, int bottles, string traderId)
+	{
+		Shipment same = _shipments.FirstOrDefault(s => s.Ingredient == ingredientId && s.Trader == traderId);
+		if (same != null)
 		{
-			if (bottles <= 0)
-			{
-				continue;
-			}
-			Add(_portions, id, bottles * PortionsPerBottle);
-			lines.Add($"{bottles}× {BarLibrary.Ingredient(id)?.Name ?? id}");
+			same.Bottles += bottles;
+			return;
 		}
-		_pending.Clear();
-		if (lines.Count > 0)
-		{
-			Economy.RaiseChanged();
-		}
-		return lines;
+		_shipments.Add(new Shipment { Ingredient = ingredientId, Bottles = bottles, Trader = traderId });
+	}
+
+	/// <summary>All shipments of the night (the list is empty afterwards).</summary>
+	public static List<Shipment> TakeShipments()
+	{
+		List<Shipment> all = _shipments.Where(s => s.Bottles > 0).ToList();
+		_shipments.Clear();
+		return all;
 	}
 
 	public static void Reset()
 	{
 		_portions.Clear();
-		_pending.Clear();
+		_shipments.Clear();
 		foreach (IngredientDef ingredient in StockedIngredients)
 		{
 			_portions[ingredient.Id] = StartBottles * PortionsPerBottle;
@@ -147,26 +103,30 @@ internal static class BarStock
 	public static void Export(EconomySnapshot snapshot)
 	{
 		snapshot.Stock = new Dictionary<string, int>(_portions);
-		snapshot.Pending = new Dictionary<string, int>(_pending);
+		snapshot.Shipments = _shipments.Select(s => new Shipment { Ingredient = s.Ingredient, Bottles = s.Bottles, Trader = s.Trader }).ToList();
+		snapshot.Pending = new Dictionary<string, int>();
 	}
 
 	public static void Import(EconomySnapshot snapshot)
 	{
 		_portions.Clear();
-		_pending.Clear();
+		_shipments.Clear();
 		foreach (IngredientDef ingredient in StockedIngredients)
 		{
 			// Bottles that came into the game after the save start at nothing – they can be ordered.
 			_portions[ingredient.Id] = snapshot.Stock != null && snapshot.Stock.TryGetValue(ingredient.Id, out int n) ? Math.Max(0, n) : 0;
+			// Saves from before the market: one supplier, no trader.
 			if (snapshot.Pending != null && snapshot.Pending.TryGetValue(ingredient.Id, out int p) && p > 0)
 			{
-				_pending[ingredient.Id] = p;
+				Ship(ingredient.Id, p, "");
 			}
 		}
-	}
-
-	private static void Add(Dictionary<string, int> map, string id, int amount)
-	{
-		map[id] = (map.TryGetValue(id, out int n) ? n : 0) + amount;
+		foreach (Shipment shipment in snapshot.Shipments ?? new List<Shipment>())
+		{
+			if (shipment != null && shipment.Bottles > 0 && IsStocked(BarLibrary.Ingredient(shipment.Ingredient)))
+			{
+				Ship(shipment.Ingredient, shipment.Bottles, shipment.Trader ?? "");
+			}
+		}
 	}
 }

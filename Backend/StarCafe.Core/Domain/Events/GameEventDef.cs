@@ -206,6 +206,12 @@ public sealed class EventOutcomeDef
 	/// <summary>What changes in the tavern afterwards: objects, characters, animations, story flags.</summary>
 	public List<WorldEffectDef> World { get; set; } = new List<WorldEffectDef>();
 
+	/// <summary>
+	/// What the decision does to the market for some weeks: cheaper or dearer traders, embargos, scarce goods
+	/// (see Data/Economy/README.md, "market" in events).
+	/// </summary>
+	public List<MarketEffectDef> Market { get; set; } = new List<MarketEffectDef>();
+
 	/// <summary>Optional task the player has to do after this outcome (e.g. repair the generator).</summary>
 	public EventTaskDef Task { get; set; }
 
