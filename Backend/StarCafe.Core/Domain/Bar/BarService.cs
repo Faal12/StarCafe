@@ -11,19 +11,26 @@ public sealed record MixResult(bool Ok, string Message, ItemStack Drink, RecipeD
 /// </summary>
 public static class BarService
 {
-	/// <summary>How many more portions of this ingredient may go into the mix (stock items like Alienschleim are limited).</summary>
+	/// <summary>
+	/// How many more portions of this ingredient may go into the mix: the bottles on the shelf (<see cref="BarStock"/>),
+	/// items like Alienschleim from the inventory; free things (Eiswasser) never run out.
+	/// </summary>
 	public static int Available(IngredientDef ingredient, DrinkMixer mixer)
 	{
 		if (ingredient == null)
 		{
 			return 0;
 		}
-		if (string.IsNullOrEmpty(ingredient.RequiresItem))
-		{
-			return int.MaxValue;
-		}
 		int used = mixer?.Ingredients.Count(i => i == ingredient.Id) ?? 0;
-		return PlayerState.Inventory.Count(ingredient.RequiresItem) - used;
+		if (!string.IsNullOrEmpty(ingredient.RequiresItem))
+		{
+			return PlayerState.Inventory.Count(ingredient.RequiresItem) - used;
+		}
+		if (BarStock.IsStocked(ingredient))
+		{
+			return BarStock.Portions(ingredient.Id) - used;
+		}
+		return int.MaxValue;
 	}
 
 	/// <summary>Adds one portion. False with a reason when the shaker is full or the stock is empty.</summary>
@@ -43,7 +50,9 @@ public static class BarService
 		}
 		if (Available(ingredient, mixer) <= 0)
 		{
-			reason = ingredient.Name + " ist leer.";
+			reason = BarStock.IsStocked(ingredient)
+				? $"Die Flasche {ingredient.Name} ist leer – am Lieferterminal nachbestellen."
+				: ingredient.Name + " ist leer.";
 			return false;
 		}
 		mixer.Add(ingredientId);
@@ -60,7 +69,7 @@ public static class BarService
 	}
 
 	/// <summary>
-	/// Finishes the mix: uses up stock items, pays ingredient costs (economy placeholder), learns a new recipe,
+	/// Finishes the mix: uses up portions from the bottles and stock items, learns a new recipe,
 	/// puts the drink on the tray (inventory) for <paramref name="order"/> (may be null) and empties the mixer.
 	/// </summary>
 	public static MixResult Finish(DrinkMixer mixer, GuestOrder order)
@@ -84,11 +93,14 @@ public static class BarService
 			{
 				PlayerState.Inventory.TryRemove(ingredient.RequiresItem);
 			}
-			int cost = Economy.IngredientCost(ingredient);
-			if (cost > 0)
+			else if (BarStock.IsStocked(ingredient))
 			{
-				PlayerState.AddCredits(-cost, "Einkauf: " + ingredient.Name);
+				BarStock.Take(id); // the bottles were bought at the supplier: mixing costs nothing more
 			}
+		}
+		if (mixer.Ingredients.Any(id => BarStock.IsStocked(BarLibrary.Ingredient(id))))
+		{
+			Economy.RaiseChanged();
 		}
 		RecipeDef recipe = mixer.Recipe;
 		bool isNew = recipe != null && PlayerState.LearnRecipe(recipe);

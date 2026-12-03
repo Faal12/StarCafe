@@ -31,6 +31,9 @@ public sealed class LedgerEntry
 	public string Text { get; set; } = "";
 
 	public int Amount { get; set; }
+
+	/// <summary>Group in the week report.</summary>
+	public LedgerCategory Category { get; set; } = LedgerCategory.Sonstiges;
 }
 
 public sealed class PlayerSnapshot
@@ -78,19 +81,20 @@ internal static class PlayerState
 		Reset();
 	}
 
-	public static void AddCredits(int amount, string reason)
+	/// <summary>Books money in or out. Costs that must be paid (fees, fines) may take the credits below zero: that is debt (see Economy).</summary>
+	public static void AddCredits(int amount, string reason, LedgerCategory category = LedgerCategory.Sonstiges)
 	{
 		if (amount == 0)
 		{
 			return;
 		}
-		Credits = Math.Max(0, Credits + amount);
-		_ledger.Add(new LedgerEntry { Text = reason, Amount = amount });
+		Credits += amount;
+		_ledger.Add(new LedgerEntry { Text = reason, Amount = amount, Category = category });
 		CreditsChanged?.Invoke(amount, reason);
 	}
 
-	/// <summary>Pays if possible. False if the player cannot afford it.</summary>
-	public static bool TrySpend(int amount, string reason)
+	/// <summary>Pays if possible. False if the player cannot afford it (nothing is bought on credit).</summary>
+	public static bool TrySpend(int amount, string reason, LedgerCategory category = LedgerCategory.Sonstiges)
 	{
 		if (amount <= 0)
 		{
@@ -100,7 +104,7 @@ internal static class PlayerState
 		{
 			return false;
 		}
-		AddCredits(-amount, reason);
+		AddCredits(-amount, reason, category);
 		return true;
 	}
 
@@ -184,7 +188,7 @@ internal static class PlayerState
 			Reset();
 			return;
 		}
-		Credits = Math.Max(0, snapshot.Credits);
+		Credits = snapshot.Credits; // may be negative: debts are kept
 		Inventory.Import(snapshot.Inventory);
 		_recipes.Clear();
 		foreach (string id in snapshot.Recipes ?? new List<string>())

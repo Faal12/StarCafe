@@ -161,6 +161,9 @@ public sealed class BarShiftStats
 
 	public int Tips { get; internal set; }
 
+	/// <summary>What the guests paid for their drinks.</summary>
+	public int Sales { get; internal set; }
+
 	/// <summary>Fines paid because of rule breaks.</summary>
 	public int Fines { get; internal set; }
 
@@ -173,6 +176,6 @@ public sealed class BarShiftStats
 
 	internal void Reset()
 	{
-		Served = Perfect = Bad = RuleBreaks = RefusedRight = RefusedWrong = Left = Tips = Fines = 0;
+		Served = Perfect = Bad = RuleBreaks = RefusedRight = RefusedWrong = Left = Tips = Sales = Fines = 0;
 	}
 }

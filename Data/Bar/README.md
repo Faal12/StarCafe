@@ -25,7 +25,8 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
    Getränk weg, Pfütze für eine Woche auf dem Boden, Floki lästert, die Tat wird gemerkt.
 5. Beim Gast **E** = servieren. Serviert wird das **ausgewählte** Getränk der Schnellleiste,
    sonst eins, das für diesen Gast gemixt wurde, sonst irgendeins.
-   **Bewertung** (0–3 Sterne) → **Trinkgeld** (₡), bei begeisterten/enttäuschten Gästen ±1 Ansehen bei ihrer Fraktion.
+   Der Gast **bezahlt** den Rezeptpreis (Eigenkreation ₡6, schlechtes Getränk die Hälfte, Verstoß gegen die Hausordnung nichts).
+   **Bewertung** (0–3 Sterne) → **Trinkgeld** (₡) obendrauf, bei begeisterten/enttäuschten Gästen ±1 Ansehen bei ihrer Fraktion.
 6. Wer zu lange wartet, geht verärgert (−1 Ansehen). Am Schichtende gehen alle; die **Kasse** steht auf dem Schichtende-Bildschirm.
 
 **Steuerung:** WASD laufen · Umschalt vorsichtig · E benutzen/reden · 1–8 / Mausrad Schnellleiste · Tab Inventar (Ziehen = umsortieren) · Esc schließen.
@@ -40,7 +41,7 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
 | `waerme`, `suesse`, `staerke` | Beitrag zum Geschmack (darf negativ sein, z. B. Kupferbitter −1 Süße) |
 | `alcohol` | alkoholisch? (Bestellungen „ohne Alkohol“) |
 | `color` | Farbe des Platzhalter-Symbols |
-| `price` | Einkaufspreis – **Platzhalter**, noch nicht berechnet (siehe Wirtschaft) |
+| `price` | Einkaufspreis pro Portion; eine Flasche beim Lieferanten = 8 Portionen. `0` = kostenlos, geht nie aus (Eiswasser) |
 | `requiresItem` | Zutat ist begrenzt: jede Verwendung verbraucht diesen Gegenstand aus dem Inventar (z. B. Alienschleim) |
 
 ### `recipes.json` – Zubereitung & Rezepte
@@ -53,7 +54,7 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
 |---|---|
 | `ingredients` | 1–4 Zutaten-IDs |
 | `method` | Methoden-ID |
-| `price` | Grundpreis → bestimmt das Trinkgeld |
+| `price` | Verkaufspreis – das bezahlt der Gast; das Trinkgeld hängt davon ab (perfekt 30 % + 1, gut 15 %) |
 | `effects` | Wirkung für spätere Systeme: `wahrheit` (Figuren reden mehr), `beruhigend`, `heilung` (Kampf), `mutig` |
 
 Geschmack eines Getränks = Summe der Zutaten + Methode, jede Achse 0–9.
@@ -79,8 +80,7 @@ Jede Handlung landet als **Tat** im Spielstand – mit Schlagwörtern:
 `serviert` (Gast, Spezies, Fraktion, Rezept, Bewertung, Wirkung), `bestellung_aufgenommen`,
 `warten_lassen`, `verschuettet`. Später können Ereignisse und Figuren darauf reagieren.
 
-## Wirtschaft – noch Platzhalter
+## Wirtschaft
 
-In `Scripts/Core/Economy.cs` sind alle künftigen Geldflüsse schon vorbereitet, aber ausgeschaltet:
-Zutaten-Einkauf (`price`), Reparaturen, Bestechung, Strafen, Liegegebühr, Löhne, Verkauf.
-Aktuell gibt es nur **Einnahmen** (Trinkgeld). Startkapital: ₡50.
+Flaschen im Regal, Lieferant, Wochenkosten, Schulden und Ausbau der Taverne: siehe `Data/Economy/README.md`.
+Kurz: Mixen verbraucht Portionen aus den Flaschen (kostet beim Mixen nichts mehr), leere Flaschen beim Lieferanten nachbestellen.

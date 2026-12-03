@@ -1,0 +1,9 @@
+{
+  "upgrades": [
+    { "id": "deko", "name": "Lampen und Deko", "description": "Warmes Licht, Sternkarten an den Wänden, ein ausgestopfter Ghel-Krebs. Zufriedene Gäste geben mehr Trinkgeld.", "price": 100, "upkeep": 0, "effect": "trinkgeld", "value": 0.2 },
+    { "id": "barhocker", "name": "Zwei Barhocker", "description": "Zusätzliche Plätze an der Theke. Ein Gast mehr kann gleichzeitig bleiben.", "price": 120, "upkeep": 0, "effect": "gaeste", "value": 1 },
+    { "id": "musikbox", "name": "Musikbox", "description": "Spielt alte Raumfahrerlieder aus zwölf Systemen. Wer zuhört, wartet geduldiger.", "price": 150, "upkeep": 3, "effect": "geduld", "value": 0.2 },
+    { "id": "kuehllager", "name": "Kühllager", "description": "Größere Abnahmemengen, kalt gelagert: der Lieferant gibt Rabatt auf jede Flasche.", "price": 180, "upkeep": 5, "effect": "einkauf", "value": 0.15 },
+    { "id": "leuchtreklame", "name": "Leuchtreklame", "description": "„STAR CAFE“ in rotem Neon am Andockring. Man sieht sie von weit her – es kommen mehr Gäste.", "price": 200, "upkeep": 4, "effect": "andrang", "value": 0.2 }
+  ]
+}

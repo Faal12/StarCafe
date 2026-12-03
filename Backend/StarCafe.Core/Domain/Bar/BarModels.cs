@@ -33,7 +33,7 @@ public sealed class IngredientDef
 
 	public string Color { get; set; } = "#888888";
 
-	/// <summary>Purchase price per portion. Placeholder: not charged yet (see Economy).</summary>
+	/// <summary>Purchase price per portion; a bottle from the supplier holds 8 (see BarStock). 0 = free, never runs out.</summary>
 	public int Price { get; set; }
 
 	/// <summary>If set, each use consumes one of this item from the inventory.</summary>

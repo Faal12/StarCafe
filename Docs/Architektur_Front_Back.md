@@ -210,7 +210,8 @@ Grundlage ist die Analyse von `main` am 2026-11-29: 74 Skripte. Stand nach Schri
 * `Domain/Bar`: `BarModels`, `BarLibrary`, `DrinkMixer`
 * `Domain/Items`: `ItemModels`, `Inventory` (mit `ItemLibrary`, `ItemStack`)
 * `Domain/Tasks`: `TaskModels`, `TaskService` (mit `GameTask`)
-* `Domain/Player`: `GameSession`, `PlayerState` · `Domain/Economy`: `Economy`
+* `Domain/Player`: `GameSession`, `PlayerState`
+* `Domain/Economy`: `Economy` (Bezahlung, Trinkgeld, Wochenkosten, Schulden, Wochenbericht `WeekReport`), `BarStock` (Flaschen in Portionen, Lieferant mit Nachtlieferung/Express), `TavernUpgrades` (Ausbau aus `Data/Economy/upgrades.json`, Wirkungen auf Gäste, Geduld, Andrang, Einkauf, Trinkgeld), `EconomyModels` (`LedgerCategory`, `UpgradeDef`, `EconomySnapshot`)
 * `Domain/Settings`: `GameSettings`, `LauncherConfig`, `LlmProviderKind`
 * `Ai`: `ILlmProvider`, `GeminiProvider`, `OfflineDemoProvider`, `FallbackProvider`, `LlmProviderFactory`, `PromptComposer`, `EmotionTag`, `LlmLog`
 * `Voice`: `ITtsProvider` (mit `WavFile`), `TtsService`, `VoiceQueue`, `PiperTtsProvider`, `GeminiTtsProvider`, `ElevenLabsTtsProvider`
