@@ -16,10 +16,32 @@ public partial class GameHud : CanvasLayer
 
 	public bool IsShowingShiftEnd => _shiftEndScreen != null && _shiftEndScreen.Visible;
 
+	/// <summary>The shift-end text grows (week book, radio, rumours): it scrolls when it is taller than this.</summary>
+	private const float ShiftEndMaxHeight = 440f;
+
+	private ScrollContainer _shiftEndScroll;
+
 	public override void _Ready()
 	{
 		_shiftEndContinue.Pressed += CloseShiftEnd;
+		// Put the text into a scroll box (the layout in GameHud.tscn has none).
+		Node box = _shiftEndText.GetParent();
+		int index = _shiftEndText.GetIndex();
+		_shiftEndScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+		box.RemoveChild(_shiftEndText);
+		_shiftEndScroll.AddChild(_shiftEndText);
+		_shiftEndText.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		box.AddChild(_shiftEndScroll);
+		box.MoveChild(_shiftEndScroll, index);
 		Refresh();
+	}
+
+	/// <summary>As tall as the text, but not taller than the screen allows.</summary>
+	private void FitShiftEndText()
+	{
+		float height = _shiftEndText.GetCombinedMinimumSize().Y;
+		_shiftEndScroll.CustomMinimumSize = new Vector2(0f, Mathf.Min(height, ShiftEndMaxHeight));
+		_shiftEndScroll.ScrollVertical = 0;
 	}
 
 	public override void _EnterTree()
@@ -87,19 +109,7 @@ public partial class GameHud : CanvasLayer
 			: $"\n\nBis zur nächsten Konjunktion: {summary.DaysUntilConjunction} Tage.";
 		if (summary.StandingChanged)
 			text += "\n\nMit der Zeit verblasst manches Ansehen, und alte Wunden heilen.";
-		var ledger = StarCafeGame.Current.LastShiftLedger;
-		if (ledger.Count > 0)
-		{
-			int income = 0, expenses = 0;
-			foreach (LedgerEntry entry in ledger)
-			{
-				if (entry.Amount > 0)
-					income += entry.Amount;
-				else
-					expenses -= entry.Amount;
-			}
-			text += $"\n\nKASSE: Einnahmen ₡{income}" + (expenses > 0 ? $", Ausgaben ₡{expenses}" : "") + $"  ·  Stand ₡{StarCafeGame.Current.Credits}";
-		}
+		text += WeekBook(StarCafeGame.Current.LastWeekReport);
 
 		var news = StarCafeGame.Current.LastShiftRadio;
 		if (GameSettings.RadioEnabled && news.Count > 0)
@@ -127,10 +137,53 @@ public partial class GameHud : CanvasLayer
 
 		text += summary.Saved ? "\n\nSpielstand gespeichert." : "\n\nAchtung: Der Spielstand konnte nicht gespeichert werden.";
 		_shiftEndText.Text = text;
+		_shiftEndScroll.CustomMinimumSize = new Vector2(0f, ShiftEndMaxHeight);
+		Callable.From(FitShiftEndText).CallDeferred();
 
 		_shiftEndScreen.Visible = true;
 		GetTree().Paused = true;
 		_shiftEndContinue.GrabFocus();
+	}
+
+	/// <summary>Money as "+₡12" / "–₡40" (a dash: the minus sign is not in the UI font and would make the line taller).</summary>
+	public static string Money(int amount, bool sign = true) =>
+		amount < 0 ? $"–₡{-amount}" : (sign && amount > 0 ? $"+₡{amount}" : $"₡{amount}");
+
+	/// <summary>German name of a cash-book group.</summary>
+	public static string CategoryName(LedgerCategory category) => category switch
+	{
+		LedgerCategory.Verkauf => "Verkauf",
+		LedgerCategory.Trinkgeld => "Trinkgeld",
+		LedgerCategory.Einkauf => "Einkauf beim Lieferanten",
+		LedgerCategory.Fixkosten => "Liegegebühr, Energie, Unterhalt",
+		LedgerCategory.Ausbau => "Ausbau der Taverne",
+		LedgerCategory.Strafen => "Bußgelder und Zinsen",
+		_ => "Sonstiges"
+	};
+
+	/// <summary>"WOCHENBUCH" block: the cash book grouped, the result, the night delivery and a debt warning.</summary>
+	private static string WeekBook(WeekReport report)
+	{
+		if (report == null || report.Lines.Count == 0)
+			return "";
+
+		string text = "\n\nWOCHENBUCH";
+		foreach ((LedgerCategory category, int amount) in report.Groups())
+		{
+			if (amount != 0)
+				text += $"\n• {CategoryName(category)}: {Money(amount)}";
+		}
+		text += $"\nErgebnis der Woche {Money(report.Result)}  ·  Kasse {Money(report.Balance, sign: false)}";
+		if (report.Deliveries.Count > 0)
+			text += "\nNachtlieferung: " + string.Join(", ", report.Deliveries);
+		if (report.DebtWeeks > 0)
+		{
+			int left = StarCafeGame.DebtWeeksBeforeConsequences - report.DebtWeeks;
+			text += left > 0
+				? $"\n⚠ Die Kasse ist im Minus (Woche {report.DebtWeeks}). Zinsen fällig" + (left == 1 ? " – nächste Woche kostet es Gastrecht." : ".")
+				: $"\n⚠ Seit {report.DebtWeeks} Wochen Schulden: die Hafenverwaltung kürzt das Gastrecht.";
+		}
+		return text;
 	}
 
 	/// <summary>"BAR" block of the shift-end screen: what was served, rule breaks, refusals (empty if nothing happened at the bar).</summary>
@@ -140,7 +193,7 @@ public partial class GameHud : CanvasLayer
 		if (!bar.Any)
 			return "";
 
-		string text = "\n\nBAR: " + bar.Served + " serviert" + (bar.Perfect > 0 ? $" ({bar.Perfect} perfekt)" : "") + $" · Trinkgeld ₡{bar.Tips}";
+		string text = "\n\nBAR: " + bar.Served + " serviert" + (bar.Perfect > 0 ? $" ({bar.Perfect} perfekt)" : "") + $" · Umsatz ₡{bar.Sales} · Trinkgeld ₡{bar.Tips}";
 		if (bar.Left > 0)
 			text += $"\n• {bar.Left} Gast/Gäste verärgert gegangen";
 		if (bar.RefusedRight > 0)

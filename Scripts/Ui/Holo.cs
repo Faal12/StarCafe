@@ -109,6 +109,17 @@ public static class Holo
 		return button;
 	}
 
+	/// <summary>Shows a <see cref="Button(string, bool)"/> as the selected tab of a row of tabs (or not).</summary>
+	public static void MarkTab(Button button, bool selected)
+	{
+		StyleBoxFlat normal = Slot(selected);
+		normal.SetContentMarginAll(8);
+		normal.ContentMarginLeft = 12;
+		normal.ContentMarginRight = 12;
+		button.AddThemeStyleboxOverride("normal", normal);
+		button.AddThemeColorOverride("font_color", selected ? LineStrong : Text);
+	}
+
 	/// <summary>Placeholder icon: rounded tile in the item's colour with 1–2 letters.</summary>
 	public static Control Icon(string colorHex, string letters, float size)
 	{

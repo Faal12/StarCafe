@@ -233,12 +233,21 @@ public partial class ShelfView : Control
 	{
 		foreach ((IngredientDef ingredient, Label stock) in _cards)
 		{
-			string tags = (ingredient.Alcohol ? "mit Alkohol" : "alkoholfrei") + (ingredient.Price > 0 ? $"  ·  ₡{ingredient.Price}" : "");
+			string tags = ingredient.Alcohol ? "mit Alkohol" : "alkoholfrei";
 			if (!string.IsNullOrEmpty(ingredient.RequiresItem))
 			{
 				int have = StarCafeGame.Current.Inventory.Count(ingredient.RequiresItem);
 				stock.Text = tags + $"\nVorrat: {have}";
 				stock.AddThemeColorOverride("font_color", have > 0 ? Holo.Accent : new Color(1f, 0.55f, 0.5f));
+			}
+			else if (StarCafeGame.Current.IsStocked(ingredient))
+			{
+				// Portions on the shelf and what the night delivery brings.
+				int portions = StarCafeGame.Current.Portions(ingredient.Id);
+				int coming = StarCafeGame.Current.PendingBottles(ingredient.Id);
+				stock.Text = tags + $"\nVorrat: {portions} Portionen" + (coming > 0 ? $" · +{coming} Fl. bestellt" : "");
+				stock.AddThemeColorOverride("font_color", portions <= 0 ? new Color(1f, 0.55f, 0.5f)
+					: portions <= StarCafeGame.LowPortions ? Holo.Strong : Holo.Accent);
 			}
 			else
 			{

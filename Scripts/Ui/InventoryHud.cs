@@ -124,7 +124,7 @@ public partial class InventoryHud : CanvasLayer
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (DialogueController.IsOpen || EventPanel.IsOpen || BarCounterView.IsOpen || OrderPanel.IsOpen
-			|| ActionWheel.IsOpen || GuestChatPanel.IsOpen || PickpocketHud.IsOpen)
+			|| ActionWheel.IsOpen || GuestChatPanel.IsOpen || PickpocketHud.IsOpen || SupplyWindow.IsOpen)
 		{
 			return;
 		}
@@ -226,8 +226,21 @@ public partial class InventoryHud : CanvasLayer
 		{
 			return;
 		}
-		_credits.Text = $"₡ {StarCafeGame.Current.Credits}";
-		_panelCredits.Text = $"₡ {StarCafeGame.Current.Credits}";
+		// In the red: the debt shows in red ("₡ −25").
+		int credits = StarCafeGame.Current.Credits;
+		string money = credits < 0 ? $"₡ −{-credits}" : $"₡ {credits}";
+		_credits.Text = money;
+		_panelCredits.Text = money;
+		if (credits < 0)
+		{
+			_credits.AddThemeColorOverride("font_color", UiKit.Bad);
+			_panelCredits.AddThemeColorOverride("font_color", UiKit.Bad);
+		}
+		else
+		{
+			_credits.RemoveThemeColorOverride("font_color");
+			_panelCredits.RemoveThemeColorOverride("font_color");
+		}
 		foreach (Node child in _hotbar.GetChildren())
 		{
 			FillSlot((SlotControl)child, highlight: ((SlotControl)child).SlotIndex == StarCafeGame.Current.Inventory.Selected, showNumber: true);

@@ -130,7 +130,8 @@ public partial class OrderPanel : CanvasLayer
 		_text.Text = "„" + rating.Reaction + "“";
 		_hint.Text = drinkName + "   " + new string('★', stars) + new string('☆', 3 - stars);
 		_hint.AddThemeColorOverride("font_color", stars >= 2 ? Holo.Accent : (stars == 1 ? Holo.Strong : new Color(1f, 0.55f, 0.5f)));
-		_extra.Text = rating.Tip > 0 ? $"Trinkgeld: ₡{rating.Tip}" : "Kein Trinkgeld.";
+		_extra.Text = $"Bezahlt: ₡{rating.Paid}" + (rating.Tip > 0 ? $"  ·  Trinkgeld: ₡{rating.Tip}" : "  ·  kein Trinkgeld")
+			+ (stars == 0 && rating.Paid > 0 ? "\nFür so was zahlt hier keiner den vollen Preis." : "");
 		// Verdict sound: stamp, then bell for a good drink or the buzzer for a rule break / bad drink.
 		BarSfx.Play(this, BarSfx.Kind.Stamp, 0.9f);
 		BarSfx.Play(this, verdict?.Rule != null || stars == 0 ? BarSfx.Kind.Buzz : BarSfx.Kind.Ding, 0.7f);
@@ -144,7 +145,7 @@ public partial class OrderPanel : CanvasLayer
 			// A house rule was broken: the stamp of the harbour authority.
 			_hint.Text = "VERSTOSS: " + verdict.Rule.Title.ToUpperInvariant();
 			_hint.AddThemeColorOverride("font_color", new Color(1f, 0.45f, 0.4f));
-			_extra.Text = $"Verwarnung {verdict.Warnings} von {BarShiftStats.WarningsBeforeFine} in dieser Schicht. Kein Trinkgeld."
+			_extra.Text = $"Verwarnung {verdict.Warnings} von {BarShiftStats.WarningsBeforeFine} in dieser Schicht. Der Gast zahlt nichts."
 				+ (verdict.Fine > 0 ? $"\nBußgeld der Hafenaufsicht: ₡{verdict.Fine}." : "");
 		}
 		UiKit.ClearChildren(_buttons);

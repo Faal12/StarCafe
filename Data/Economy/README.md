@@ -2,6 +2,9 @@
 
 Regeln: `Backend/StarCafe.Core/Domain/Economy/` (`Economy`, `BarStock`, `TavernUpgrades`). Das Frontend fragt nur über `StarCafeGame` nach.
 
+**Im Spiel:** das **Lieferterminal** im Schankraum links neben dem Tresen (Aktionsrad: *Vorrat & Lieferant*, *Taverne ausbauen*, *Wochenbuch*).
+Die Lampe blinkt gelb, wenn eine Flasche knapp wird, rot, wenn die Kasse im Minus ist. Gekaufte Ausbauten stehen danach sichtbar im Schankraum.
+
 ## Geldfluss einer Woche
 
 | Was | Wann | Betrag |
