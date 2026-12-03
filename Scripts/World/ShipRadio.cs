@@ -38,8 +38,11 @@ public partial class ShipRadio : Node2D, IWheelSource
 
 	public override void _Draw()
 	{
-		// A small set on the counter: case, dial window, knob, telescopic antenna, lamp blinking in the signal's rhythm.
-		Vector2 o = new Vector2(0f, -70f);
+		// A small set standing on the counter top (seen a little from above like the counter): shadow, top face, front with
+		// dial window and knob, telescopic antenna, lamp blinking in the signal's rhythm.
+		Vector2 o = new Vector2(50f, -104f);
+		DrawColoredPolygon(Ellipse(o + new Vector2(1f, 13f), 27f, 4f), new Color(0f, 0f, 0f, 0.35f));
+		DrawColoredPolygon(new[] { o + new Vector2(-22f, -14f), o + new Vector2(22f, -14f), o + new Vector2(18f, -21f), o + new Vector2(-18f, -21f) }, new Color(0.3f, 0.33f, 0.31f));
 		DrawRect(new Rect2(o + new Vector2(-22f, -14f), new Vector2(44f, 26f)), new Color(0.1f, 0.11f, 0.1f));
 		DrawRect(new Rect2(o + new Vector2(-20f, -12f), new Vector2(40f, 22f)), new Color(0.22f, 0.25f, 0.23f));
 		DrawRect(new Rect2(o + new Vector2(-16f, -8f), new Vector2(20f, 8f)), new Color(1f, 0.72f, 0.28f, 0.75f));
@@ -48,6 +51,17 @@ public partial class ShipRadio : Node2D, IWheelSource
 		DrawCircle(o + new Vector2(26f, -44f), 2f, new Color(0.7f, 0.72f, 0.74f));
 		bool on = Mathf.PosMod((float)_clock, 1.3f) < 0.13f || Mathf.PosMod((float)_clock - 0.26f, 1.3f) < 0.39f && Mathf.PosMod((float)_clock, 1.3f) > 0.26f;
 		DrawCircle(o + new Vector2(-12f, 5f), 2.5f, on ? new Color(1f, 0.4f, 0.3f) : new Color(0.35f, 0.12f, 0.1f));
+	}
+
+	private static Vector2[] Ellipse(Vector2 c, float rx, float ry)
+	{
+		Vector2[] points = new Vector2[20];
+		for (int i = 0; i < points.Length; i++)
+		{
+			float a = i * Mathf.Tau / points.Length;
+			points[i] = c + new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
+		}
+		return points;
 	}
 
 	public Node2D WheelNode => this;
