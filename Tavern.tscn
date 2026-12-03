@@ -71,7 +71,7 @@ position = Vector2(690, 300)
 script = ExtResource("60_radio_script")
 
 [node name="Andockleitstand" type="Node2D" parent="."]
-position = Vector2(560, 900)
+position = Vector2(300, 3900)
 script = ExtResource("61_dock_script")
 
 [node name="Tray" type="Node" parent="."]

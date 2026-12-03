@@ -366,7 +366,7 @@
           "reputation": { "Weitwanderer": 12, "Imperium": -3 },
           "rivalry": false,
           "world": [ { "type": "character", "id": "nomadenkind", "label": "Nomadenkind", "faction": "Weitwanderer", "spot": "Sitzecke", "weeks": 1, "scale": 0.75 }, { "type": "flag", "id": "konvoi_wartet" } ],
-          "result": "Am Andockleitstand an der Schleuse blinkt es: drei Schiffe warten auf Einweisung. Die Kinder des Konvois schlafen in der Sitzecke. Beim Abschied sagt die Älteste: „Sie hätte dich gemocht.“ Wer, sagt sie nicht.",
+          "result": "Unten im Technikdeck blinkt der Andockleitstand: drei Schiffe warten auf Einweisung. Die Kinder des Konvois schlafen in der Sitzecke. Beim Abschied sagt die Älteste: „Sie hätte dich gemocht.“ Wer, sagt sie nicht.",
           "floki": "Ich bin nicht gerührt. Das ist nur Kondenswasser.",
           "radio": "Knotensender: Nomadenkonvoi findet Unterschlupf an der Letzten Runde."
         },
@@ -378,7 +378,7 @@
           "reputation": { "Weitwanderer": 15, "Imperium": -3 },
           "rivalry": false,
           "world": [ { "type": "character", "id": "nomadenkind", "label": "Nomadenkind", "faction": "Weitwanderer", "spot": "Sitzecke", "weeks": 1, "scale": 0.75 }, { "type": "flag", "id": "licht_fuer_die_keiner_sucht" }, { "type": "flag", "id": "konvoi_wartet" } ],
-          "result": "Am Andockleitstand an der Schleuse blinkt es: drei Schiffe warten auf Einweisung. Spät in der Nacht sagt sie: „Ilse hat das Licht für die gebaut, die keiner sucht.“ Dann schläft sie im Sessel ein.",
+          "result": "Unten im Technikdeck blinkt der Andockleitstand: drei Schiffe warten auf Einweisung. Spät in der Nacht sagt sie: „Ilse hat das Licht für die gebaut, die keiner sucht.“ Dann schläft sie im Sessel ein.",
           "floki": "Für die, die keiner sucht. Großartig. Ein Rätsel. Mein Lieblingsformat. Nicht.",
           "radio": "Knotensender: Nomadenkonvoi findet Unterschlupf an der Letzten Runde."
         },

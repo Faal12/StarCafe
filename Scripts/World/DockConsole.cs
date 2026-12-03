@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// The docking console at the airlock. In the action wheel: "Konvoi einweisen" while the convoy of the Weitwanderer waits
+/// The docking console in the engineering deck, next to the elevator (a service room, no guests). In the action wheel: "Konvoi einweisen" while the convoy of the Weitwanderer waits
 /// (flag "konvoi_wartet", set when the eldest is taken in – event "das_licht") and "Anflug üben" any time – the mini-game
 /// "Andocken" (<see cref="DockingGame"/>). Guiding the convoy in sets "konvoi_angedockt" and earns the Weitwanderer's thanks.
 /// Drawn in code: a small pedestal with a screen; the lamp blinks while a ship waits.
@@ -29,6 +29,8 @@ public partial class DockConsole : Node2D, IWheelSource
 		area.BodyExited += body => { if (body.IsInGroup("Player")) { ActionWheel.Unregister(this); } };
 		AddChild(area);
 		ZIndex = Mathf.RoundToInt(GlobalPosition.Y);
+		// The engineering deck only has emergency lighting: the screen lights its surroundings a little.
+		DeckBuilder.Glow(this, new Vector2(0f, -60f), new Color(0.45f, 1f, 0.62f), 1.2f, 0.55f);
 	}
 
 	public override void _ExitTree()
