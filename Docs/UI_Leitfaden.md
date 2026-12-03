@@ -27,8 +27,9 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 
 | Klasse | Zeigt | CanvasLayer |
 |---|---|---|
-| `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Kasse, Radio) | 20 |
-| `InventoryHud` | Schnellleiste, Credits, Hinweise („+₡12“), Inventar (Tab) | 15 |
+| `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Wochenbuch, Radio, Gerüchte; scrollt, wenn er zu lang wird) | 20 |
+| `InventoryHud` | Schnellleiste, Credits (rot im Minus), Hinweise („+₡12“), Inventar (Tab) | 15 |
+| `SupplyWindow` (`Scripts/Ui/SupplyWindow.cs`, im Code gebaut) | Lieferterminal: Reiter **Vorrat & Lieferant** (Regal-Anzeige `ShelfGauge`, +1 Flasche / Express), **Ausbau** (Karten mit Wirkung, Preis, Unterhalt), **Wochenbuch** (Kasse der Woche nach Gruppen, letzte Buchungen, letzte Woche, Schulden-Warnung). Hält das Spiel an. Das Gerät im Schankraum: `Scripts/World/SupplyTerminal.cs` | 29 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
 | `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: gezeichnetes Zifferblatt `PocketDial` (Kopf des Gastes, Zeit-Ring mit Marke, Beute-Marken um den Ring mit Kosten-Vorschau, Misstrauens-Auge; mittig zentriert über der Schnellleiste), Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
 | `GuestChatPanel` (`Scenes/Ui/GuestChat.tscn`) | Plaudern mit einem Gast: Chat, Eingabe, Stimmung, „Bestellung erklärt“; wird beim ersten Mal geladen | 29 |
@@ -146,6 +147,21 @@ Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; al
 | `LastShiftRumors`, `LastShiftWantedChange` | Schichtende-Bildschirm („GERÜCHTE“, „FAHNDUNG“) |
 | `StarCafeGame.Notice` (Text) | kurze Meldung als Toast, z. B. wenn eine Fahndungsstufe überschritten wird |
 | `GameEventDef.LockedOutcomes` / `outcome.IsSecret` / `outcome.Requires` | Verborgene Ausgänge im `EventPanel`: gesperrte als „???“ mit `Requires.Hint`, freigeschaltete mit ★ und `Requires.Reason` als Tooltip |
+
+## Wirtschaft
+
+Alles über `StarCafeGame.Current` (Regeln: `Data/Economy/README.md`):
+
+| Wert / Befehl | Wo anzeigen |
+|---|---|
+| `DrinkRating.Paid`, `DrinkRating.Tip` | Bewertung im `OrderPanel` („Bezahlt ₡9 · Trinkgeld ₡4“) |
+| `Credits` (darf negativ sein), `DebtWeeks` | `InventoryHud` rot im Minus; Lampe am Lieferterminal blinkt rot |
+| `IsStocked`, `Portions`, `PendingBottles`, `FreeShelf`, `BottlePrice`, `OrderBottles` | Flaschen am Tresen (Füllstand, „×12“, gelb wenn knapp), Regal-Karten, Reiter „Vorrat“ |
+| `Upgrades`, `OwnsUpgrade`, `UpgradeBlocker`, `BuyUpgrade` | Reiter „Ausbau“; gekaufte Ausbauten stehen im Schankraum (`Scripts/World/TavernUpgradeProps.cs`: Barhocker, Musikbox, Leuchtreklame, Kühllager, Lichterketten und Pflanzen) |
+| `Ledger`, `LastWeekReport` (`WeekReport`: `Groups()`, `Result`, `Deliveries`), `WeeklyCosts` | Reiter „Wochenbuch“, Schichtende-Bildschirm („WOCHENBUCH“) |
+| `EconomyChanged` | Fenster und Ausbauten neu zeichnen |
+
+Geld im Text immer über `GameHud.Money(betrag)`: „+₡12“ / „–₡40“ (Halbgeviertstrich – das Minuszeichen fehlt in der Schrift und macht die Zeile höher).
 
 ## Aktionsrad (ein HUD für alle Interaktionen)
 

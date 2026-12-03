@@ -125,24 +125,42 @@ public partial class BottleProp : BarProp
 
 	public bool IsEmpty => View != null && BarService.Available(Ingredient, View.Mixer) <= 0;
 
+	/// <summary>Bought from the supplier: the liquid shows how full the open bottle is.</summary>
+	private bool Stocked => StarCafeGame.Current.IsStocked(Ingredient);
+
 	public override void _Draw()
 	{
 		Color glass = IsEmpty ? new Color(0.4f, 0.4f, 0.45f) : Liquid;
+		int left = View != null ? BarService.Available(Ingredient, View.Mixer) : 0;
+		// The open bottle: 8 portions each, the last one may be a started one.
+		float fill = 1f;
+		if (Stocked && View != null)
+		{
+			int per = StarCafeGame.PortionsPerBottle;
+			fill = left <= 0 ? 0f : ((left - 1) % per + 1) / (float)per;
+		}
 		// neck and cap
 		DrawRect(new Rect2(-6f, -43f, 12f, 24f), new Color(glass.Darkened(0.2f), 0.9f));
 		DrawRect(new Rect2(-8f, -47f, 16f, 7f), new Color(0.55f, 0.6f, 0.68f));
 		DrawCircle(new Vector2(0f, -43.5f), 1.6f, IsEmpty ? new Color(0.4f, 0.4f, 0.45f) : new Color(0.4f, 1f, 0.9f));
-		// body: tinted glass with a glowing liquid core
+		// body: tinted glass with a glowing liquid core (as high as the bottle is full)
 		Panel(new Rect2(-17f, -21f, 34f, 64f), new Color(glass.Darkened(0.45f), 0.92f), glass.Lightened(0.25f), 8, IsEmpty ? 0 : 5);
-		DrawRect(new Rect2(-12f, -8f, 24f, 46f), new Color(glass, IsEmpty ? 0.25f : 0.55f));
+		DrawRect(new Rect2(-12f, -8f, 24f, 46f), new Color(glass, 0.12f));
+		if (fill > 0f)
+		{
+			float h = 46f * fill;
+			DrawRect(new Rect2(-12f, 38f - h, 24f, h), new Color(glass, 0.55f));
+			DrawLine(new Vector2(-12f, 38f - h), new Vector2(12f, 38f - h), new Color(glass.Lightened(0.5f), 0.7f), 1f);
+		}
 		DrawLine(new Vector2(-11f, -14f), new Vector2(-11f, 34f), new Color(1f, 1f, 1f, 0.3f), 3f);
 		// hologram label plate
 		Panel(new Rect2(-15f, -2f, 30f, 22f), new Color(0.03f, 0.07f, 0.1f, 0.92f), new Color(0.4f, 0.9f, 1f, 0.8f), 3, 0, 1f);
 		Text(Short(Ingredient.Name), new Vector2(-15f, 13f), 9, new Color(0.85f, 0.97f, 1f), 30f);
-		if (!string.IsNullOrEmpty(Ingredient.RequiresItem) && View != null)
+		if (View != null && (Stocked || !string.IsNullOrEmpty(Ingredient.RequiresItem)))
 		{
-			int left = BarService.Available(Ingredient, View.Mixer);
-			Text(left > 0 ? "×" + left : "leer", new Vector2(-17f, 56f), 10, left > 0 ? Holo.Accent : new Color(1f, 0.5f, 0.45f), 34f);
+			// Portions (or items) left; amber when it runs low – time for the supplier.
+			Color color = left <= 0 ? new Color(1f, 0.5f, 0.45f) : (Stocked && left <= StarCafeGame.LowPortions ? Holo.Strong : Holo.Accent);
+			Text(left > 0 ? "×" + left : "leer", new Vector2(-17f, 56f), 10, color, 34f);
 		}
 		HoverRing(new Rect2(-17f, -47f, 34f, 90f));
 	}
