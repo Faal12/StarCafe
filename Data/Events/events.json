@@ -194,7 +194,7 @@
           "condition": "Der Wirt unterschreibt den Vertrag so, wie er ist, einschließlich der Klausel gegen unerwünschte Kundschaft.",
           "keywords": ["unterschreib", "einverstanden", "deal", "abgemacht"],
           "reputation": { "Silberkiel": 10, "Weitwanderer": -6, "GraueHaende": -4 },
-          "market": [ { "faction": "Silberkiel", "price": -0.15, "weeks": 6, "text": "Vertragspartner der Gilde: Silberkiel −15 %" }, { "trader": "weitwanderer_konvoi", "embargo": true, "weeks": 3, "text": "Die Weitwanderer meiden dich" } ],
+          "market": [ { "faction": "Silberkiel", "price": -0.15, "weeks": 6, "text": "Vertragspartner der Gilde: Silberkiel –15 %" }, { "trader": "weitwanderer_konvoi", "embargo": true, "weeks": 3, "text": "Die Weitwanderer meiden dich" } ],
           "gastrecht": -6,
           "world": [ { "type": "prop", "id": "silberkiel_banner", "label": "Silberkiel-Banner", "spot": "Kapitaensecke", "weeks": 4, "color": "#c0c8d8", "appear": "drop" } ],
           "result": "Die Gilde zahlt pünktlich. Die Nomaden schauen am Hintereingang herein – und gehen wieder.",
@@ -206,7 +206,7 @@
           "condition": "Der Wirt handelt die Klausel heraus, mit einem überzeugenden Gegenangebot (z. B. feste Zeiten, Rabatt, Diskretion), und die Gesandte akzeptiert.",
           "keywords": ["ohne klausel", "streich", "gegenangebot", "feste zeiten", "rabatt", "diskret"],
           "reputation": { "Silberkiel": 4, "Weitwanderer": 2 },
-          "market": [ { "faction": "Silberkiel", "price": -0.08, "weeks": 4, "text": "Dienstagsrabatt der Gilde −8 %" } ],
+          "market": [ { "faction": "Silberkiel", "price": -0.08, "weeks": 4, "text": "Dienstagsrabatt der Gilde –8 %" } ],
           "world": [ { "type": "prop", "id": "reserviert_schild", "label": "Dienstags reserviert: Silberkiel", "spot": "Kapitaensecke", "weeks": 4, "color": "#c0c8d8" } ],
           "result": "Die Gesandte streicht Klausel 7 mit spitzem Stift. „Für den Anfang.“ Die Sitzecke gehört dienstags der Gilde – vorne darf jeder rein.",
           "floki": "Du hast mit einer Gildengesandten verhandelt und gewonnen. Ich bin … nein, ich bin nicht stolz. Ich bin überrascht."
@@ -217,7 +217,7 @@
           "condition": "Der Wirt lehnt das Angebot klar ab, weil hier jeder vorne sitzen darf.",
           "keywords": ["nein", "ablehn", "jeder sitzt", "nicht verkauf", "kein vertrag"],
           "reputation": { "Silberkiel": -5, "Weitwanderer": 5 },
-          "market": [ { "trader": "weitwanderer_konvoi", "price": -0.1, "present": true, "weeks": 2, "text": "Der Konvoi bleibt aus Dank im Hafen, −10 %" }, { "faction": "Silberkiel", "price": 0.1, "weeks": 2, "text": "Die Gilde ist verstimmt: +10 %" } ],
+          "market": [ { "trader": "weitwanderer_konvoi", "price": -0.1, "present": true, "weeks": 2, "text": "Der Konvoi bleibt aus Dank im Hafen, –10 %" }, { "faction": "Silberkiel", "price": 0.1, "weeks": 2, "text": "Die Gilde ist verstimmt: +10 %" } ],
           "gastrecht": 2,
           "result": "„Wie Sie meinen.“ Die Gesandte geht. Am Abend bringt eine Nomadenfamilie selbstgebackenes Brot vorbei."
         },
@@ -260,7 +260,7 @@
           "condition": "Der Wirt stimmt zu, den Raum zu vermieten, ohne nach dem Inhalt zu fragen.",
           "keywords": ["einverstanden", "lagerraum", "stell sie", "abgemacht", "vermiet"],
           "reputation": { "GraueHaende": 10, "Sternenwacht": -5 },
-          "market": [ { "faction": "GraueHaende", "price": -0.2, "weeks": 6, "text": "Lagerpartner der Grauen Hände: −20 %" } ],
+          "market": [ { "faction": "GraueHaende", "price": -0.2, "weeks": 6, "text": "Lagerpartner der Grauen Hände: –20 %" } ],
           "world": [ { "type": "prop", "id": "summende_kisten", "label": "Summende Kisten", "spot": "Aufzug", "weeks": 3, "color": "#55606a", "appear": "drop" } ],
           "result": "Die Kisten kommen nachts. Sie summen leise. Du fragst nicht.",
           "floki": "Eine summt in Moll. Ich mache mir Notizen."
@@ -369,7 +369,7 @@
           "condition": "Der Wirt lässt den Konvoi für die Nacht andocken.",
           "keywords": ["andocken", "bleibt", "willkommen", "platz", "kommt rein"],
           "reputation": { "Weitwanderer": 12, "Imperium": -3 },
-          "market": [ { "faction": "Weitwanderer", "price": -0.15, "present": true, "weeks": 4, "text": "Der Konvoi bleibt in der Nähe, −15 %" } ],
+          "market": [ { "faction": "Weitwanderer", "price": -0.15, "present": true, "weeks": 4, "text": "Der Konvoi bleibt in der Nähe, –15 %" } ],
           "rivalry": false,
           "world": [ { "type": "character", "id": "nomadenkind", "label": "Nomadenkind", "faction": "Weitwanderer", "spot": "Sitzecke", "weeks": 1, "scale": 0.75 }, { "type": "flag", "id": "konvoi_wartet" } ],
           "result": "Am Andockleitstand an der Schleuse blinkt es: drei Schiffe warten auf Einweisung. Die Kinder des Konvois schlafen in der Sitzecke. Beim Abschied sagt die Älteste: „Sie hätte dich gemocht.“ Wer, sagt sie nicht.",
@@ -382,7 +382,7 @@
           "condition": "Der Wirt nimmt den Konvoi auf UND gewinnt mit ehrlichen Fragen zu Varga oder dem Licht ihr Vertrauen, sodass sie das Detail über das Licht verrät.",
           "keywords": ["varga", "was ist das licht", "kanntest du", "erzaehl mir"],
           "reputation": { "Weitwanderer": 15, "Imperium": -3 },
-          "market": [ { "faction": "Weitwanderer", "price": -0.2, "present": true, "weeks": 4, "text": "Der Konvoi bleibt in der Nähe, −20 %" } ],
+          "market": [ { "faction": "Weitwanderer", "price": -0.2, "present": true, "weeks": 4, "text": "Der Konvoi bleibt in der Nähe, –20 %" } ],
           "rivalry": false,
           "world": [ { "type": "character", "id": "nomadenkind", "label": "Nomadenkind", "faction": "Weitwanderer", "spot": "Sitzecke", "weeks": 1, "scale": 0.75 }, { "type": "flag", "id": "licht_fuer_die_keiner_sucht" }, { "type": "flag", "id": "konvoi_wartet" } ],
           "result": "Am Andockleitstand an der Schleuse blinkt es: drei Schiffe warten auf Einweisung. Spät in der Nacht sagt sie: „Ilse hat das Licht für die gebaut, die keiner sucht.“ Dann schläft sie im Sessel ein.",
@@ -443,7 +443,7 @@
           "default": true,
           "keywords": ["macht", "nur zu", "regelt das", "mir egal"],
           "reputation": { "Soeldner": 6, "Silberkiel": -6 },
-          "market": [ { "faction": "Silberkiel", "price": 0.15, "weeks": 3, "text": "Die Gilde berechnet Schmerzensgeld: +15 %" }, { "faction": "Soeldner", "price": -0.1, "weeks": 2, "text": "Die Söldner geben einen aus: Kantine −10 %" } ],
+          "market": [ { "faction": "Silberkiel", "price": 0.15, "weeks": 3, "text": "Die Gilde berechnet Schmerzensgeld: +15 %" }, { "faction": "Soeldner", "price": -0.1, "weeks": 2, "text": "Die Söldner geben einen aus: Kantine –10 %" } ],
           "gastrecht": -12,
           "world": [ { "type": "animation", "animation": "shake" }, { "type": "prop", "id": "zerbrochener_stuhl", "label": "Zerbrochener Stuhl", "spot": "Tisch3", "weeks": 2, "color": "#7a5636" } ],
           "result": "Der Händler verlässt die Taverne schneller, als er gekommen ist – mit blauem Auge. Die Söldner bestellen eine Runde auf dich.",
@@ -456,7 +456,7 @@
           "condition": "Der Wirt schlägt eine faire Lösung für die Rechnung vor (teilen, Schiedsspruch, Ratenzahlung) und beide Seiten nehmen sie an.",
           "keywords": ["teilen", "halbe", "schiedsspruch", "raten", "einigt euch", "kompromiss"],
           "reputation": { "Soeldner": 3, "Silberkiel": 4 },
-          "market": [ { "faction": "Soeldner", "price": -0.05, "weeks": 2, "text": "Kantine −5 % für den Schlichter" } ],
+          "market": [ { "faction": "Soeldner", "price": -0.05, "weeks": 2, "text": "Kantine –5 % für den Schlichter" } ],
           "gastrecht": 3,
           "result": "Die Rechnung wird geteilt, der Stuhl wird bezahlt, und am Ende stoßen beide sogar an – widerwillig.",
           "floki": "Diplomatie mit Schnaps. Du lernst, Chef.",
@@ -510,7 +510,7 @@
           "condition": "Der Wirt übernimmt die Bürgschaft oder zahlt den Zoll selbst.",
           "keywords": ["buerg", "ich zahle", "auf meine rechnung", "ich uebernehme"],
           "reputation": { "Rebellen": 10, "Silberkiel": -2 },
-          "market": [ { "faction": "Rebellen", "price": -0.15, "weeks": 4, "text": "Die Rebellen vergessen den Bürgen nicht: −15 %" } ],
+          "market": [ { "faction": "Rebellen", "price": -0.15, "weeks": 4, "text": "Die Rebellen vergessen den Bürgen nicht: –15 %" } ],
           "world": [ { "type": "flag", "id": "buergschaft_rebellen" } ],
           "result": "Du bürgst. Die Ladung geht raus. Ob du das Geld je wiedersiehst, steht in den Sternen – wörtlich.",
           "radio": "Piratensender: Medikamente erreichen die Freien Häfen. Danke an einen gewissen Wirt."
@@ -521,7 +521,7 @@
           "condition": "Der Wirt sagt, ohne Geld kein Geschäft, und unterstützt den Händler.",
           "keywords": ["ohne geld", "kein geschaeft", "zoll ist zoll", "gilde hat recht"],
           "reputation": { "Silberkiel": 8, "Imperium": 4, "Rebellen": -4 },
-          "market": [ { "faction": "Silberkiel", "price": -0.1, "weeks": 3, "text": "Die Gilde zeigt sich erkenntlich: −10 %" }, { "faction": "Rebellen", "embargo": true, "weeks": 2, "text": "Tarns Netz liefert dir nichts mehr" } ],
+          "market": [ { "faction": "Silberkiel", "price": -0.1, "weeks": 3, "text": "Die Gilde zeigt sich erkenntlich: –10 %" }, { "faction": "Rebellen", "embargo": true, "weeks": 2, "text": "Tarns Netz liefert dir nichts mehr" } ],
           "result": "Die Rebellen gehen leer aus. Die Gilde lässt eine großzügige Rechnung liegen.",
           "radio": "Reichssender: Ordentlicher Handel am Tresk-Knoten – Silberkiel-Gilde meldet Rekordumsatz."
         },
@@ -633,7 +633,7 @@
           "default": true,
           "keywords": ["unterschreib", "ich zahle", "in ordnung"],
           "reputation": { "Imperium": 4 },
-          "market": [ { "faction": "Imperium", "price": -0.1, "weeks": 4, "text": "Die Intendantur schätzt zahlende Kunden: −10 %" } ],
+          "market": [ { "faction": "Imperium", "price": -0.1, "weeks": 4, "text": "Die Intendantur schätzt zahlende Kunden: –10 %" } ],
           "result": "Der Beamte stempelt dreimal. Die Kasse ist leichter, die Akte dicker."
         },
         {
@@ -899,7 +899,7 @@
           "condition": "Der Wirt entscheidet für die Grauen Hände und den freien Preis.",
           "keywords": ["freier markt", "graue haende haben recht", "unterbieten ist erlaubt"],
           "reputation": { "GraueHaende": 8, "Silberkiel": -8 },
-          "market": [ { "faction": "GraueHaende", "price": -0.15, "weeks": 4, "text": "Der Graue Markt dankt: −15 %" }, { "faction": "Silberkiel", "price": 0.15, "weeks": 3, "text": "Die Gilde schlägt auf: +15 %" } ],
+          "market": [ { "faction": "GraueHaende", "price": -0.15, "weeks": 4, "text": "Der Graue Markt dankt: –15 %" }, { "faction": "Silberkiel", "price": 0.15, "weeks": 3, "text": "Die Gilde schlägt auf: +15 %" } ],
           "result": "Der Gildenhändler packt die Probe ein und geht ohne Gruß. Der Graue lässt einen Beutel als Trinkgeld da."
         },
         {
@@ -908,7 +908,7 @@
           "condition": "Der Wirt entscheidet für die Gilde und die Mindestpreise.",
           "keywords": ["mindestpreis", "gilde hat recht", "ordnung"],
           "reputation": { "Silberkiel": 8, "GraueHaende": -8 },
-          "market": [ { "faction": "Silberkiel", "price": -0.15, "weeks": 4, "text": "Die Gilde dankt: −15 %" }, { "faction": "GraueHaende", "price": 0.15, "weeks": 3, "text": "Der Graue Markt schlägt auf: +15 %" } ],
+          "market": [ { "faction": "Silberkiel", "price": -0.15, "weeks": 4, "text": "Die Gilde dankt: –15 %" }, { "faction": "GraueHaende", "price": 0.15, "weeks": 3, "text": "Der Graue Markt schlägt auf: +15 %" } ],
           "result": "Der Graue lächelt weiter. Das ist schlimmer, als wenn er es nicht täte."
         },
         {
@@ -964,7 +964,7 @@
           "condition": "Der Wirt rät, den Auftrag anzunehmen.",
           "keywords": ["annehm", "unterschreib", "nimm das geld"],
           "reputation": { "Funkenwerkstatt": 4, "Imperium": 6 },
-          "market": [ { "faction": "Funkenwerkstatt", "price": -0.1, "weeks": 4, "text": "Die Werkstatt ist flüssig: Drohnenpost −10 %" } ],
+          "market": [ { "faction": "Funkenwerkstatt", "price": -0.1, "weeks": 4, "text": "Die Werkstatt ist flüssig: Drohnenpost –10 %" } ],
           "world": [ { "type": "character", "id": "ueberwachungsdrohne", "label": "Imperiale Überwachungsdrohne", "faction": "Imperium", "spot": "Mitte", "weeks": 4, "scale": 0.6, "appear": "drop" } ],
           "result": "Er unterschreibt. Die Werkstatt ist gerettet – und auf den Rebellenkanälen fällt ihr Name in einem unschönen Satz.",
           "radio": "Reichssender: Funkenwerkstatt liefert modernste Überwachungstechnik für die Sicherheit des Knotens."
@@ -1063,7 +1063,7 @@
           "condition": "Der Wirt bietet statt Geld etwas anderes an (Informationen, Lagerplatz, Tisch für Treffen), und der Eintreiber nimmt an.",
           "keywords": ["informationen", "lagerplatz", "tisch fuer", "statt geld", "tausch"],
           "reputation": { "GraueHaende": 8, "Sternenwacht": -3 },
-          "market": [ { "faction": "GraueHaende", "price": -0.1, "weeks": 4, "text": "Versicherte Kunden zahlen weniger: −10 %" } ],
+          "market": [ { "faction": "GraueHaende", "price": -0.1, "weeks": 4, "text": "Versicherte Kunden zahlen weniger: –10 %" } ],
           "world": [ { "type": "prop", "id": "tisch_graue_haende", "label": "Dienstags: Graue Hände", "spot": "Tisch1", "weeks": 4, "color": "#5a5e66" } ],
           "result": "Statt Geld gibt es einen festen Tisch für die Grauen Hände. Dienstags. Ohne Fragen."
         },
@@ -1365,7 +1365,7 @@
           "condition": "Der Wirt sagt zu UND schlägt einen Weg vor, die Silberkiel-Familie einzubeziehen (Einladung, Geschäftsvorteil, Vermittlung).",
           "keywords": ["familie einladen", "lade sie ein", "vater", "mutter", "geschaeft"],
           "reputation": { "Weitwanderer": 6, "Silberkiel": 4 },
-          "market": [ { "faction": "Silberkiel", "price": -0.1, "weeks": 4, "text": "Handelspartnerschaft mit der Brautfamilie: −10 %" }, { "good": "honigalge", "supply": 0.3, "weeks": 3, "text": "Die Myrr-Familie bringt Honigalge mit" } ],
+          "market": [ { "faction": "Silberkiel", "price": -0.1, "weeks": 4, "text": "Handelspartnerschaft mit der Brautfamilie: –10 %" }, { "good": "honigalge", "supply": 0.3, "weeks": 3, "text": "Die Myrr-Familie bringt Honigalge mit" } ],
           "rivalry": false,
           "gastrecht": 4,
           "world": [ { "type": "animation", "animation": "confetti", "spot": "Mitte" }, { "type": "prop", "id": "hochzeitsgirlande", "label": "Hochzeitsgirlande", "spot": "Mitte", "weeks": 2, "color": "#e0a0c0", "appear": "pop" } ],
@@ -1431,7 +1431,7 @@
           "condition": "Der Wirt lässt ihn ohne Gegenleistung gehen oder hält sich heraus.",
           "default": true,
           "reputation": { "GraueHaende": 4 },
-          "market": [ { "faction": "GraueHaende", "price": -0.05, "weeks": 2, "text": "Der Graue Markt erinnert sich: −5 %" } ],
+          "market": [ { "faction": "GraueHaende", "price": -0.05, "weeks": 2, "text": "Der Graue Markt erinnert sich: –5 %" } ],
           "result": "Er stolpert hinaus. Am nächsten Tag liegt ein Umschlag mit echtem Geld in der Schleuse. Mit Zinsen."
         }
       ]

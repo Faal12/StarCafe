@@ -92,10 +92,10 @@ public sealed class MarketEffectDef
 	/// <summary>Ingredient id: this good everywhere (or only at the trader/faction above).</summary>
 	public string Good { get; set; } = "";
 
-	/// <summary>Price change, 0.2 = +20 %, -0.15 = −15 %.</summary>
+	/// <summary>Price change, 0.2 = +20 %, -0.15 = –15 %.</summary>
 	public double Price { get; set; }
 
-	/// <summary>Change of the supply of the good (−0.4 = much less on the market).</summary>
+	/// <summary>Change of the supply of the good (–0.4 = much less on the market).</summary>
 	public double Supply { get; set; }
 
 	/// <summary>Change of the demand for the good.</summary>
@@ -188,7 +188,7 @@ public sealed record PriceQuote(
 {
 	public bool CanBuy => Blocker == null;
 
-	/// <summary>Credits more (+) or less (−) than at the start of the week (0 if unknown).</summary>
+	/// <summary>Credits more (+) or less (–) than at the start of the week (0 if unknown).</summary>
 	public int Change => LastPrice > 0 ? Price - LastPrice : 0;
 
 	/// <summary>Price compared to the list price (1.0 = list price).</summary>
@@ -298,11 +298,11 @@ public static class MarketText
 		loyalty >= 10 ? "Kunde" :
 		"Neukunde";
 
-	/// <summary>"+20 %", "−15 %".</summary>
+	/// <summary>"+20 %", "–15 %".</summary>
 	public static string Percent(double fraction)
 	{
 		int percent = (int)Math.Round(fraction * 100, MidpointRounding.AwayFromZero);
-		return percent >= 0 ? "+" + percent + " %" : "−" + Math.Abs(percent) + " %";
+		return percent >= 0 ? "+" + percent + " %" : "–" + Math.Abs(percent) + " %";
 	}
 
 	public static string Weeks(int weeks) => weeks == 1 ? "1 Woche" : weeks + " Wochen";

@@ -54,7 +54,7 @@
       "text": "Vierzig Schiffe der Weitwanderer kreuzen den Kreuzweg und tauschen alles, was sie haben.",
       "weight": 2,
       "effects": [
-        { "trader": "weitwanderer_konvoi", "present": true, "price": -0.15, "weeks": 2, "text": "Konvoi der Weitwanderer im Hafen, Preise −15 %" }
+        { "trader": "weitwanderer_konvoi", "present": true, "price": -0.15, "weeks": 2, "text": "Konvoi der Weitwanderer im Hafen, Preise –15 %" }
       ]
     },
     {
@@ -65,7 +65,7 @@
       "minWeek": 2,
       "effects": [
         { "good": "kaldor_stout", "demand": 0.4, "weeks": 2 },
-        { "trader": "imperiale_intendantur", "price": -0.1, "weeks": 2, "text": "Imperiale Intendantur verkauft Überschüsse, −10 %" }
+        { "trader": "imperiale_intendantur", "price": -0.1, "weeks": 2, "text": "Imperiale Intendantur verkauft Überschüsse, –10 %" }
       ]
     },
     {
@@ -94,7 +94,7 @@
       "text": "Die Gilde feiert ihr Gründungsjahr – mit Rabatten für alle, die gerade zuhören.",
       "weight": 1,
       "effects": [
-        { "faction": "Silberkiel", "price": -0.2, "weeks": 1, "text": "Silberkiel-Gilde: Festrabatt −20 %" }
+        { "faction": "Silberkiel", "price": -0.2, "weeks": 1, "text": "Silberkiel-Gilde: Festrabatt –20 %" }
       ]
     },
     {
@@ -122,7 +122,7 @@
       "weight": 1,
       "minWeek": 2,
       "effects": [
-        { "trader": "soeldner_kantine", "price": -0.2, "weeks": 2, "text": "Dahls Kantinenlager räumt das Lager, −20 %" }
+        { "trader": "soeldner_kantine", "price": -0.2, "weeks": 2, "text": "Dahls Kantinenlager räumt das Lager, –20 %" }
       ]
     },
     {

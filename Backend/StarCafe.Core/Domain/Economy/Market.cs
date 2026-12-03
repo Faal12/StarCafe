@@ -10,7 +10,7 @@ namespace StarCafe.Core.Domain.Money;
 ///
 /// A bottle's price at a trader is the list price (portion price × portions) times:
 ///   the trader's own price for the good, the galactic market (demand ÷ supply), how empty his hold is,
-///   the standing with his faction (±25 %), how good a customer the Wirt is (up to −10 %),
+///   the standing with his faction (±25 %), how good a customer the Wirt is (up to –10 %),
 ///   a dead key figure (+20 %), running market effects (events, news), the cold store, express.
 ///
 /// Supply and demand of every good move every week: they drift back to normal, wobble a little,
@@ -388,7 +388,7 @@ internal static class Market
 				if (delta != 0 && EventLibrary.TryFaction(name, out Faction rival))
 				{
 					rep.Change(rival, delta, "Handel mit " + trader.Name, applyRivalry: false);
-					notes.Add($"{FactionInfo.DisplayName(rival)} {(delta > 0 ? "+" : "−")}{Math.Abs(delta)}.");
+					notes.Add($"{FactionInfo.DisplayName(rival)} {(delta > 0 ? "+" : "–")}{Math.Abs(delta)}.");
 				}
 			}
 		}
