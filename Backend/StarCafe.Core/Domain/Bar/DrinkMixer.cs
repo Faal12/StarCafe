@@ -28,8 +28,11 @@ public sealed class GuestOrder
 	public RecipeDef TargetRecipe => Template?.Kind == "rezept" ? BarLibrary.Recipe(Template.Recipe) : null;
 }
 
-/// <summary>How a served drink went down.</summary>
-public sealed record DrinkRating(int Score, string Band, string Reaction, int Tip, bool SpeciesProblem);
+/// <summary>
+/// How a served drink went down. <see cref="Paid"/>: what the guest pays for it (the recipe's price, half for a bad drink,
+/// nothing for a rule break); <see cref="Tip"/>: extra for quality.
+/// </summary>
+public sealed record DrinkRating(int Score, string Band, string Reaction, int Tip, bool SpeciesProblem, int Paid = 0);
 
 /// <summary>Mixing logic: taste profile, recipe matching, rating against an order.</summary>
 public sealed class DrinkMixer
@@ -193,9 +196,7 @@ public sealed class DrinkMixer
 		}
 		string band = score >= 90 ? "perfekt" : score >= 65 ? "gut" : score >= 40 ? "mittel" : "schlecht";
 		string reaction = speciesLine ?? Pick(band);
-		int price = served?.Price ?? 6;
-		int tip = (int)Math.Round(price * score / 100.0) + (score >= 90 ? 2 : 0);
-		return new DrinkRating(score, band, reaction, Math.Max(0, tip), speciesLine != null);
+		return new DrinkRating(score, band, reaction, Economy.TipFor(served, band), speciesLine != null, Economy.PriceFor(served, score));
 	}
 
 	/// <summary>Species rule broken by this taste? Returns the guest's complaint, or null.</summary>

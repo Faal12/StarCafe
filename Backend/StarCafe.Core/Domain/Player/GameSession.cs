@@ -42,6 +42,7 @@ internal static class GameSession
 		WorldService.State.Reset();
 		PlayerState.Reset();
 		MemoryService.Reset();
+		Economy.Reset();
 	}
 
 	public static void BeginShift() => ShiftStarted?.Invoke();
@@ -56,8 +57,8 @@ internal static class GameSession
 		// Rumours spread (some reach the radio) and the wanted level fades.
 		MemoryService.EndShift(Clock.Week);
 		LastShiftRadio = EventService.State.TakePendingRadio();
-		Economy.ChargeWeekly();
-		LastShiftLedger = PlayerState.TakeLedger();
+		// Costs of the week, interest on debts, the night delivery – and the cash book for the shift-end screen.
+		LastShiftLedger = Economy.CloseWeek().Lines;
 
 		ShiftEnd time = Clock.EndShift();
 		bool changed = ReputationService.State.ApplyWeeklyDrift();
@@ -81,7 +82,8 @@ internal static class GameSession
 			Events = EventService.State.Export(),
 			World = WorldService.State.Export(),
 			Player = PlayerState.Export(),
-			Memory = MemoryService.Export()
+			Memory = MemoryService.Export(),
+			Economy = Economy.Export()
 		};
 
 		if (!GamePlatform.Files.WriteText(AutosavePath, SaveSerializer.ToJson(data), out string error))
@@ -115,6 +117,7 @@ internal static class GameSession
 		WorldService.State.Import(data.World);
 		PlayerState.Import(data.Player);
 		MemoryService.Import(data.Memory);
+		Economy.Import(data.Economy);
 		Clock.Restore(data.Day, data.ConjunctionShift);
 		return true;
 	}

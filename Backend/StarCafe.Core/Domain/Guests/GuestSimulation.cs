@@ -135,6 +135,15 @@ public sealed class GuestSimulation
 	/// <summary>Number of free-standing seats in the tavern; set by the frontend from the scene.</summary>
 	public int SeatCount { get; set; }
 
+	/// <summary>Guests at once right now: the base limit (more in the Conjunction) plus upgrades like extra bar stools.</summary>
+	public int GuestLimit => (GameSession.Clock.ConjunctionShift ? MaxGuestsConjunction : MaxGuests) + TavernUpgrades.ExtraGuests;
+
+	/// <summary>Spawn delays are multiplied by this (an upgrade like the neon sign brings guests sooner; never below half).</summary>
+	public static double RushFactor => Math.Max(0.5, 1.0 - TavernUpgrades.Bonus(UpgradeDef.EffectRush));
+
+	/// <summary>Patience is multiplied by this (an upgrade like the jukebox makes waiting easier).</summary>
+	public static double PatienceBonus => 1.0 + TavernUpgrades.Bonus(UpgradeDef.EffectPatience);
+
 	/// <summary>Guests who are in the tavern (not yet gone).</summary>
 	public IReadOnlyList<GuestModel> Guests => _guests;
 
@@ -180,9 +189,8 @@ public sealed class GuestSimulation
 		}
 
 		bool conjunction = GameSession.Clock.ConjunctionShift;
-		_spawnTimer = (SpawnDelayMin + (SpawnDelayMax - SpawnDelayMin) * GamePlatform.Random.NextDouble()) * (conjunction ? 0.6 : 1.0);
-		int limit = conjunction ? MaxGuestsConjunction : MaxGuests;
-		if (_guests.Count < limit && powerOn)
+		_spawnTimer = (SpawnDelayMin + (SpawnDelayMax - SpawnDelayMin) * GamePlatform.Random.NextDouble()) * (conjunction ? 0.6 : 1.0) * RushFactor;
+		if (_guests.Count < GuestLimit && powerOn)
 		{
 			Spawn();
 		}
@@ -263,8 +271,8 @@ public sealed class GuestSimulation
 		int fine = 0;
 		if (broken != null)
 		{
-			// Rule broken: no tip, a warning, and the guest says so. The third warning of a shift costs a fine.
-			rating = new DrinkRating(Math.Min(rating.Score, 20), "schlecht", broken.Complaint, 0, rating.SpeciesProblem);
+			// Rule broken: the guest pays nothing, a warning, and the guest says so. The third warning of a shift costs a fine.
+			rating = new DrinkRating(Math.Min(rating.Score, 20), "schlecht", broken.Complaint, 0, rating.SpeciesProblem, Paid: 0);
 			Stats.RuleBreaks++;
 			ReputationService.State.ChangeGastrecht(-2, "Verstoß gegen die Hausordnung: " + broken.Title);
 			if (EventLibrary.TryFaction(guest.Faction, out Faction offended))
@@ -275,7 +283,7 @@ public sealed class GuestSimulation
 			{
 				fine = BarShiftStats.FineAmount;
 				Stats.Fines += fine;
-				PlayerState.AddCredits(-fine, "Bußgeld der Hafenaufsicht (Hausordnung)");
+				PlayerState.AddCredits(-fine, "Bußgeld der Hafenaufsicht (Hausordnung)", LedgerCategory.Strafen);
 				MemoryService.ChangeWanted(5, "Wiederholte Verstöße gegen die Hausordnung");
 			}
 		}
@@ -291,9 +299,16 @@ public sealed class GuestSimulation
 				Stats.Bad++;
 			}
 		}
+		if (rating.Paid > 0)
+		{
+			PlayerState.AddCredits(rating.Paid, $"{drink.DisplayName} an {guest.DisplayName}", LedgerCategory.Verkauf);
+			Stats.Sales += rating.Paid;
+		}
+		// Lamps and decoration: happy guests tip more.
+		rating = rating with { Tip = Economy.WithTipBonus(rating.Tip) };
 		if (rating.Tip > 0)
 		{
-			PlayerState.AddCredits(rating.Tip, "Trinkgeld von " + guest.DisplayName);
+			PlayerState.AddCredits(rating.Tip, "Trinkgeld von " + guest.DisplayName, LedgerCategory.Trinkgeld);
 			Stats.Tips += rating.Tip;
 		}
 
@@ -301,7 +316,7 @@ public sealed class GuestSimulation
 		int steady = broken == null && Tray.CarriedCalmly(drink) ? Tray.SteadyBonus : 0;
 		if (steady > 0)
 		{
-			PlayerState.AddCredits(steady, "Ruhige Hand – " + guest.DisplayName);
+			PlayerState.AddCredits(steady, "Ruhige Hand – " + guest.DisplayName, LedgerCategory.Trinkgeld);
 			Stats.Tips += steady;
 		}
 
@@ -521,7 +536,7 @@ public sealed class GuestSimulation
 	private void SetState(GuestModel guest, GuestState state)
 	{
 		guest.State = state;
-		guest.PatienceMax = (state == GuestState.WantsToOrder ? OrderPatience : DrinkPatience) * PatienceFactor(GameSession.Clock.Week);
+		guest.PatienceMax = (state == GuestState.WantsToOrder ? OrderPatience : DrinkPatience) * PatienceFactor(GameSession.Clock.Week) * PatienceBonus;
 		guest.Patience = guest.PatienceMax;
 		GuestChanged?.Invoke(guest);
 	}

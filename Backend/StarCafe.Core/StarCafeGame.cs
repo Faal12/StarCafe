@@ -131,9 +131,11 @@ public sealed class StarCafeGame
 
 	// ---- player ----
 
-	public void AddCredits(int amount, string reason) => PlayerState.AddCredits(amount, reason);
+	/// <summary>Books money (may take the credits below zero: debts). The category groups it in the week report.</summary>
+	public void AddCredits(int amount, string reason, LedgerCategory category = LedgerCategory.Sonstiges) => PlayerState.AddCredits(amount, reason, category);
 
-	public bool TrySpend(int amount, string reason) => PlayerState.TrySpend(amount, reason);
+	/// <summary>Pays only if the player can afford it.</summary>
+	public bool TrySpend(int amount, string reason, LedgerCategory category = LedgerCategory.Sonstiges) => PlayerState.TrySpend(amount, reason, category);
 
 	public bool KnowsRecipe(string id) => PlayerState.KnowsRecipe(id);
 
@@ -143,7 +145,67 @@ public sealed class StarCafeGame
 	/// <summary>Remembers something the player did.</summary>
 	public void Record(string kind, string text, IEnumerable<string> tags = null, bool witnessed = false) => PlayerState.Record(kind, text, tags, witnessed);
 
-	public int IngredientCost(IngredientDef ingredient) => Economy.IngredientCost(ingredient);
+	// ---- economy: bottles, supplier, upgrades, debts ----
+
+	public const int PortionsPerBottle = BarStock.PortionsPerBottle;
+
+	/// <summary>A bottle counts as "running low" with this many portions or fewer left.</summary>
+	public const int LowPortions = BarStock.LowPortions;
+
+	/// <summary>Shelf space per ingredient, in bottles (on the shelf plus ordered).</summary>
+	public const int MaxBottles = BarStock.MaxBottles;
+
+	/// <summary>Bought from the supplier and kept in portions (false for free things and items like Alienschleim).</summary>
+	public bool IsStocked(IngredientDef ingredient) => BarStock.IsStocked(ingredient);
+
+	/// <summary>Ingredients the supplier sells, in the order of the data file.</summary>
+	public IEnumerable<IngredientDef> StockedIngredients => BarStock.StockedIngredients;
+
+	/// <summary>Portions left on the shelf.</summary>
+	public int Portions(string ingredientId) => BarStock.Portions(ingredientId);
+
+	/// <summary>Bottles ordered that come with the night delivery.</summary>
+	public int PendingBottles(string ingredientId) => BarStock.PendingBottles(ingredientId);
+
+	/// <summary>How many more bottles may be ordered (shelf space).</summary>
+	public int FreeShelf(string ingredientId) => BarStock.FreeShelf(ingredientId);
+
+	public int BottlePrice(IngredientDef ingredient, bool express = false) => BarStock.BottlePrice(ingredient, express);
+
+	/// <summary>Orders bottles: normally with the night delivery, express on the shelf at once (+50 %). Paid now, never on credit.</summary>
+	public StockOrderResult OrderBottles(string ingredientId, int bottles, bool express) => BarStock.Order(ingredientId, bottles, express);
+
+	/// <summary>All upgrades for the tavern (Data/Economy/upgrades.json).</summary>
+	public IReadOnlyList<UpgradeDef> Upgrades => TavernUpgrades.All;
+
+	public bool OwnsUpgrade(string id) => TavernUpgrades.Owns(id);
+
+	/// <summary>Why the upgrade cannot be bought now, or null if it can.</summary>
+	public string UpgradeBlocker(string id) => TavernUpgrades.Blocker(id);
+
+	public bool BuyUpgrade(string id, out string message) => TavernUpgrades.TryBuy(id, out message);
+
+	/// <summary>Costs at the end of this week: docking fee, energy, upkeep (interest comes on top if in debt).</summary>
+	public int WeeklyCosts => Economy.WeeklyCosts;
+
+	public const int DockingFee = Economy.DockingFee;
+
+	public const int EnergyCost = Economy.EnergyCost;
+
+	/// <summary>Weeks in a row in debt; from <see cref="DebtWeeksBeforeConsequences"/> on it costs Gastrecht every week.</summary>
+	public int DebtWeeks => Economy.DebtWeeks;
+
+	public const int DebtWeeksBeforeConsequences = Economy.DebtWeeksBeforeConsequences;
+
+	/// <summary>The cash book of the last shift, grouped, with the night delivery (shift-end screen).</summary>
+	public WeekReport LastWeekReport => Economy.LastReport;
+
+	/// <summary>Bottles, orders or upgrades changed.</summary>
+	public event Action EconomyChanged
+	{
+		add => Economy.Changed += value;
+		remove => Economy.Changed -= value;
+	}
 
 	// ---- tasks (e.g. the blackout) ----
 

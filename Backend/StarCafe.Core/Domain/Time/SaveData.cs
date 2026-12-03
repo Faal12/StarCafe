@@ -43,6 +43,9 @@ public sealed class SaveData
 
 	/// <summary>Wanted level, what factions know, unspread rumours. Missing in older saves (then empty).</summary>
 	public MemorySnapshot Memory { get; set; }
+
+	/// <summary>Bottles on the shelf, deliveries, upgrades, weeks in debt. Missing in older saves (then the start stock).</summary>
+	public EconomySnapshot Economy { get; set; }
 }
 
 public static class SaveSerializer

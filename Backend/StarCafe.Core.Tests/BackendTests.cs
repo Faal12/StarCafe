@@ -809,6 +809,8 @@ public class BarServiceTests
 		mixer.Method = recipe.Method;
 		PlayerState.AddCredits(500, "Test");
 		int credits = PlayerState.Credits;
+		string bottle = recipe.Ingredients.FirstOrDefault(i => BarStock.IsStocked(BarLibrary.Ingredient(i)));
+		int portions = BarStock.Portions(bottle);
 		MixResult result = BarService.Finish(mixer, null);
 
 		Assert.True(result.Ok);
@@ -816,7 +818,11 @@ public class BarServiceTests
 		Assert.True(PlayerState.KnowsRecipe(recipe.Id));
 		Assert.Equal(1, Tray.DrinkCount);
 		Assert.True(mixer.IsEmpty);
-		Assert.True(PlayerState.Credits <= credits); // ingredients cost money
+		Assert.Equal(credits, PlayerState.Credits); // the bottles were paid at the supplier
+		if (bottle != null)
+		{
+			Assert.Equal(portions - recipe.Ingredients.Count(i => i == bottle), BarStock.Portions(bottle));
+		}
 	}
 
 	[Fact]

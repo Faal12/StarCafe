@@ -136,6 +136,7 @@ public class HouseRuleTests
 			Assert.True(result.Served);
 			Assert.Equal(HouseRules.DutyAlcohol, result.Rule?.Id);
 			Assert.Equal(0, result.Rating.Tip);
+			Assert.Equal(0, result.Rating.Paid); // a forbidden drink is not paid for
 			Assert.Equal(round, result.Warnings);
 			Assert.Equal(round == 3 ? BarShiftStats.FineAmount : 0, result.Fine);
 			Assert.Equal(credits - result.Fine, PlayerState.Credits);
