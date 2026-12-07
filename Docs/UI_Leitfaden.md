@@ -29,7 +29,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 |---|---|---|
 | `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Wochenbuch, Radio, Gerüchte; scrollt, wenn er zu lang wird) | 20 |
 | `InventoryHud` | Schnellleiste, Credits (rot im Minus), Hinweise („+₡12“), Inventar (Tab) | 15 |
-| `SupplyWindow` (`Scripts/Ui/SupplyWindow.cs`, im Code gebaut) | Lieferterminal: Reiter **Vorrat & Lieferant** (Regal-Anzeige `ShelfGauge`, +1 Flasche / Express), **Ausbau** (Karten mit Wirkung, Preis, Unterhalt), **Wochenbuch** (Kasse der Woche nach Gruppen, letzte Buchungen, letzte Woche, Schulden-Warnung). Hält das Spiel an. Das Gerät im Schankraum: `Scripts/World/SupplyTerminal.cs` | 29 |
+| `SupplyWindow` (`Scripts/Ui/SupplyWindow.cs`, im Code gebaut) | Lieferterminal: Laufband „MARKT LIVE“ (`MarketTicker`) unter den Reitern; Reiter **Markt & Händler** (`Scripts/Ui/MarketView.cs`: links die Händler mit Wappen, Ansehen-Balken und Preis-Chip; in der Mitte der gewählte Händler mit Gruß, Fakten, Sperr-Banner, laufenden Folgen und seinen Waren samt Laderaum, Verlauf, „+1“ / „Express“; rechts die gewählte Ware mit Preiskurve, Angebot/Nachfrage, allen Angeboten und dem Preisaufbau), **Vorrat** (Regal je Sorte mit bestem Angebot, „+1“ beim günstigsten Händler, „Markt ›“, „Heute Nacht kommt“), **Ausbau** (Karten mit Wirkung, Preis, Unterhalt), **Wochenbuch** (Kasse der Woche nach Gruppen, letzte Buchungen, letzte Woche, Schulden-Warnung). Hält das Spiel an. `SupplyWindow.OpenMarket(host, händler, ware)` öffnet den Markt auf einer Ware. Das Gerät im Schankraum: `Scripts/World/SupplyTerminal.cs` (Preiskurve auf dem Schirm, „!“ bei neuen Marktmeldungen) | 29 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
 | `PickpocketHud` (`Scenes/Ui/PickpocketHud.tscn`) | Taschendiebstahl: gezeichnetes Zifferblatt `PocketDial` (Kopf des Gastes, Zeit-Ring mit Marke, Beute-Marken um den Ring mit Kosten-Vorschau, Misstrauens-Auge; mittig zentriert über der Schnellleiste), Warnung, Flokis Flüstern; wird beim ersten Mal geladen (Taste **Q** am Gast) | 26 |
 | `GuestChatPanel` (`Scenes/Ui/GuestChat.tscn`) | Plaudern mit einem Gast: Chat, Eingabe, Stimmung, „Bestellung erklärt“; wird beim ersten Mal geladen | 29 |
@@ -156,12 +156,20 @@ Alles über `StarCafeGame.Current` (Regeln: `Data/Economy/README.md`):
 |---|---|
 | `DrinkRating.Paid`, `DrinkRating.Tip` | Bewertung im `OrderPanel` („Bezahlt ₡9 · Trinkgeld ₡4“) |
 | `Credits` (darf negativ sein), `DebtWeeks` | `InventoryHud` rot im Minus; Lampe am Lieferterminal blinkt rot |
-| `IsStocked`, `Portions`, `PendingBottles`, `FreeShelf`, `BottlePrice`, `OrderBottles` | Flaschen am Tresen (Füllstand, „×12“, gelb wenn knapp), Regal-Karten, Reiter „Vorrat“ |
+| `IsStocked`, `Portions`, `PendingBottles`, `FreeShelf` | Flaschen am Tresen (Füllstand, „×12“, gelb wenn knapp), Regal-Karten, Reiter „Vorrat“ |
+| `Traders`, `Trader(id)`, `TraderStatus(id)` (`TraderStatus`: `Open`, `Blocker`, `Standing`, `Level`, `Loyalty`, `LoyaltyName`, `Present`, `Weakened`, `Greeting`, `Effects`) | Händlerliste und Kopf des Händlers im Reiter „Markt & Händler“ |
+| `Quote(händler, ware, express)` (`PriceQuote`: `Price`, `ListPrice`, `Factors`, `Change`, `Stock`, `CanBuy`, `Blocker`), `BuyBottles(händler, ware, flaschen, express)` | Warenzeilen mit Preis, ▲/▼ zur Vorwoche, Laderaum, „+1“ und „Express“; Tooltip = Preisaufbau |
+| `MarketGood(ware)` (`Supply`, `Demand`, `Index`, `ReferencePrice`, `History`, `Causes`), `QuotesFor(ware)` | Rechte Spalte: Preiskurve, Angebot/Nachfrage, alle Angebote am Kreuzweg |
+| `MarketEffects`, `MarketWeeksLeft(effekt)`, `MarketNews`, `SeizeChance` | Laufband, Folgen-Zeilen (◆ Entscheidung, ◇ Marktmeldung, „noch 3 Wo.“), Schmuggel-Fakt |
+| `BestQuote(ware)`, `BottlePrice`, `OrderBottles` | Reiter „Vorrat“: bestes Angebot und „+1“ beim günstigsten offenen Händler |
+| `Shipments` (`Shipment`: Ware, Flaschen, Händler) | „Heute Nacht kommt“ im Reiter „Vorrat“ (Schmuggelware mit Beschlagnahme-Chance) |
 | `Upgrades`, `OwnsUpgrade`, `UpgradeBlocker`, `BuyUpgrade` | Reiter „Ausbau“; gekaufte Ausbauten stehen im Schankraum (`Scripts/World/TavernUpgradeProps.cs`: Barhocker, Musikbox, Leuchtreklame, Kühllager, Lichterketten und Pflanzen) |
-| `Ledger`, `LastWeekReport` (`WeekReport`: `Groups()`, `Result`, `Deliveries`), `WeeklyCosts` | Reiter „Wochenbuch“, Schichtende-Bildschirm („WOCHENBUCH“) |
+| `Ledger`, `LastWeekReport` (`WeekReport`: `Groups()`, `Result`, `Deliveries`, `Market`), `WeeklyCosts` | Reiter „Wochenbuch“, Schichtende-Bildschirm („WOCHENBUCH“, „MARKT AM KREUZWEG“) |
 | `EconomyChanged` | Fenster und Ausbauten neu zeichnen |
 
 Geld im Text immer über `GameHud.Money(betrag)`: „+₡12“ / „–₡40“ (Halbgeviertstrich – das Minuszeichen fehlt in der Schrift und macht die Zeile höher).
+
+Gezeichnete Bausteine (Preiskurve, Wappen, Laufband) zeichnen **einmal** und bewegen sich nur über `Modulate`, `Scale` oder `Position` (`Glow` in `MarketView.cs`). `QueueRedraw()` in jedem Bild mit Kreisen und Polygonen legt jedes Mal neue Grafikpuffer an; unter D3D12 lief der Speicher damit nach Sekunden voll. Scroll-Bereiche mit umbrechendem Text bekommen `VerticalScrollMode = Reserve`, und lange Namen werden mit „…“ gekürzt: Ein Balken, der kommt und geht, oder eine zu breite Zeile ändert die Fensterbreite, der Text bricht neu um, und das Fenster flackert in jedem Bild.
 
 ## Aktionsrad (ein HUD für alle Interaktionen)
 

@@ -3,9 +3,10 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The supply terminal in the taproom, left of the bar: order bottles, buy upgrades, read the cash book
+/// The supply terminal in the taproom, left of the bar: the market of the traders, the shelf, upgrades, the cash book
 /// (<see cref="SupplyWindow"/>). Drawn in code: a standing console with a slanted screen and a delivery hatch.
-/// The lamp blinks amber when a bottle runs low and red when the till is in the red.
+/// The screen shows a live price curve and the shelf; the lamp blinks amber when a bottle runs low,
+/// red when the till is in the red, and a "!" blinks while there is market news the player has not read.
 /// </summary>
 public partial class SupplyTerminal : Node2D, IWheelSource
 {
@@ -36,6 +37,16 @@ public partial class SupplyTerminal : Node2D, IWheelSource
 		QueueRedraw();
 	}
 
+	/// <summary>New market news since the player last opened the terminal.</summary>
+	private static bool UnreadNews =>
+		StarCafeGame.Current.LastWeekReport.Market.Count > 0 && SupplyWindow.SeenReport != StarCafeGame.Current.LastWeekReport;
+
+	/// <summary>The good whose price moved most since last week (for the curve on the screen).</summary>
+	private static MarketGood Mover =>
+		StarCafeGame.Current.StockedIngredients.Select(i => StarCafeGame.Current.MarketGood(i.Id)).Where(g => g != null && g.History.Count >= 2)
+			.OrderByDescending(g => System.Math.Abs(g.ReferencePrice - g.LastReferencePrice) / (double)System.Math.Max(1, g.LastReferencePrice))
+			.FirstOrDefault();
+
 	/// <summary>A bottle on the shelf is (almost) empty.</summary>
 	private static bool RunningLow =>
 		StarCafeGame.Current.StockedIngredients.Any(i => StarCafeGame.Current.Portions(i.Id) <= StarCafeGame.LowPortions);
@@ -62,18 +73,43 @@ public partial class SupplyTerminal : Node2D, IWheelSource
 		DrawColoredPolygon(head, new Color(0.15f, 0.2f, 0.24f));
 		Vector2[] screen = { new Vector2(-24f, -81f), new Vector2(24f, -81f), new Vector2(21f, -52f), new Vector2(-21f, -52f) };
 		DrawColoredPolygon(screen, new Color(0.02f, 0.06f, 0.08f));
-		// on the screen: little bottle bars (how full the shelf is) and a crate
-		List<IngredientDef> stocked = StarCafeGame.Current.StockedIngredients.Take(8).ToList();
+		// on the screen, top: a price curve that draws itself again and again (the good that moved most)
+		MarketGood mover = Mover;
+		if (mover != null)
+		{
+			IReadOnlyList<int> points = mover.History;
+			int min = points.Min(), max = points.Max();
+			float span = Mathf.Max(1, max - min);
+			float reveal = Mathf.Clamp(Mathf.PosMod((float)_clock, 5f) / 2.5f, 0f, 1f);
+			int shown = Mathf.Max(2, Mathf.CeilToInt(reveal * points.Count));
+			Vector2[] line = new Vector2[shown];
+			for (int i = 0; i < shown; i++)
+			{
+				line[i] = new Vector2(-20f + i * 40f / (points.Count - 1), -66f - (points[i] - min) / span * 11f);
+			}
+			bool up = mover.ReferencePrice >= mover.LastReferencePrice;
+			Color curve = up ? new Color(1f, 0.55f, 0.45f) : new Color(0.5f, 1f, 0.65f);
+			DrawPolyline(line, new Color(curve, 0.9f), 1f, true);
+			DrawCircle(line[^1], 1.3f, curve);
+		}
+		DrawLine(new Vector2(-21f, -63f), new Vector2(21f, -63f), new Color(cyan, 0.15f), 1f);
+		// bottom: little bottle bars (how full the shelf is)
+		List<IngredientDef> stocked = StarCafeGame.Current.StockedIngredients.Take(9).ToList();
 		for (int i = 0; i < stocked.Count; i++)
 		{
 			int portions = StarCafeGame.Current.Portions(stocked[i].Id);
 			float full = Mathf.Clamp(portions / (float)(StarCafeGame.MaxBottles * StarCafeGame.PortionsPerBottle), 0f, 1f);
-			float h = 3f + 16f * full;
+			float h = 2f + 7f * full;
 			Color c = portions <= 0 ? new Color(1f, 0.4f, 0.35f) : portions <= StarCafeGame.LowPortions ? new Color(1f, 0.8f, 0.3f) : cyan;
-			DrawRect(new Rect2(-19f + i * 4.6f, -56f - h, 3f, h), new Color(c, 0.85f));
+			DrawRect(new Rect2(-19f + i * 4.4f, -53f - h, 3f, h), new Color(c, 0.85f));
 		}
-		DrawRect(new Rect2(8f, -72f, 11f, 9f), new Color(cyan, 0.5f), false, 1f);
-		DrawLine(new Vector2(8f, -68f), new Vector2(19f, -68f), new Color(cyan, 0.5f), 1f);
+		// unread market news: a blinking "!" in the corner of the screen
+		if (UnreadNews && Mathf.PosMod((float)_clock, 1f) < 0.6f)
+		{
+			DrawRect(new Rect2(15f, -80f, 7f, 9f), new Color(0.95f, 0.75f, 0.25f, 0.9f));
+			DrawRect(new Rect2(18f, -79f, 1.2f, 4.5f), new Color(0.1f, 0.06f, 0f));
+			DrawRect(new Rect2(18f, -73.5f, 1.2f, 1.2f), new Color(0.1f, 0.06f, 0f));
+		}
 		// lamp
 		float t = (float)_clock;
 		bool debt = StarCafeGame.Current.Credits < 0;
@@ -94,7 +130,8 @@ public partial class SupplyTerminal : Node2D, IWheelSource
 
 	public void CollectOptions(List<WheelOption> options)
 	{
-		options.Add(new WheelOption { Label = RunningLow ? "Nachbestellen!" : "Vorrat & Lieferant", Glyph = "▤", Run = () => SupplyWindow.Open(this, SupplyWindow.Tab.Vorrat) });
+		options.Add(new WheelOption { Label = UnreadNews ? "Markt: Neuigkeiten!" : "Markt & Händler", Glyph = "◆", Run = () => SupplyWindow.Open(this, SupplyWindow.Tab.Markt) });
+		options.Add(new WheelOption { Label = RunningLow ? "Nachbestellen!" : "Vorrat", Glyph = "▤", Run = () => SupplyWindow.Open(this, SupplyWindow.Tab.Vorrat) });
 		options.Add(new WheelOption { Label = "Taverne ausbauen", Glyph = "✦", Run = () => SupplyWindow.Open(this, SupplyWindow.Tab.Ausbau) });
 		options.Add(new WheelOption { Label = "Wochenbuch", Glyph = "₡", Run = () => SupplyWindow.Open(this, SupplyWindow.Tab.Wochenbuch) });
 	}

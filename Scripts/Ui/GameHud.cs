@@ -110,6 +110,7 @@ public partial class GameHud : CanvasLayer
 		if (summary.StandingChanged)
 			text += "\n\nMit der Zeit verblasst manches Ansehen, und alte Wunden heilen.";
 		text += WeekBook(StarCafeGame.Current.LastWeekReport);
+		text += MarketBook(StarCafeGame.Current.LastWeekReport);
 
 		var news = StarCafeGame.Current.LastShiftRadio;
 		if (GameSettings.RadioEnabled && news.Count > 0)
@@ -154,7 +155,7 @@ public partial class GameHud : CanvasLayer
 	{
 		LedgerCategory.Verkauf => "Verkauf",
 		LedgerCategory.Trinkgeld => "Trinkgeld",
-		LedgerCategory.Einkauf => "Einkauf beim Lieferanten",
+		LedgerCategory.Einkauf => "Einkauf auf dem Markt",
 		LedgerCategory.Fixkosten => "Liegegebühr, Energie, Unterhalt",
 		LedgerCategory.Ausbau => "Ausbau der Taverne",
 		LedgerCategory.Strafen => "Bußgelder und Zinsen",
@@ -175,7 +176,11 @@ public partial class GameHud : CanvasLayer
 		}
 		text += $"\nErgebnis der Woche {Money(report.Result)}  ·  Kasse {Money(report.Balance, sign: false)}";
 		if (report.Deliveries.Count > 0)
-			text += "\nNachtlieferung: " + string.Join(", ", report.Deliveries);
+		{
+			text += "\nNachtlieferung:";
+			foreach (string delivery in report.Deliveries)
+				text += "\n  • " + delivery;
+		}
 		if (report.DebtWeeks > 0)
 		{
 			int left = StarCafeGame.DebtWeeksBeforeConsequences - report.DebtWeeks;
@@ -184,6 +189,18 @@ public partial class GameHud : CanvasLayer
 				: $"\n⚠ Seit {report.DebtWeeks} Wochen Schulden: die Hafenverwaltung kürzt das Gastrecht.";
 		}
 		return text;
+	}
+
+	/// <summary>"MARKT" block: market news of the new week and big price changes (empty in a quiet week).</summary>
+	private static string MarketBook(WeekReport report)
+	{
+		if (report == null || report.Market.Count == 0)
+			return "";
+
+		string text = "\n\nMARKT AM KREUZWEG";
+		foreach (string line in report.Market)
+			text += "\n• " + line;
+		return text + "\nDetails am Lieferterminal (Markt & Händler).";
 	}
 
 	/// <summary>"BAR" block of the shift-end screen: what was served, rule breaks, refusals (empty if nothing happened at the bar).</summary>
