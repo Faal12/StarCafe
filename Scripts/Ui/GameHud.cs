@@ -21,8 +21,18 @@ public partial class GameHud : CanvasLayer
 
 	private ScrollContainer _shiftEndScroll;
 
+	/// <summary>"Bekanntheit ★★☆☆☆ Geheimtipp" with a thin bar to the next level, and how the evening goes.</summary>
+	private Label _fame;
+
+	private FameMeter _fameMeter;
+
+	private Label _evening;
+
+	private double _fameClock;
+
 	public override void _Ready()
 	{
+		BuildFame();
 		_shiftEndContinue.Pressed += CloseShiftEnd;
 		// Put the text into a scroll box (the layout in GameHud.tscn has none).
 		Node box = _shiftEndText.GetParent();
@@ -86,6 +96,89 @@ public partial class GameHud : CanvasLayer
 
 	private void OnWantedChanged(int old, int now, string reason) => RefreshWanted();
 
+	/// <summary>Adds the fame lines under the date (the layout in GameHud.tscn has none).</summary>
+	private void BuildFame()
+	{
+		Node column = _wanted.GetParent();
+		_fame = new Label { MouseFilter = Control.MouseFilterEnum.Stop };
+		_fame.AddThemeFontSizeOverride("font_size", 13);
+		_fame.AddThemeColorOverride("font_color", new Color(0.95f, 0.82f, 0.45f));
+		_fameMeter = new FameMeter { CustomMinimumSize = new Vector2(0f, 4f), MouseFilter = Control.MouseFilterEnum.Ignore };
+		_evening = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+		_evening.AddThemeFontSizeOverride("font_size", 12);
+		column.AddChild(_fame);
+		column.AddChild(_fameMeter);
+		column.AddChild(_evening);
+		RefreshFame();
+	}
+
+	public override void _Process(double delta)
+	{
+		// texts only; the meter redraws only when its numbers change
+		_fameClock -= delta;
+		if (_fameClock <= 0)
+		{
+			_fameClock = 0.25;
+			RefreshFame();
+		}
+	}
+
+	private void RefreshFame()
+	{
+		if (_fame == null)
+			return;
+
+		StarCafeGame game = StarCafeGame.Current;
+		FameLevel level = game.FameLevel;
+		_fame.Text = $"Bekanntheit {FameText.Stars(level)} {level.Name}";
+		_fame.TooltipText = FameTooltip(game);
+		_fameMeter.SetFame(game.Fame, level, game.NextFameLevel, game.FamePending);
+
+		EveningStatus evening = game.EveningStatus;
+		if (evening.Over)
+		{
+			_evening.Text = "Feierabend – alle Gäste waren da";
+			SetColor(_evening, new Color(0.55f, 1f, 0.7f));
+		}
+		else
+		{
+			string door = evening.AtDoor > 0 ? $" · {evening.AtDoor} an der Tür" : "";
+			_evening.Text = $"Heute {evening.Arrived}/{evening.Planned} Gäste · {evening.Phase}{door}";
+			SetColor(_evening, evening.AtDoor > 0 ? UiKit.Warn : UiKit.Muted);
+		}
+	}
+
+	/// <summary>Changes the colour only when it differs (an override always redraws the label).</summary>
+	private static void SetColor(Label label, Color color)
+	{
+		if (label.GetThemeColor("font_color") != color)
+			label.AddThemeColorOverride("font_color", color);
+	}
+
+	/// <summary>Level, what it brings, the way to the next one and this week's word of mouth.</summary>
+	private static string FameTooltip(StarCafeGame game)
+	{
+		FameLevel level = game.FameLevel;
+		string text = $"{level.Name} ({game.Fame}/100): {level.Description}\n{level.Guests} Gäste am Abend, höchstens {level.AtOnce} zugleich.";
+		FameLevel next = game.NextFameLevel;
+		if (next != null)
+			text += $"\nNoch {next.From - game.Fame} bis „{next.Name}“ ({next.Guests} Gäste, {next.AtOnce} zugleich).";
+		EveningPlan plan = game.Evening;
+		if (plan.Reasons.Count > 0)
+			text += "\nHeute: " + FameText.Describe(plan);
+		if (game.FameNotes.Count > 0)
+		{
+			text += $"\n\nGerede diese Woche ({FameText.Signed(game.FamePending)}, zählt am Wochenende):";
+			foreach (FameNote note in game.FameNotes)
+				text += "\n• " + note.Line;
+		}
+		else
+		{
+			text += "\n\nPerfekte Drinks bringen Bekanntheit, verärgerte Gäste und Ärger kosten sie.";
+		}
+		return text;
+	}
+
 	/// <summary>"Fahndung ▮▮▮▯▯▯▯▯▯▯ 35 · unter Beobachtung" – only shown while the wanted level is above 0.</summary>
 	private void RefreshWanted()
 	{
@@ -111,6 +204,7 @@ public partial class GameHud : CanvasLayer
 			text += "\n\nMit der Zeit verblasst manches Ansehen, und alte Wunden heilen.";
 		text += WeekBook(StarCafeGame.Current.LastWeekReport);
 		text += MarketBook(StarCafeGame.Current.LastWeekReport);
+		text += FameBook(StarCafeGame.Current.LastFameReport);
 
 		var news = StarCafeGame.Current.LastShiftRadio;
 		if (GameSettings.RadioEnabled && news.Count > 0)
@@ -203,6 +297,24 @@ public partial class GameHud : CanvasLayer
 		return text + "\nDetails am Lieferterminal (Markt & Händler).";
 	}
 
+	/// <summary>"BEKANNTHEIT" block: old → new value, the word of mouth, a new level and what the next evening brings.</summary>
+	private static string FameBook(FameReport report)
+	{
+		if (report == null)
+			return "";
+
+		string text = $"\n\nBEKANNTHEIT: {report.LevelAfter.Name} {report.Before} → {report.After} ({FameText.Signed(report.Change)})";
+		foreach (string line in report.Lines)
+			text += "\n• " + line;
+		if (report.LevelUp)
+			text += $"\n★ Aufgestiegen: „{report.LevelAfter.Name}“ – ab jetzt {report.LevelAfter.Guests} Gäste am Abend, {report.LevelAfter.AtOnce} zugleich.";
+		else if (report.LevelDown)
+			text += $"\n▼ Abgestiegen: „{report.LevelAfter.Name}“ – nur noch {report.LevelAfter.Guests} Gäste am Abend.";
+		else if (report.Lines.Count == 0)
+			text += "\n• Diese Woche hat niemand über die Taverne geredet.";
+		return text;
+	}
+
 	/// <summary>"BAR" block of the shift-end screen: what was served, rule breaks, refusals (empty if nothing happened at the bar).</summary>
 	private static string BarSummary()
 	{
@@ -213,6 +325,8 @@ public partial class GameHud : CanvasLayer
 		string text = "\n\nBAR: " + bar.Served + " serviert" + (bar.Perfect > 0 ? $" ({bar.Perfect} perfekt)" : "") + $" · Umsatz ₡{bar.Sales} · Trinkgeld ₡{bar.Tips}";
 		if (bar.Left > 0)
 			text += $"\n• {bar.Left} Gast/Gäste verärgert gegangen";
+		if (bar.TurnedAway > 0)
+			text += $"\n• {bar.TurnedAway}× vor der vollen Tür umgedreht";
 		if (bar.RefusedRight > 0)
 			text += $"\n• {bar.RefusedRight}× zu Recht abgewiesen (Hausordnung)";
 		if (bar.RefusedWrong > 0)

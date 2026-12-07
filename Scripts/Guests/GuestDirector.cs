@@ -12,20 +12,12 @@ public partial class GuestDirector : Node2D
 	[Export]
 	public NodePath SeatsPath { get; set; } = new NodePath("../GuestSeats");
 
-	[Export]
-	public int MaxGuests { get; set; } = 4;
-
-	[Export]
-	public int MaxGuestsConjunction { get; set; } = 6;
-
+	/// <summary>
+	/// Seconds until the first guest of an evening. How many come, how many at once and when is decided by the
+	/// fame of the tavern (<c>Fame.PlanEvening</c> in the backend, see Data/Bar/README.md).
+	/// </summary>
 	[Export]
 	public float FirstGuestDelay { get; set; } = 4f;
-
-	[Export]
-	public float SpawnDelayMin { get; set; } = 18f;
-
-	[Export]
-	public float SpawnDelayMax { get; set; } = 36f;
 
 	/// <summary>Where guests enter and leave: the opening bottom left, under the front edge of the hall.</summary>
 	public static Vector2 Entrance = new Vector2(300f, 1010f);
@@ -86,11 +78,7 @@ public partial class GuestDirector : Node2D
 
 		GuestSimulation simulation = Simulation;
 		simulation.SeatCount = _seats.Count;
-		simulation.MaxGuests = MaxGuests;
-		simulation.MaxGuestsConjunction = MaxGuestsConjunction;
 		simulation.FirstGuestDelay = FirstGuestDelay;
-		simulation.SpawnDelayMin = SpawnDelayMin;
-		simulation.SpawnDelayMax = SpawnDelayMax;
 		simulation.Clear();
 		simulation.StartShift();
 	}

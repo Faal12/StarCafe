@@ -27,7 +27,7 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 
 | Klasse | Zeigt | CanvasLayer |
 |---|---|---|
-| `GameHud` | Datum, Konjunktion, Schichtende-Bildschirm (Wochenbuch, Radio, Gerüchte; scrollt, wenn er zu lang wird) | 20 |
+| `GameHud` | Datum, Konjunktion, Bekanntheit (Sterne, Stufe, Balken `FameMeter`), Gäste des Abends, Schichtende-Bildschirm (Wochenbuch, Markt, Bekanntheit, Radio, Gerüchte; scrollt, wenn er zu lang wird) | 20 |
 | `InventoryHud` | Schnellleiste, Credits (rot im Minus), Hinweise („+₡12“), Inventar (Tab) | 15 |
 | `SupplyWindow` (`Scripts/Ui/SupplyWindow.cs`, im Code gebaut) | Lieferterminal: Laufband „MARKT LIVE“ (`MarketTicker`) unter den Reitern; Reiter **Markt & Händler** (`Scripts/Ui/MarketView.cs`: links die Händler mit Wappen, Ansehen-Balken und Preis-Chip; in der Mitte der gewählte Händler mit Gruß, Fakten, Sperr-Banner, laufenden Folgen und seinen Waren samt Laderaum, Verlauf, „+1“ / „Express“; rechts die gewählte Ware mit Preiskurve, Angebot/Nachfrage, allen Angeboten und dem Preisaufbau), **Vorrat** (Regal je Sorte mit bestem Angebot, „+1“ beim günstigsten Händler, „Markt ›“, „Heute Nacht kommt“), **Ausbau** (Karten mit Wirkung, Preis, Unterhalt), **Wochenbuch** (Kasse der Woche nach Gruppen, letzte Buchungen, letzte Woche, Schulden-Warnung). Hält das Spiel an. `SupplyWindow.OpenMarket(host, händler, ware)` öffnet den Markt auf einer Ware. Das Gerät im Schankraum: `Scripts/World/SupplyTerminal.cs` (Preiskurve auf dem Schirm, „!“ bei neuen Marktmeldungen) | 29 |
 | `CombatHud` | Leben/Energie, roter Treffer-Rand, Aufgabenfenster | 14 |
@@ -147,6 +147,18 @@ Die Welt merkt sich, was der Wirt tut. Das Frontend zeigt davon nur etwas an; al
 | `LastShiftRumors`, `LastShiftWantedChange` | Schichtende-Bildschirm („GERÜCHTE“, „FAHNDUNG“) |
 | `StarCafeGame.Notice` (Text) | kurze Meldung als Toast, z. B. wenn eine Fahndungsstufe überschritten wird |
 | `GameEventDef.LockedOutcomes` / `outcome.IsSecret` / `outcome.Requires` | Verborgene Ausgänge im `EventPanel`: gesperrte als „???“ mit `Requires.Hint`, freigeschaltete mit ★ und `Requires.Reason` als Tooltip |
+
+## Bekanntheit und Gäste des Abends
+
+Wie viele Gäste an einem Abend kommen, plant das Backend (`Fame.PlanEvening`, Regeln: `Data/Bar/README.md`). Das Frontend lässt
+keine Gäste mehr selbst erscheinen: `GuestDirector` ruft nur `StartShift()` und `Update()`; ein Gast kommt, wenn der Plan ihn vorsieht.
+
+| Wert / Meldung | Wo anzeigen |
+|---|---|
+| `Fame` (0–100), `FameLevel`, `NextFameLevel`, `FameLevels`, `FamePending` | `GameHud` oben links: „Bekanntheit ★★★☆☆ Bekannt am Kreuzweg“, darunter `FameMeter` (Gold = erreicht in der Stufe, Grün/Rot = Gerede dieser Woche); Tooltip mit allen Stufen |
+| `FameNotes` (`FameNote.Line`: „3× Perfekter Drink +6“), `FameHistory` | Tooltip der Bekanntheit |
+| `Evening` (`EveningPlan`: `Total`, `AtOnce`, `Arrivals`, `Reasons`), `EveningStatus` (`Arrived`, `Planned`, `AtDoor`, `Inside`, `TurnedAway`, `Phase`, `Over`) | Zeile „Heute 3/8 Gäste · Hauptandrang · 1 an der Tür“ (gelb, solange jemand an der Tür wartet), am Ende „Feierabend – alle Gäste waren da“ |
+| `LastFameReport` (`FameReport`: `Before`, `After`, `Change`, `Lines`, `LevelUp`, `LevelDown`) | Schichtende-Bildschirm („BEKANNTHEIT“) |
 
 ## Wirtschaft
 
