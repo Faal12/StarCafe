@@ -169,6 +169,13 @@ internal static class EventService
 		{
 			effects.Add("Gastrecht " + Signed(gastrechtDelta));
 		}
+		// What happens in the tavern gets around: an explicit "fame", else half of a Gastrecht loss.
+		int talk = choice.Fame ?? (gastrechtDelta < 0 ? gastrechtDelta / 2 : 0);
+		if (talk != 0)
+		{
+			Fame.Note("ereignis:" + def.Id, "Gerede über „" + def.Title + "“", talk);
+			effects.Add("Bekanntheit " + Signed(talk));
+		}
 		if (choice.Wanted != 0)
 		{
 			int wantedBefore = MemoryService.Wanted;

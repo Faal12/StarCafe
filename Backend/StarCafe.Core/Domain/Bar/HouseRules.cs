@@ -159,6 +159,9 @@ public sealed class BarShiftStats
 
 	public int Left { get; internal set; }
 
+	/// <summary>Guests who waited too long at the full tavern's door and turned back.</summary>
+	public int TurnedAway { get; internal set; }
+
 	public int Tips { get; internal set; }
 
 	/// <summary>What the guests paid for their drinks.</summary>
@@ -172,10 +175,10 @@ public sealed class BarShiftStats
 
 	public const int FineAmount = 20;
 
-	public bool Any => Served + RuleBreaks + RefusedRight + RefusedWrong + Left > 0;
+	public bool Any => Served + RuleBreaks + RefusedRight + RefusedWrong + Left + TurnedAway > 0;
 
 	internal void Reset()
 	{
-		Served = Perfect = Bad = RuleBreaks = RefusedRight = RefusedWrong = Left = Tips = Sales = Fines = 0;
+		Served = Perfect = Bad = RuleBreaks = RefusedRight = RefusedWrong = Left = TurnedAway = Tips = Sales = Fines = 0;
 	}
 }

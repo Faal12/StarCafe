@@ -191,6 +191,12 @@ public sealed class EventOutcomeDef
 	/// <summary>Change of Gastrecht (0–100). Negative when violence or betrayal happens in the tavern.</summary>
 	public int Gastrecht { get; set; }
 
+	/// <summary>
+	/// Word of mouth about the tavern (applied to its fame at the end of the week). Without it, a loss of
+	/// Gastrecht counts half: what happens in the tavern gets around.
+	/// </summary>
+	public int? Fame { get; set; }
+
 	/// <summary>Closing narration after the outcome.</summary>
 	public string Result { get; set; } = "";
 

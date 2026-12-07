@@ -238,6 +238,10 @@ public static class EventLibrary
 					return $"Ausgang \"{outcome.Id}\", market: {marketProblem}";
 				}
 			}
+			if (outcome.Fame is < -20 or > 20)
+			{
+				return $"Ausgang \"{outcome.Id}\": fame {outcome.Fame} liegt nicht zwischen -20 und 20";
+			}
 			bad ??= FirstUnknownFaction(outcome.Reputation.Keys);
 			if (!string.IsNullOrEmpty(outcome.KillKeyFigure) && !TryFaction(outcome.KillKeyFigure, out _))
 			{
