@@ -4,8 +4,9 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The supply terminal's window (holo glass, built in code): three tabs.
-/// "Vorrat" – bottles on the shelf, ordering with the night delivery or as express;
+/// The supply terminal's window (holo glass, built in code): a market ticker and four tabs.
+/// "Markt" – the traders of the factions, prices, supply and demand (<see cref="MarketView"/>);
+/// "Vorrat" – bottles on the shelf with the best offer, and what comes with the night delivery;
 /// "Ausbau" – upgrades for the tavern; "Wochenbuch" – the cash book of the running week and the last one.
 /// All rules (prices, shelf space, no buying on credit, effects) are in the backend (<see cref="StarCafeGame"/>);
 /// this window only shows them and passes the clicks on. Pauses the game while open.
@@ -14,6 +15,7 @@ public partial class SupplyWindow : CanvasLayer
 {
 	public enum Tab
 	{
+		Markt,
 		Vorrat,
 		Ausbau,
 		Wochenbuch
@@ -37,6 +39,13 @@ public partial class SupplyWindow : CanvasLayer
 
 	private ScrollContainer _scroll;
 
+	private HBoxContainer _market;
+
+	private MarketTicker _ticker;
+
+	/// <summary>The week report the player has seen in the terminal (the lamp blinks for new market news).</summary>
+	public static WeekReport SeenReport { get; private set; }
+
 	private readonly Dictionary<Tab, Button> _tabButtons = new Dictionary<Tab, Button>();
 
 	private static StarCafeGame Game => StarCafeGame.Current;
@@ -49,6 +58,13 @@ public partial class SupplyWindow : CanvasLayer
 			host.GetTree().CurrentScene.AddChild(new SupplyWindow());
 		}
 		_instance.ShowTab(tab);
+	}
+
+	/// <summary>Opens the market on a good (and a trader who sells it).</summary>
+	public static void OpenMarket(Node host, string traderId, string goodId)
+	{
+		MarketView.Select(traderId, goodId);
+		Open(host, Tab.Markt);
 	}
 
 	public override void _Ready()
@@ -105,6 +121,7 @@ public partial class SupplyWindow : CanvasLayer
 		_tab = tab;
 		_message.Text = "";
 		IsOpen = true;
+		SeenReport = Game.LastWeekReport;
 		_root.Visible = true;
 		GetTree().Paused = true;
 		Refresh();
@@ -137,7 +154,7 @@ public partial class SupplyWindow : CanvasLayer
 		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		_root.AddChild(center);
 
-		PanelContainer panel = new PanelContainer { CustomMinimumSize = new Vector2(880f, 560f) };
+		PanelContainer panel = new PanelContainer { CustomMinimumSize = new Vector2(1088f, 608f) };
 		panel.AddThemeStyleboxOverride("panel", Holo.Panel(14f));
 		center.AddChild(panel);
 		VBoxContainer column = new VBoxContainer();
@@ -151,8 +168,8 @@ public partial class SupplyWindow : CanvasLayer
 		VBoxContainer titles = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		titles.AddThemeConstantOverride("separation", 0);
 		head.AddChild(titles);
-		titles.AddChild(Holo.Caption("Lieferterminal · Kreuzweg-Versorgung", 11));
-		titles.AddChild(Holo.Text_("Vorrat, Ausbau und Kasse der Taverne", 18, Holo.Accent));
+		titles.AddChild(Holo.Caption("Lieferterminal · Markt am Kreuzweg", 11));
+		titles.AddChild(Holo.Text_("Händler, Vorrat, Ausbau und Kasse der Taverne", 18, Holo.Accent));
 		_credits = Holo.Text_("", 20, Holo.Text);
 		_credits.AutowrapMode = TextServer.AutowrapMode.Off;
 		_credits.VerticalAlignment = VerticalAlignment.Center;
@@ -166,7 +183,7 @@ public partial class SupplyWindow : CanvasLayer
 		HBoxContainer tabs = new HBoxContainer();
 		tabs.AddThemeConstantOverride("separation", 6);
 		column.AddChild(tabs);
-		foreach ((Tab tab, string label) in new[] { (Tab.Vorrat, "Vorrat & Lieferant"), (Tab.Ausbau, "Ausbau"), (Tab.Wochenbuch, "Wochenbuch") })
+		foreach ((Tab tab, string label) in new[] { (Tab.Markt, "Markt & Händler"), (Tab.Vorrat, "Vorrat"), (Tab.Ausbau, "Ausbau"), (Tab.Wochenbuch, "Wochenbuch") })
 		{
 			Button button = Holo.Button(label);
 			button.Pressed += () =>
@@ -180,6 +197,9 @@ public partial class SupplyWindow : CanvasLayer
 			_tabButtons[tab] = button;
 		}
 
+		_ticker = new MarketTicker { CustomMinimumSize = new Vector2(0f, 24f) };
+		column.AddChild(_ticker);
+
 		_info = UiKit.Hint("");
 		_info.AddThemeColorOverride("font_color", Holo.TextDim);
 		column.AddChild(_info);
@@ -188,6 +208,10 @@ public partial class SupplyWindow : CanvasLayer
 		_content.AddThemeConstantOverride("separation", 6);
 		_scroll = UiKit.Scroll(_content);
 		column.AddChild(_scroll);
+
+		_market = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+		_market.AddThemeConstantOverride("separation", 12);
+		column.AddChild(_market);
 
 		_message = Holo.Text_("", 14, Holo.Accent);
 		_message.CustomMinimumSize = new Vector2(0f, 22f);
@@ -202,6 +226,17 @@ public partial class SupplyWindow : CanvasLayer
 		foreach ((Tab tab, Button button) in _tabButtons)
 		{
 			Holo.MarkTab(button, tab == _tab);
+		}
+		_ticker.SetItems(TickerItems());
+		bool market = _tab == Tab.Markt;
+		_market.Visible = market;
+		_scroll.Visible = !market;
+		_info.Visible = !market;
+		if (market)
+		{
+			UiKit.ClearChildren(_market);
+			MarketView.Build(_market, Say, Refresh);
+			return;
 		}
 		float scroll = _scroll.ScrollVertical;
 		UiKit.ClearChildren(_content);
@@ -218,6 +253,31 @@ public partial class SupplyWindow : CanvasLayer
 			break;
 		}
 		_scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, scroll);
+	}
+
+	/// <summary>News of the week and running market effects for the ticker.</summary>
+	private static IEnumerable<string> TickerItems()
+	{
+		List<string> items = Game.MarketNews.Select(n => n.ToUpperInvariant()).ToList();
+		foreach (ActiveMarketEffect effect in Game.MarketEffects)
+		{
+			int left = Game.MarketWeeksLeft(effect);
+			items.Add((effect.FromEvent ? "Folge deiner Entscheidung: " : "") + effect.Text + (left > 1 ? $" (noch {left} Wochen)" : " (letzte Woche)"));
+		}
+		if (items.Count == 0)
+		{
+			items.Add("Ruhige Woche am Kreuzweg – keine besonderen Meldungen");
+		}
+		foreach (IngredientDef ingredient in Game.StockedIngredients)
+		{
+			MarketGood good = Game.MarketGood(ingredient.Id);
+			if (good != null && good.History.Count >= 2)
+			{
+				int change = good.ReferencePrice - good.LastReferencePrice;
+				items.Add($"{ingredient.Name} ₡{good.ReferencePrice} {(change > 0 ? "▲" : change < 0 ? "▼" : "=")}");
+			}
+		}
+		return items;
 	}
 
 	/// <summary>A row or card: holo slot with room inside.</summary>
@@ -241,13 +301,45 @@ public partial class SupplyWindow : CanvasLayer
 
 	private void BuildStock()
 	{
-		_info.Text = $"Eine Flasche = {StarCafeGame.PortionsPerBottle} Portionen, höchstens {StarCafeGame.MaxBottles} Flaschen je Sorte im Regal. "
-			+ "Normal kommt die Ware mit der Nachtlieferung am Schichtende; Express steht sofort im Regal (+50 %). Bezahlt wird gleich – der Lieferant gibt keinen Kredit.";
+		_info.Text = $"Eine Flasche = {StarCafeGame.PortionsPerBottle} Portionen, höchstens {StarCafeGame.MaxBottles} Flaschen je Sorte im Regal (Bestellungen zählen mit). "
+			+ "„+1“ kauft beim günstigsten Händler, der dir gerade verkauft – „Markt ›“ zeigt alle Angebote. Bezahlt wird gleich, Kredit gibt keiner.";
 		foreach (IngredientDef ingredient in Game.StockedIngredients)
 		{
 			_content.AddChild(StockRow(ingredient));
 		}
 		_content.AddChild(UiKit.Hint("Eiswasser gibt es umsonst aus dem Kometeneis-Tank; Alienschleim kommt aus dem Technikdeck."));
+
+		IReadOnlyList<Shipment> shipments = Game.Shipments;
+		_content.AddChild(Holo.Caption("Heute Nacht kommt", 11));
+		if (shipments.Count == 0)
+		{
+			_content.AddChild(Holo.Text_("Nichts bestellt.", 13, Holo.TextDim));
+			return;
+		}
+		foreach (Shipment shipment in shipments)
+		{
+			_content.AddChild(ShipmentLine(shipment));
+		}
+	}
+
+	private Control ShipmentLine(Shipment shipment)
+	{
+		TraderDef trader = Game.Trader(shipment.Trader);
+		IngredientDef ingredient = BarLibrary.Ingredient(shipment.Ingredient);
+		HBoxContainer line = new HBoxContainer();
+		line.AddThemeConstantOverride("separation", 8);
+		if (trader != null)
+		{
+			line.AddChild(new TraderEmblem { Trader = trader, CustomMinimumSize = new Vector2(20f, 22f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+		}
+		Label what = MarketView.L($"{shipment.Bottles}× {ingredient?.Name ?? shipment.Ingredient}" + (trader != null ? "  ·  " + trader.Name : ""), 13, Holo.Text);
+		what.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		line.AddChild(what);
+		if (trader != null && trader.Illegal)
+		{
+			line.AddChild(MarketView.Chip($"Schmuggel · Beschlagnahme {(int)Math.Round(Game.SeizeChance * 100)} %", Holo.Strong));
+		}
+		return line;
 	}
 
 	private Control StockRow(IngredientDef ingredient)
@@ -255,8 +347,8 @@ public partial class SupplyWindow : CanvasLayer
 		int portions = Game.Portions(ingredient.Id);
 		int coming = Game.PendingBottles(ingredient.Id);
 		int free = Game.FreeShelf(ingredient.Id);
-		int price = Game.BottlePrice(ingredient);
-		int express = Game.BottlePrice(ingredient, express: true);
+		PriceQuote best = Game.BestQuote(ingredient.Id);
+		MarketGood market = Game.MarketGood(ingredient.Id);
 
 		PanelContainer row = new PanelContainer();
 		row.AddThemeStyleboxOverride("panel", Card(false));
@@ -265,46 +357,66 @@ public partial class SupplyWindow : CanvasLayer
 		row.AddChild(line);
 
 		line.AddChild(Holo.Icon(ingredient.Color, ingredient.Name.Substring(0, Math.Min(2, ingredient.Name.Length)), 34f));
-		VBoxContainer name = new VBoxContainer { CustomMinimumSize = new Vector2(180f, 0f) };
+		VBoxContainer name = new VBoxContainer { CustomMinimumSize = new Vector2(170f, 0f) };
 		name.AddThemeConstantOverride("separation", 0);
-		name.AddChild(Holo.Text_(ingredient.Name, 15));
-		name.AddChild(Holo.Caption((ingredient.Alcohol ? "mit Alkohol" : "alkoholfrei") + $" · ₡{ingredient.Price} je Portion", 10));
+		name.AddChild(MarketView.L(ingredient.Name, 15, Holo.Text, heading: true));
+		name.AddChild(Holo.Caption((ingredient.Alcohol ? "mit Alkohol" : "alkoholfrei") + $" · Liste ₡{ingredient.Price * StarCafeGame.PortionsPerBottle}/Fl.", 10));
 		line.AddChild(name);
 
 		line.AddChild(new ShelfGauge { Portions = portions, Coming = coming, CustomMinimumSize = new Vector2(150f, 34f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
 
 		Color color = portions <= 0 ? new Color(1f, 0.55f, 0.5f) : portions <= StarCafeGame.LowPortions ? Holo.Strong : Holo.Text;
-		Label amount = Holo.Text_((portions <= 0 ? "leer" : $"{portions} Port.") + (coming > 0 ? $"\n+{coming} Fl. unterwegs" : ""), 12, color);
+		Label amount = Holo.Text_((portions <= 0 ? "leer" : $"{portions} Port.") + (coming > 0 ? $"\n+{coming} Fl. heute Nacht" : ""), 12, color);
 		amount.CustomMinimumSize = new Vector2(110f, 0f);
-		amount.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		amount.VerticalAlignment = VerticalAlignment.Center;
 		line.AddChild(amount);
 
-		Button order = Holo.Button($"+1 Flasche  ₡{price}");
-		order.TooltipText = "Kommt mit der Nachtlieferung am Schichtende.";
-		order.Disabled = free <= 0 || Game.Credits < price;
-		order.Pressed += () => Order(ingredient, express: false);
+		line.AddChild(new Sparkline { Points = market?.History ?? new List<int>(), CustomMinimumSize = new Vector2(64f, 28f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+
+		HBoxContainer offer = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.End };
+		offer.AddThemeConstantOverride("separation", 6);
+		line.AddChild(offer);
+		if (best != null)
+		{
+			offer.AddChild(new TraderEmblem { Trader = best.Trader, CustomMinimumSize = new Vector2(24f, 26f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+			VBoxContainer where = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+			where.AddThemeConstantOverride("separation", -2);
+			where.AddChild(MarketView.L("₡" + best.Price, 16, best.Ratio <= 0.92 ? MarketView.Good : best.Ratio >= 1.12 ? Holo.Strong : Holo.Text, heading: true));
+			where.AddChild(MarketView.L(best.Trader.Name, 10, Holo.TextDim));
+			offer.AddChild(where);
+		}
+		else
+		{
+			offer.AddChild(MarketView.L("niemand verkauft", 12, MarketView.Bad));
+		}
+
+		Button order = Holo.Button("+1", primary: best != null && free > 0 && Game.Credits >= best.Price);
+		order.CustomMinimumSize = new Vector2(44f, 0f);
+		order.Disabled = best == null || free <= 0 || Game.Credits < best.Price;
+		order.TooltipText = best == null ? "Gerade verkauft dir niemand diese Ware." : free <= 0 ? "Das Regal ist voll." : Game.Credits < best.Price ? $"Zu wenig Credits (₡{best.Price})." : $"1 Flasche bei {best.Trader.Name} – kommt mit der Nachtlieferung.";
+		order.Pressed += () => Order(ingredient);
 		line.AddChild(order);
 
-		Button now = Holo.Button($"Express  ₡{express}");
-		now.TooltipText = "Sofort im Regal – kostet die Hälfte mehr.";
-		now.Disabled = free <= 0 || Game.Credits < express;
-		now.Pressed += () => Order(ingredient, express: true);
-		line.AddChild(now);
-		if (free <= 0)
+		Button market_ = Holo.Button("Markt ›");
+		market_.TooltipText = "Alle Angebote, Preisverlauf, Angebot und Nachfrage";
+		market_.Pressed += () =>
 		{
-			order.TooltipText = now.TooltipText = "Das Regal ist voll.";
-		}
+			MarketView.Select(best?.Trader.Id ?? Game.Traders.FirstOrDefault(t => t.Sells(ingredient.Id))?.Id, ingredient.Id);
+			_tab = Tab.Markt;
+			_message.Text = "";
+			BarSfx.Play(this, BarSfx.Kind.Page, 0.5f);
+			Refresh();
+		};
+		line.AddChild(market_);
 		return row;
 	}
 
-	private void Order(IngredientDef ingredient, bool express)
+	private void Order(IngredientDef ingredient)
 	{
-		StockOrderResult result = Game.OrderBottles(ingredient.Id, 1, express);
+		StockOrderResult result = Game.OrderBottles(ingredient.Id, 1, express: false);
 		Say(result.Message, result.Ok);
 		Refresh();
 	}
-
 	// ---- Ausbau ----
 
 	private void BuildUpgrades()
