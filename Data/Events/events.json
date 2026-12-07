@@ -59,6 +59,7 @@
         },
         {
           "id": "gastrecht_gewahrt",
+          "fame": 3,
           "label": "Unter deinem Dach wird niemand ausgeliefert",
           "condition": "Der Wirt lehnt offen und überzeugend ab, beruft sich auf Gastrecht oder Neutralität, und der Offizier akzeptiert es – zähneknirschend.",
           "keywords": ["gastrecht", "neutral", "unter meinem dach", "niemand wird", "nicht hier"],
@@ -425,6 +426,7 @@
       "outcomes": [
         {
           "id": "hauptmann_niedergeschlagen",
+          "fame": 2,
           "label": "Du schlägst den Hauptmann selbst nieder",
           "action": "angreifen",
           "actionResult": "sieg",
@@ -452,6 +454,7 @@
         },
         {
           "id": "geschlichtet",
+          "fame": 3,
           "label": "Du schlichtest den Streit",
           "condition": "Der Wirt schlägt eine faire Lösung für die Rechnung vor (teilen, Schiedsspruch, Ratenzahlung) und beide Seiten nehmen sie an.",
           "keywords": ["teilen", "halbe", "schiedsspruch", "raten", "einigt euch", "kompromiss"],
@@ -506,6 +509,7 @@
       "outcomes": [
         {
           "id": "gebuergt",
+          "fame": 2,
           "label": "Du bürgst für die Rebellen",
           "condition": "Der Wirt übernimmt die Bürgschaft oder zahlt den Zoll selbst.",
           "keywords": ["buerg", "ich zahle", "auf meine rechnung", "ich uebernehme"],
@@ -648,6 +652,7 @@
         },
         {
           "id": "verweigert",
+          "fame": 3,
           "label": "Du verweigerst die Zahlung",
           "condition": "Der Wirt weigert sich zu zahlen, droht oder wirft den Beamten hinaus.",
           "keywords": ["nein", "zahle nicht", "raus", "verweiger"],
@@ -837,6 +842,7 @@
         },
         {
           "id": "freigekauft",
+          "fame": 2,
           "label": "Du kaufst das Mädchen frei",
           "condition": "Der Wirt bietet der Jägerin mehr als das Kopfgeld, und sie nimmt an.",
           "keywords": ["mehr zahlen", "ueberbiet", "ich zahle", "wie viel"],
@@ -858,6 +864,7 @@
         },
         {
           "id": "gewalt",
+          "fame": -8,
           "label": "Es kommt zur Gewalt",
           "condition": "Der Wirt droht mit Gewalt oder greift an; es kommt zum Kampf in der Taverne.",
           "keywords": ["waffe", "schiess", "schlag", "angriff", "raus hier sonst"],
@@ -1133,6 +1140,7 @@
         },
         {
           "id": "blossgestellt",
+          "fame": 2,
           "label": "Du stellst sie bloß",
           "condition": "Der Wirt nennt sie vor anderen eine Spionin oder wirft sie hinaus.",
           "keywords": ["spionin", "spion", "raus", "das ist ein sensor"],
@@ -1492,6 +1500,7 @@
         },
         {
           "id": "strom_schnell",
+          "fame": 3,
           "label": "Licht! Du rettest den Abend",
           "taskOnly": true,
           "gastrecht": 4,
@@ -1513,6 +1522,7 @@
         },
         {
           "id": "strom_ohnmacht",
+          "fame": -5,
           "label": "Floki schaltet den Notstrom ein",
           "taskOnly": true,
           "gastrecht": -8,

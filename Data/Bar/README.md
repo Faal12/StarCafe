@@ -29,6 +29,36 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
    **Bewertung** (0–3 Sterne) → **Trinkgeld** (₡) obendrauf, bei begeisterten/enttäuschten Gästen ±1 Ansehen bei ihrer Fraktion.
 6. Wer zu lange wartet, geht verärgert (−1 Ansehen). Am Schichtende gehen alle; die **Kasse** steht auf dem Schichtende-Bildschirm.
 
+### Bekanntheit und die Gäste des Abends
+
+Wie viele Gäste kommen, entscheidet die **Bekanntheit** der Taverne (0–100, Start 8). Beim Schichtbeginn steht fest, wer heute kommt (`Fame.PlanEvening`):
+
+| Stufe | ab | Gäste am Abend | zugleich |
+|---|---|---|---|
+| Unbekannt | 0 | 4 | 2 |
+| Geheimtipp | 15 | 6 | 3 |
+| Bekannt am Kreuzweg | 35 | 8 | 4 |
+| Beliebt | 60 | 10 | 5 |
+| Legende des Sektors | 85 | 12 | 6 |
+
+- **Konjunktion:** +50 % Gäste, einer mehr zugleich, dichter getaktet. **Leuchtreklame** (`andrang`): +20 % Gäste und kürzere Abstände. **Barhocker** (`gaeste`): mehr zugleich. Nie mehr zugleich als Plätze (*GuestSeats*).
+- **Gastrecht unter 40:** Die Taverne gilt als unsicher, 2 Gäste weniger (unter 20: 3 weniger).
+- **Drei Wellen:** ein Viertel *Frühe Gäste* (Abstand ≈ 24 s), die Hälfte im *Hauptandrang* (≈ 13 s), ein Viertel *Späte Gäste* (≈ 31 s). Im Stromausfall steht der Abend still.
+- **Welche Fraktion:** gewichtet nach Häufigkeit und Ansehen – Feind ×0,15, Misstrauisch ×0,5, Wohlwollend ×1,6, Verbündet ×2,2.
+- **Volle Taverne:** Wer keinen Platz findet, wartet an der Tür. Nach 35 s dreht er um (−1 Bekanntheit).
+- Sind alle Gäste des Abends gekommen und gegangen, ist **Feierabend**: Zeit, die Schicht zu beenden.
+
+**Mundpropaganda** (zählt am Wochenende, höchstens +8 / −10 pro Woche):
+
+| Was | Bekanntheit |
+|---|---|
+| perfekter Drink / guter Drink / schlechter Drink | +2 / +1 / −1 |
+| Gast verärgert gegangen | −2 |
+| Gegen die Hausordnung ausgeschenkt, Gast ohne Grund abgewiesen | −1 |
+| Vor der vollen Tür umgedreht | −1 |
+| Ereignisse | `fame` im Ausgang, sonst halber Gastrecht-Verlust (siehe `Data/Events/README.md`) |
+| Woche ohne gutes Gerede bei Bekanntheit über 40 | −1 (man vergisst schnell) |
+
 **Steuerung:** WASD laufen · Umschalt vorsichtig · E benutzen/reden · 1–8 / Mausrad Schnellleiste · Tab Inventar (Ziehen = umsortieren) · Esc schließen.
 
 ## Dateien

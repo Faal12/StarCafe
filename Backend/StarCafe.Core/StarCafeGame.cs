@@ -40,6 +40,37 @@ public sealed class StarCafeGame
 	/// <summary>What happened at the bar in the running (or just ended) shift.</summary>
 	public BarShiftStats BarStats => Guests.Stats;
 
+	// ---- fame of the tavern (see Domain/Guests/Fame.cs) ----
+
+	/// <summary>How well known the tavern is, 0–100.</summary>
+	public int Fame => Domain.Guests.Fame.Value;
+
+	/// <summary>The current fame level ("Geheimtipp": 6 guests an evening, 3 at once).</summary>
+	public FameLevel FameLevel => Domain.Guests.Fame.Level;
+
+	/// <summary>The next level up, null at the top.</summary>
+	public FameLevel NextFameLevel => Domain.Guests.Fame.NextLevel;
+
+	public IReadOnlyList<FameLevel> FameLevels => Domain.Guests.Fame.Levels;
+
+	/// <summary>Fame at the end of the last weeks (current value last).</summary>
+	public IReadOnlyList<int> FameHistory => Domain.Guests.Fame.History;
+
+	/// <summary>Word of mouth of the running shift ("3× Perfekter Drink +6"); counts at the end of the week.</summary>
+	public IReadOnlyList<FameNote> FameNotes => Domain.Guests.Fame.Notes;
+
+	/// <summary>Sum of this shift's word of mouth (before the weekly limit).</summary>
+	public int FamePending => Domain.Guests.Fame.Pending;
+
+	/// <summary>What the last week end did to the fame (null before the first one).</summary>
+	public FameReport LastFameReport => Domain.Guests.Fame.LastReport;
+
+	/// <summary>Tonight's guests: how many, how many at once, when and from which faction.</summary>
+	public EveningPlan Evening => Guests.Evening;
+
+	/// <summary>Where the evening stands: arrived, at the door, inside, phase, over.</summary>
+	public EveningStatus EveningStatus => Guests.Status;
+
 	public GameClock Clock => GameSession.Clock;
 
 	public ReputationState Reputation => ReputationService.State;

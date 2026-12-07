@@ -107,7 +107,7 @@ Feste Kosten (Liegegebühr, Energie, Unterhalt, Bußgelder) werden immer abgebuc
 | `id`, `name`, `description` | wie immer |
 | `price` | einmaliger Preis |
 | `upkeep` | Unterhalt pro Woche (Fixkosten) |
-| `effect` | `gaeste` (mehr Gäste gleichzeitig, Wert = Anzahl), `geduld` (Geduld × (1 + Wert)), `andrang` (Gäste kommen schneller: Wartezeit × (1 − Wert), höchstens halbiert), `einkauf` (Flaschen billiger um Wert), `trinkgeld` (Trinkgeld × (1 + Wert)) |
+| `effect` | `gaeste` (mehr Gäste gleichzeitig, Wert = Anzahl), `geduld` (Geduld × (1 + Wert)), `andrang` (mehr Gäste am Abend: + Wert × Gäste der Bekanntheitsstufe, und sie kommen schneller: Abstand × (1 − Wert), höchstens halbiert), `einkauf` (Flaschen billiger um Wert), `trinkgeld` (Trinkgeld × (1 + Wert)) |
 | `value` | Stärke der Wirkung (0.2 = 20 %) |
 | `requires` | optional: anderer Ausbau, der vorher gekauft sein muss |
 
