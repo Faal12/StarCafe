@@ -1,0 +1,140 @@
+{
+  "events": [
+    {
+      "id": "missernte_ysmera",
+      "title": "Missernte auf Ysmera",
+      "text": "Sturmfluten an den Küsten Ysmeras – Perlwein und Honigalge werden knapp.",
+      "weight": 2,
+      "effects": [
+        { "good": "ysmera_perlwein", "supply": -0.5, "weeks": 3 },
+        { "good": "honigalge", "supply": -0.3, "weeks": 3 }
+      ]
+    },
+    {
+      "id": "streik_kaldor",
+      "title": "Streik in den Minen von Kaldor",
+      "text": "Die Kumpel von Kaldor legen die Arbeit nieder. Kein Stout, kein Rostpfeffer, bis die Löhne steigen.",
+      "weight": 2,
+      "effects": [
+        { "good": "kaldor_stout", "supply": -0.45, "weeks": 2 },
+        { "good": "rostpfeffer", "supply": -0.4, "weeks": 2 }
+      ]
+    },
+    {
+      "id": "nebelbluete",
+      "title": "Nebelblüte über den Gasriesen",
+      "text": "Die Nebelblüten blühen früh – Sirup gibt es in Fässern.",
+      "weight": 2,
+      "effects": [
+        { "good": "nebelsirup", "supply": 0.6, "weeks": 2 }
+      ]
+    },
+    {
+      "id": "graublatt_ernte",
+      "title": "Rekordernte Graublatt",
+      "text": "Die Teeplantagen im Gürtel melden eine Rekordernte. Grautee ist so billig wie nie.",
+      "weight": 2,
+      "effects": [
+        { "good": "grautee", "supply": 0.55, "weeks": 3 }
+      ]
+    },
+    {
+      "id": "zollkontrollen",
+      "title": "Verschärfte Zollkontrollen",
+      "text": "Die Sternenwacht kontrolliert jede Schleuse doppelt. Schmuggler verlangen Risikozuschlag.",
+      "weight": 2,
+      "effects": [
+        { "trader": "graue_markt", "price": 0.3, "weeks": 2, "text": "Der Graue Markt: Risikozuschlag +30 %" },
+        { "trader": "rebellen_nachschub", "price": 0.2, "weeks": 2, "text": "Tarns Nachschubnetz: Risikozuschlag +20 %" }
+      ]
+    },
+    {
+      "id": "konvoi_naht",
+      "title": "Ein großer Konvoi naht",
+      "text": "Vierzig Schiffe der Weitwanderer kreuzen den Kreuzweg und tauschen alles, was sie haben.",
+      "weight": 2,
+      "effects": [
+        { "trader": "weitwanderer_konvoi", "present": true, "price": -0.15, "weeks": 2, "text": "Konvoi der Weitwanderer im Hafen, Preise –15 %" }
+      ]
+    },
+    {
+      "id": "flottenmanoever",
+      "title": "Flottenmanöver im Sektor",
+      "text": "Das Imperium übt mit drei Geschwadern. Matrosen auf Landgang trinken alles, was dunkel ist.",
+      "weight": 1,
+      "minWeek": 2,
+      "effects": [
+        { "good": "kaldor_stout", "demand": 0.4, "weeks": 2 },
+        { "trader": "imperiale_intendantur", "price": -0.1, "weeks": 2, "text": "Imperiale Intendantur verkauft Überschüsse, –10 %" }
+      ]
+    },
+    {
+      "id": "piraten_ysmera",
+      "title": "Piraten auf der Ysmera-Route",
+      "text": "Zwei Frachter der Gilde wurden geentert. Die Versicherung schlägt auf jede Kiste auf.",
+      "weight": 1,
+      "minWeek": 2,
+      "effects": [
+        { "trader": "silberkiel_kontor", "price": 0.2, "weeks": 2, "text": "Kontor Kraal & Töchter: Versicherungsaufschlag +20 %" },
+        { "good": "ysmera_perlwein", "supply": -0.2, "weeks": 2 }
+      ]
+    },
+    {
+      "id": "kuehlgas_knapp",
+      "title": "Kühlgas wird knapp",
+      "text": "Ein Leck im Depot am Kreuzweg: Synthmilch verdirbt schneller, als sie geliefert wird.",
+      "weight": 1,
+      "effects": [
+        { "good": "synthmilch", "supply": -0.35, "weeks": 2 }
+      ]
+    },
+    {
+      "id": "gildentag",
+      "title": "Gildentag der Silberkiel",
+      "text": "Die Gilde feiert ihr Gründungsjahr – mit Rabatten für alle, die gerade zuhören.",
+      "weight": 1,
+      "effects": [
+        { "faction": "Silberkiel", "price": -0.2, "weeks": 1, "text": "Silberkiel-Gilde: Festrabatt –20 %" }
+      ]
+    },
+    {
+      "id": "drohnenausfall",
+      "title": "Sonnensturm",
+      "text": "Ein Sonnensturm legt die Steuerung kleiner Drohnen lahm. Die Funkenwerkstatt fliegt nicht.",
+      "weight": 1,
+      "effects": [
+        { "trader": "funken_drohnenpost", "embargo": true, "weeks": 1, "text": "Pixis Drohnenpost liefert nicht (Sonnensturm)" }
+      ]
+    },
+    {
+      "id": "kaktusbrand_mode",
+      "title": "Kaktusbrand ist in Mode",
+      "text": "Ein Holo-Star trinkt Thessk-Kaktusbrand pur. Plötzlich will ihn jeder.",
+      "weight": 1,
+      "effects": [
+        { "good": "thessk_kaktusbrand", "demand": 0.5, "weeks": 3 }
+      ]
+    },
+    {
+      "id": "soeldner_abzug",
+      "title": "Söldnerflotte zieht ab",
+      "text": "Rorik Dahls Leute haben einen Auftrag am Rand der Karte. Die Kantine verkauft ihr Lager billig.",
+      "weight": 1,
+      "minWeek": 2,
+      "effects": [
+        { "trader": "soeldner_kantine", "price": -0.2, "weeks": 2, "text": "Dahls Kantinenlager räumt das Lager, –20 %" }
+      ]
+    },
+    {
+      "id": "suessstoffkrise",
+      "title": "Zuckerkrise im Gürtel",
+      "text": "Ein Pilz befällt die Zuckerrohrfelder. Alles Süße wird gesucht.",
+      "weight": 1,
+      "minWeek": 3,
+      "effects": [
+        { "good": "nebelsirup", "demand": 0.35, "weeks": 2 },
+        { "good": "honigalge", "demand": 0.3, "weeks": 2 }
+      ]
+    }
+  ]
+}

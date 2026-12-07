@@ -1,0 +1,155 @@
+{
+  "traders": [
+    {
+      "id": "silberkiel_kontor",
+      "name": "Kontor Kraal & Töchter",
+      "owner": "Prokuristin Ilka Kraal",
+      "faction": "Silberkiel",
+      "emblem": "SK",
+      "description": "Das Handelshaus der Silberkiel-Gilde. Führt alles, liefert pünktlich, versichert jede Kiste – und lässt sich das bezahlen.",
+      "goods": {
+        "kaldor_stout": 1.05, "ysmera_perlwein": 1.0, "thessk_kaktusbrand": 1.05, "synthmilch": 1.0, "nebelsirup": 1.05,
+        "sternanis": 1.05, "rostpfeffer": 1.05, "honigalge": 1.0, "kupferbitter": 1.05, "grautee": 1.05
+      },
+      "capacity": 6,
+      "restock": 2,
+      "minStanding": -60,
+      "express": 0.5,
+      "greetings": {
+        "Feind": "„Die Gilde führt Sie als Risiko. Ihre Bestellung kann leider nicht bearbeitet werden.“",
+        "Misstrauisch": "„Vorkasse, bitte. Die Gilde hat ein langes Gedächtnis.“",
+        "Neutral": "„Kontor Kraal, guten Abend. Was darf es sein? Lieferung pünktlich, wie immer.“",
+        "Wohlwollend": "„Ah, die Taverne am Kreuzweg! Für Sie haben wir noch eine Kiste zurückgelegt.“",
+        "Verbuendet": "„Partner der Gilde zahlen Partnerpreise. Mutter lässt grüßen.“"
+      }
+    },
+    {
+      "id": "graue_markt",
+      "name": "Der Graue Markt",
+      "owner": "Ein Mann mit sauberen Handschuhen",
+      "faction": "GraueHaende",
+      "emblem": "GM",
+      "description": "Ware ohne Frachtbrief, Preise ohne Zoll. Die Grauen Hände fragen nicht, woher du das Geld hast – die Sternenwacht fragt, woher du die Flaschen hast.",
+      "goods": {
+        "thessk_kaktusbrand": 0.7, "kupferbitter": 0.7, "kaldor_stout": 0.8, "nebelsirup": 0.75, "ysmera_perlwein": 0.8
+      },
+      "capacity": 4,
+      "restock": 2,
+      "minStanding": -20,
+      "wanted": 3,
+      "greetings": {
+        "Misstrauisch": "„Du hast Freunde bei der Streife, höre ich. Dann kauf bei deinen Freunden.“",
+        "Neutral": "„Keine Namen, keine Quittungen. Die Kisten stehen nachts an der Schleuse.“",
+        "Wohlwollend": "„Madame Quill lässt ausrichten, dass sie deine Diskretion schätzt.“",
+        "Verbuendet": "„Für Familie gibt es Familienpreise. Und die Streife schaut woanders hin.“"
+      }
+    },
+    {
+      "id": "weitwanderer_konvoi",
+      "name": "Konvoi der Weitwanderer",
+      "owner": "Nahra Tolls Vorratsmeister",
+      "faction": "Weitwanderer",
+      "emblem": "KW",
+      "description": "Gewürze, Algen und Tee von hundert Welten, getauscht von Schiff zu Schiff. Billig und frisch – wenn der Konvoi gerade in der Nähe ist.",
+      "goods": {
+        "sternanis": 0.7, "honigalge": 0.75, "grautee": 0.7, "nebelsirup": 0.8, "synthmilch": 0.85
+      },
+      "capacity": 5,
+      "restock": 3,
+      "minStanding": -20,
+      "presence": 0.55,
+      "rival": { "Silberkiel": -1 },
+      "greetings": {
+        "Misstrauisch": "„Die Ältesten sagen, du hast die Tür zugemacht. Wir handeln trotzdem. Knapp.“",
+        "Neutral": "„Der Konvoi zieht weiter, wenn die Sterne es sagen. Heute sagen sie: Tee.“",
+        "Wohlwollend": "„Für das Haus mit dem Licht legen wir eine Handvoll Sternanis dazu.“",
+        "Verbuendet": "„Du bist einer von uns, Wirt. Nimm, was du brauchst.“"
+      }
+    },
+    {
+      "id": "imperiale_intendantur",
+      "name": "Imperiale Intendantur",
+      "owner": "Zahlmeister Corvin Dask",
+      "faction": "Imperium",
+      "emblem": "II",
+      "description": "Die Versorgungsstelle der Flotte verkauft Überschüsse an zivile Betriebe – sauber gestempelt. Wer hier kauft, steht auf einer Liste. Die Rebellen lesen sie auch.",
+      "goods": {
+        "ysmera_perlwein": 0.8, "synthmilch": 0.9, "grautee": 0.95, "kupferbitter": 0.9
+      },
+      "capacity": 6,
+      "restock": 3,
+      "minStanding": -20,
+      "express": 0.3,
+      "rival": { "Rebellen": -1 },
+      "greetings": {
+        "Misstrauisch": "„Formular 12-B, dreifach. Und eine Begründung, warum das Imperium Ihnen trauen sollte.“",
+        "Neutral": "„Überschussbestände der Flotte, zivile Abgabe. Stempel hier, Stempel da.“",
+        "Wohlwollend": "„Für loyale Betriebe gibt es den Flottentarif. Das Imperium vergisst Freunde nicht.“",
+        "Verbuendet": "„Captain Arkan hat persönlich unterschrieben. Bedienen Sie sich.“"
+      }
+    },
+    {
+      "id": "rebellen_nachschub",
+      "name": "Tarns Nachschubnetz",
+      "owner": "Eine Kurierin ohne Abzeichen",
+      "faction": "Rebellen",
+      "emblem": "TN",
+      "description": "Ware aus den Minenwelten, an der Flotte vorbei. Gute Preise für Freunde der Sache – und nur für sie. Nicht immer erreichbar.",
+      "goods": {
+        "kaldor_stout": 0.8, "rostpfeffer": 0.75, "thessk_kaktusbrand": 0.85, "sternanis": 0.85
+      },
+      "capacity": 3,
+      "restock": 2,
+      "minStanding": 20,
+      "presence": 0.7,
+      "wanted": 1,
+      "rival": { "Imperium": -1 },
+      "greetings": {
+        "Neutral": "„Wir kennen dich nicht gut genug. Komm wieder, wenn die Leute über dich reden.“",
+        "Wohlwollend": "„Die Minen von Kaldor grüßen. Die Kisten kommen ohne Absender.“",
+        "Verbuendet": "„Für die Taverne, die uns versteckt hat: alles zum Selbstkostenpreis.“"
+      }
+    },
+    {
+      "id": "soeldner_kantine",
+      "name": "Dahls Kantinenlager",
+      "owner": "Quartiermeisterin Brann",
+      "faction": "Soeldner",
+      "emblem": "DK",
+      "description": "Die Söldner kaufen Bier und Schnaps fassweise für ihre Schiffe und verkaufen den Rest weiter. Großer Laderaum, keine Fragen, kein Express.",
+      "goods": {
+        "kaldor_stout": 0.85, "thessk_kaktusbrand": 0.9, "rostpfeffer": 0.9, "kupferbitter": 0.95
+      },
+      "capacity": 10,
+      "restock": 4,
+      "minStanding": -40,
+      "greetings": {
+        "Misstrauisch": "„Rorik sagt, du schuldest uns noch Respekt. Bis dahin zahlst du den vollen Preis.“",
+        "Neutral": "„Fass oder Flasche? Wir verkaufen beides, wir trinken beides.“",
+        "Wohlwollend": "„Der Hauptmann mag dich. Das heißt: Kantinenpreis.“",
+        "Verbuendet": "„Einer von uns. Nimm, was übrig ist – und trink einen mit.“"
+      }
+    },
+    {
+      "id": "funken_drohnenpost",
+      "name": "Pixis Drohnenpost",
+      "owner": "Pixi Osk (über Funk)",
+      "faction": "Funkenwerkstatt",
+      "emblem": "PD",
+      "description": "Die Funkenwerkstatt liefert per Drohne – Express kostet hier kaum mehr. Das Sortiment ist klein, die Drohnen sind laut.",
+      "goods": {
+        "synthmilch": 1.0, "grautee": 1.0, "nebelsirup": 1.05, "honigalge": 1.1
+      },
+      "capacity": 4,
+      "restock": 2,
+      "minStanding": -40,
+      "express": 0.15,
+      "greetings": {
+        "Misstrauisch": "„Die Drohnen fliegen. Aber nicht gern zu dir.“",
+        "Neutral": "„Bestellung rein, Drohne raus, zack! Nicht in die Rotoren fassen.“",
+        "Wohlwollend": "„Für dich fliegt die schnelle Drohne. Die mit dem Blitz drauf!“",
+        "Verbuendet": "„Teilhaber-Rabatt! Die Werkstatt bastelt dir gerade eine eigene Drohne.“"
+      }
+    }
+  ]
+}

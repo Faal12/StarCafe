@@ -229,6 +229,15 @@ public static class EventLibrary
 					return $"Ausgang \"{outcome.Id}\", world: {worldProblem}";
 				}
 			}
+			outcome.Market ??= new List<MarketEffectDef>();
+			foreach (MarketEffectDef effect in outcome.Market)
+			{
+				string marketProblem = Market.Validate(effect);
+				if (marketProblem != null)
+				{
+					return $"Ausgang \"{outcome.Id}\", market: {marketProblem}";
+				}
+			}
 			bad ??= FirstUnknownFaction(outcome.Reputation.Keys);
 			if (!string.IsNullOrEmpty(outcome.KillKeyFigure) && !TryFaction(outcome.KillKeyFigure, out _))
 			{

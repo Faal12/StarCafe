@@ -41,7 +41,7 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
 | `waerme`, `suesse`, `staerke` | Beitrag zum Geschmack (darf negativ sein, z. B. Kupferbitter −1 Süße) |
 | `alcohol` | alkoholisch? (Bestellungen „ohne Alkohol“) |
 | `color` | Farbe des Platzhalter-Symbols |
-| `price` | Einkaufspreis pro Portion; eine Flasche beim Lieferanten = 8 Portionen. `0` = kostenlos, geht nie aus (Eiswasser) |
+| `price` | Listenpreis pro Portion; eine Flasche = 8 Portionen, der Händler verlangt Listenpreis × seine Faktoren (`Data/Economy/README.md`). `0` = kostenlos, geht nie aus (Eiswasser) |
 | `requiresItem` | Zutat ist begrenzt: jede Verwendung verbraucht diesen Gegenstand aus dem Inventar (z. B. Alienschleim) |
 
 ### `recipes.json` – Zubereitung & Rezepte

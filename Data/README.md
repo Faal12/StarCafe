@@ -5,7 +5,7 @@
 | Ereignisse, Konflikte, Aufgaben | `Data/Events/*.json` | `Data/Events/README.md` |
 | Bar: Zutaten, Rezepte, Gäste, Bestellungen | `Data/Bar/*.json` | `Data/Bar/README.md` |
 | Gegenstände & Waffen | `Data/Items/items.json` | unten |
-| Wirtschaft: Flaschen, Lieferant, Wochenkosten, Schulden, Ausbau | `Data/Economy/upgrades.json` | `Data/Economy/README.md` |
+| Wirtschaft: Flaschen, Markt (Händler, Angebot/Nachfrage, Marktmeldungen), Wochenkosten, Schulden, Ausbau | `Data/Economy/traders.json`, `market_events.json`, `upgrades.json` | `Data/Economy/README.md` |
 
 ## Steuerung
 

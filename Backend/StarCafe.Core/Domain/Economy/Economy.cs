@@ -5,7 +5,7 @@ namespace StarCafe.Core.Domain.Money;
 
 /// <summary>
 /// The tavern's money, in one place: what a guest pays, the weekly costs, debts and the week report.
-/// Stock and supplier: <see cref="BarStock"/>; upgrades: <see cref="TavernUpgrades"/>.
+/// Stock: <see cref="BarStock"/>; traders, supply and demand: <see cref="Market"/>; upgrades: <see cref="TavernUpgrades"/>.
 ///
 /// Still open (see Handlung.md): repairs after brawls, bribes (phase 3), fines of the Sternenwacht (phase 4),
 /// wages for staff (Akt II), selling items (value in Data/Items/items.json).
@@ -115,12 +115,17 @@ internal static class Economy
 		}
 	}
 
-	/// <summary>The night between two shifts: costs, delivery, the week report. Takes the cash book of the shift.</summary>
+	/// <summary>
+	/// The night between two shifts: costs, the night delivery, then the market moves on to the next week.
+	/// Takes the cash book of the shift and returns the week report.
+	/// </summary>
 	public static WeekReport CloseWeek()
 	{
 		ChargeWeekly();
-		List<string> deliveries = BarStock.Deliver();
-		LastReport = new WeekReport(PlayerState.TakeLedger(), PlayerState.Credits, DebtWeeks, deliveries);
+		List<string> deliveries = Market.Deliver();
+		List<string> market = Market.AdvanceWeek();
+		LastReport = new WeekReport(PlayerState.TakeLedger(), PlayerState.Credits, DebtWeeks, deliveries, market);
+		RaiseChanged();
 		return LastReport;
 	}
 
@@ -130,12 +135,13 @@ internal static class Economy
 		LastReport = WeekReport.Empty;
 		BarStock.Reset();
 		TavernUpgrades.Reset();
+		Market.Reset();
 		RaiseChanged();
 	}
 
 	public static EconomySnapshot Export()
 	{
-		EconomySnapshot snapshot = new EconomySnapshot { DebtWeeks = DebtWeeks };
+		EconomySnapshot snapshot = new EconomySnapshot { DebtWeeks = DebtWeeks, Market = Market.Export() };
 		BarStock.Export(snapshot);
 		TavernUpgrades.Export(snapshot);
 		return snapshot;
@@ -153,6 +159,7 @@ internal static class Economy
 		LastReport = WeekReport.Empty;
 		BarStock.Import(snapshot);
 		TavernUpgrades.Import(snapshot);
+		Market.Import(snapshot.Market);
 		RaiseChanged();
 	}
 }

@@ -138,6 +138,7 @@ Das Spiel lädt **jede** `.json`-Datei hier – man kann also auch neue Dateien 
 | `radio` | Meldung beim Schichtende | keine |
 | `killKeyFigure` | Schlüsselfigur dieser Fraktion stirbt (**endgültig**, schließt ihren Pfad) | keine |
 | `world` | Folgen im Schankraum – Liste, siehe nächster Abschnitt | keine |
+| `market` | Folgen auf dem **Markt** für einige Wochen: Händler billiger/teurer, Embargo, Ware knapp oder reichlich. Liste von `{ "trader" \| "faction" \| "good", "price", "supply", "demand", "embargo", "present", "weeks", "text" }` – Felder siehe `Data/Economy/README.md`, Abschnitt „Markt-Wirkungen“. Beispiel: `"market": [ { "faction": "Imperium", "embargo": true, "weeks": 3, "text": "Die Intendantur sperrt dein Kundenkonto" } ]` | keine |
 | `action` | dieser Ausgang wird durch eine **Handlung** erreicht, nicht durch Reden: `taeuschen`, `einschuechtern`, `bestehlen`, `angreifen` (dann ist `condition` nicht nötig) | keine |
 | `actionResult` | welches Ergebnis der Handlung: `erfolg` / `fehlschlag` – bei `angreifen`: `sieg` / `niederlage` / `flucht`. Leer = jedes | leer |
 

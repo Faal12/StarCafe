@@ -10,6 +10,9 @@ public class EconomyTests
 		GameSession.NewGame();
 	}
 
+	/// <summary>The guild's trading house sells everything, with express.</summary>
+	private const string Kontor = "silberkiel_kontor";
+
 	private static IngredientDef Bottle() => BarStock.StockedIngredients.First();
 
 	private static void SetCredits(int credits) => PlayerState.AddCredits(credits - PlayerState.Credits, "Test");
@@ -94,7 +97,7 @@ public class EconomyTests
 		Assert.Contains("leer", reason);
 
 		SetCredits(500);
-		Assert.True(BarStock.Order(bottle.Id, 1, express: true).Ok);
+		Assert.True(Market.Order(Kontor, bottle.Id, 1, express: true).Ok);
 		Assert.Equal(BarStock.PortionsPerBottle, BarService.Available(bottle, mixer));
 		Assert.True(BarService.TryAdd(mixer, bottle.Id, out _));
 		Assert.Equal(BarStock.PortionsPerBottle - 1, BarService.Available(bottle, mixer));
@@ -111,15 +114,18 @@ public class EconomyTests
 		SetCredits(500);
 		int portions = BarStock.Portions(bottle.Id);
 
-		StockOrderResult normal = BarStock.Order(bottle.Id, 1, express: false);
+		int quoted = Market.Quote(Kontor, bottle.Id).Price;
+		StockOrderResult normal = Market.Order(Kontor, bottle.Id, 1, express: false);
 		Assert.True(normal.Ok);
-		Assert.Equal(bottle.Price * BarStock.PortionsPerBottle, normal.Cost);
+		Assert.Equal(quoted, normal.Cost);
 		Assert.Equal(portions, BarStock.Portions(bottle.Id));
 		Assert.Equal(1, BarStock.PendingBottles(bottle.Id));
 
-		StockOrderResult express = BarStock.Order(bottle.Id, 1, express: true);
+		PriceQuote expressQuote = Market.Quote(Kontor, bottle.Id, express: true);
+		Assert.Contains(expressQuote.Factors, f => f.Label == "Express" && Math.Abs(f.Multiplier - 1.5) < 1e-9);
+		StockOrderResult express = Market.Order(Kontor, bottle.Id, 1, express: true);
 		Assert.True(express.Ok);
-		Assert.Equal((int)Math.Round(normal.Cost * 1.5, MidpointRounding.AwayFromZero), express.Cost);
+		Assert.Equal(expressQuote.Price, express.Cost);
 		Assert.Equal(portions + BarStock.PortionsPerBottle, BarStock.Portions(bottle.Id));
 		Assert.Equal(-(normal.Cost + express.Cost), Booked(LedgerCategory.Einkauf));
 
@@ -135,7 +141,7 @@ public class EconomyTests
 	{
 		IngredientDef bottle = Bottle();
 		SetCredits(0);
-		StockOrderResult broke = BarStock.Order(bottle.Id, 1, express: false);
+		StockOrderResult broke = Market.Order(Kontor, bottle.Id, 1, express: false);
 		Assert.False(broke.Ok);
 		Assert.Equal(0, PlayerState.Credits);
 		Assert.Equal(0, BarStock.PendingBottles(bottle.Id));
@@ -143,10 +149,10 @@ public class EconomyTests
 		SetCredits(10000);
 		int free = BarStock.FreeShelf(bottle.Id);
 		Assert.Equal(BarStock.MaxBottles - BarStock.StartBottles, free);
-		Assert.False(BarStock.Order(bottle.Id, free + 1, express: false).Ok);
-		Assert.True(BarStock.Order(bottle.Id, free, express: false).Ok);
+		Assert.False(Market.Order(Kontor, bottle.Id, free + 1, express: false).Ok);
+		Assert.True(Market.Order(Kontor, bottle.Id, free, express: false).Ok);
 		Assert.Equal(0, BarStock.FreeShelf(bottle.Id));
-		Assert.False(BarStock.Order("eiswasser", 1, express: false).Ok); // free things are not sold
+		Assert.False(Market.Order(Kontor, "eiswasser", 1, express: false).Ok); // free things are not sold
 	}
 
 	[Fact]
@@ -199,7 +205,7 @@ public class EconomyTests
 		GuestSimulation simulation = new GuestSimulation();
 		int limit = simulation.GuestLimit;
 		IngredientDef bottle = Bottle();
-		int bottlePrice = BarStock.BottlePrice(bottle);
+		int bottlePrice = Market.Quote(Kontor, bottle.Id).Price;
 
 		Assert.Equal(1.0, GuestSimulation.RushFactor);
 		Assert.Equal(1.0, GuestSimulation.PatienceBonus);
@@ -214,7 +220,7 @@ public class EconomyTests
 		Assert.True(GuestSimulation.RushFactor < 1.0);
 		Assert.True(GuestSimulation.PatienceBonus > 1.0);
 		Assert.True(Economy.WithTipBonus(10) > 10);
-		Assert.True(BarStock.BottlePrice(bottle) < bottlePrice);
+		Assert.True(Market.Quote(Kontor, bottle.Id).Price < bottlePrice); // cold store
 		Assert.Equal(Economy.DockingFee + Economy.EnergyCost + TavernUpgrades.All.Sum(u => u.Upkeep), Economy.WeeklyCosts);
 		Assert.Equal(-TavernUpgrades.All.Sum(u => u.Price), Booked(LedgerCategory.Ausbau));
 
@@ -227,7 +233,7 @@ public class EconomyTests
 	{
 		IngredientDef bottle = Bottle();
 		SetCredits(1000);
-		Assert.True(BarStock.Order(bottle.Id, 2, express: false).Ok);
+		Assert.True(Market.Order(Kontor, bottle.Id, 2, express: false).Ok);
 		Assert.True(TavernUpgrades.TryBuy("deko", out _));
 		BarStock.Take(bottle.Id);
 		SetCredits(-25); // debts are kept too
