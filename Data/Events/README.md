@@ -133,6 +133,7 @@ Das Spiel lädt **jede** `.json`-Datei hier – man kann also auch neue Dateien 
 | `reputation` | Ansehen-Änderungen je Fraktion | keine |
 | `rivalry` | `true`: Imperium/Rebellen ziehen die Gegenseite um die Hälfte mit (Handlung 10.1). `false`, wenn die Werte genau so gemeint sind | `true` |
 | `gastrecht` | Änderung des Gastrechts – negativ bei Gewalt oder Verrat in der Taverne | 0 |
+| `fame` | Gerede über die Taverne: ändert die **Bekanntheit** am Wochenende (−20 … 20, siehe `Data/Bar/README.md`). Ohne `fame` zählt ein Gastrecht-Verlust zur Hälfte (Gastrecht −10 → Bekanntheit −5) | halber Gastrecht-Verlust |
 | `result` | Erzähltext danach | keiner |
 | `floki` | Flokis Reaktion | keine |
 | `radio` | Meldung beim Schichtende | keine |

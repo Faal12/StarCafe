@@ -43,6 +43,7 @@ internal static class GameSession
 		PlayerState.Reset();
 		MemoryService.Reset();
 		Economy.Reset();
+		Fame.Reset();
 	}
 
 	public static void BeginShift() => ShiftStarted?.Invoke();
@@ -59,6 +60,8 @@ internal static class GameSession
 		LastShiftRadio = EventService.State.TakePendingRadio();
 		// Costs of the week, interest on debts, the night delivery – and the cash book for the shift-end screen.
 		LastShiftLedger = Economy.CloseWeek().Lines;
+		// Word of mouth of this shift changes the fame of the tavern.
+		Fame.CloseWeek();
 
 		ShiftEnd time = Clock.EndShift();
 		bool changed = ReputationService.State.ApplyWeeklyDrift();
@@ -83,7 +86,8 @@ internal static class GameSession
 			World = WorldService.State.Export(),
 			Player = PlayerState.Export(),
 			Memory = MemoryService.Export(),
-			Economy = Economy.Export()
+			Economy = Economy.Export(),
+			Fame = Fame.Export()
 		};
 
 		if (!GamePlatform.Files.WriteText(AutosavePath, SaveSerializer.ToJson(data), out string error))
@@ -118,6 +122,7 @@ internal static class GameSession
 		PlayerState.Import(data.Player);
 		MemoryService.Import(data.Memory);
 		Economy.Import(data.Economy);
+		Fame.Import(data.Fame);
 		Clock.Restore(data.Day, data.ConjunctionShift);
 		return true;
 	}

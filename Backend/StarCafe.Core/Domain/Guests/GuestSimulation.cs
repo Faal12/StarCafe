@@ -89,27 +89,38 @@ public sealed record RefuseResult(bool Justified, string Message);
 /// <summary>
 /// Everything that decides how guests behave during a shift: who arrives and when, how long they wait,
 /// what they order, how a served drink is rated and what it does to credits, standing and memory.
+/// Who comes tonight is planned when the shift starts (<see cref="Fame.PlanEvening"/>): the fame of the tavern
+/// decides how many, the standing with the factions who. When the tavern is full, guests wait at the door for a while.
 /// The frontend only draws the figures, moves them and reports "has sat down".
 /// </summary>
 public sealed class GuestSimulation
 {
-	public const double OrderPatience = 75.0;
+	/// <summary>Seconds a seated guest waits for the host to take the order (week 1, before upgrades).</summary>
+	public const double OrderPatience = 100.0;
 
-	public const double DrinkPatience = 160.0;
+	/// <summary>Seconds a guest waits for the drink after ordering (week 1, before upgrades).</summary>
+	public const double DrinkPatience = 210.0;
 
 	public const double DrinkingTime = 8.0;
-
-	private static readonly string[] FactionPool =
-	{
-		"Silberkiel", "Silberkiel", "GraueHaende", "GraueHaende", "Sternenwacht", "Funkenwerkstatt", "Funkenwerkstatt",
-		"Weitwanderer", "Weitwanderer", "Soeldner", "Soeldner", "Imperium", "Rebellen", ""
-	};
 
 	private readonly List<GuestModel> _guests = new List<GuestModel>();
 
 	private readonly List<GuestOrder> _openOrders = new List<GuestOrder>();
 
-	private double _spawnTimer;
+	/// <summary>Guests standing at the full tavern's door, with the time they came.</summary>
+	private readonly List<(PlannedArrival Arrival, double Since)> _door = new List<(PlannedArrival, double)>();
+
+	private EveningPlan _plan;
+
+	/// <summary>Index of the next planned guest who has not come yet.</summary>
+	private int _next;
+
+	/// <summary>Seconds of this evening (stands still in a blackout).</summary>
+	private double _clock;
+
+	private int _arrived;
+
+	private bool _overAnnounced;
 
 	/// <summary>What happened at the bar in this shift (reset when the shift starts).</summary>
 	public BarShiftStats Stats { get; } = new BarShiftStats();
@@ -117,26 +128,58 @@ public sealed class GuestSimulation
 	/// <summary>Patience shrinks a little every week (down to 60 %): the bar gets busier, the guests less forgiving.</summary>
 	public static double PatienceFactor(int week) => Math.Max(0.6, 1.0 - 0.05 * Math.Max(0, week - 1));
 
-	public GuestSimulation()
-	{
-		_spawnTimer = FirstGuestDelay;
-	}
-
+	/// <summary>No longer used: the fame level decides (<see cref="Fame.Levels"/>). Kept until the frontend stops setting it.</summary>
 	public int MaxGuests { get; set; } = 4;
 
+	/// <summary>No longer used: the fame level decides. Kept until the frontend stops setting it.</summary>
 	public int MaxGuestsConjunction { get; set; } = 6;
 
+	/// <summary>Seconds until the first guest of an evening.</summary>
 	public double FirstGuestDelay { get; set; } = 4;
 
+	/// <summary>No longer used: the evening plan decides. Kept until the frontend stops setting it.</summary>
 	public double SpawnDelayMin { get; set; } = 18;
 
+	/// <summary>No longer used: the evening plan decides. Kept until the frontend stops setting it.</summary>
 	public double SpawnDelayMax { get; set; } = 36;
 
 	/// <summary>Number of free-standing seats in the tavern; set by the frontend from the scene.</summary>
 	public int SeatCount { get; set; }
 
-	/// <summary>Guests at once right now: the base limit (more in the Conjunction) plus upgrades like extra bar stools.</summary>
-	public int GuestLimit => (GameSession.Clock.ConjunctionShift ? MaxGuestsConjunction : MaxGuests) + TavernUpgrades.ExtraGuests;
+	/// <summary>Tonight's plan (made when the shift starts, or on first use).</summary>
+	public EveningPlan Evening => _plan ??= Fame.PlanEvening(GameSession.Clock.ConjunctionShift, SeatCount, FirstGuestDelay);
+
+	/// <summary>
+	/// Guests at once right now: from the fame level (one more in the conjunction) plus upgrades like extra bar stools –
+	/// counted now, so stools bought during the shift help at once.
+	/// </summary>
+	public int GuestLimit
+	{
+		get
+		{
+			int limit = Evening.Level.AtOnce + (GameSession.Clock.ConjunctionShift ? 1 : 0) + TavernUpgrades.ExtraGuests;
+			return SeatCount > 0 ? Math.Min(limit, SeatCount) : limit;
+		}
+	}
+
+	/// <summary>Everyone planned for tonight has come (or turned back) and left: time to end the shift.</summary>
+	public bool EveningOver => _next >= Evening.Arrivals.Count && _door.Count == 0 && _guests.Count == 0;
+
+	/// <summary>Where the evening stands (for the HUD).</summary>
+	public EveningStatus Status
+	{
+		get
+		{
+			EveningPlan plan = Evening;
+			string phase = EveningOver ? "Feierabend"
+				: _next < plan.Arrivals.Count ? FameText.WaveName(plan.Arrivals[_next].Wave)
+				: "Letzte Runde";
+			return new EveningStatus(plan.Level, plan.Total, _arrived, _door.Count, _guests.Count, Stats.TurnedAway, GuestLimit, phase, EveningOver);
+		}
+	}
+
+	/// <summary>The last guests of the evening have gone.</summary>
+	public event Action EveningEnded;
 
 	/// <summary>Spawn delays are multiplied by this (an upgrade like the neon sign brings guests sooner; never below half).</summary>
 	public static double RushFactor => Math.Max(0.5, 1.0 - TavernUpgrades.Bonus(UpgradeDef.EffectRush));
@@ -159,11 +202,16 @@ public sealed class GuestSimulation
 	/// <summary>The state of a guest changed (bubble, prompt). The patience runs down silently; read <see cref="GuestModel.PatienceFraction"/>.</summary>
 	public event Action<GuestModel> GuestChanged;
 
-	/// <summary>Starts a new shift: first guest comes after a short while.</summary>
+	/// <summary>Starts a new shift: plans tonight's guests from the fame (the first comes after a short while).</summary>
 	public void StartShift()
 	{
-		_spawnTimer = FirstGuestDelay;
 		Stats.Reset();
+		_door.Clear();
+		_next = 0;
+		_clock = 0;
+		_arrived = 0;
+		_overAnnounced = false;
+		_plan = Fame.PlanEvening(GameSession.Clock.ConjunctionShift, SeatCount, FirstGuestDelay);
 	}
 
 	/// <summary>The shift is over: everyone is gone without any fuss.</summary>
@@ -172,9 +220,13 @@ public sealed class GuestSimulation
 		_guests.Clear();
 		_openOrders.Clear();
 		_caught.Clear();
+		_door.Clear();
 	}
 
-	/// <summary>Advances time. <paramref name="powerOn"/> is false in a blackout: nobody comes into a dark tavern.</summary>
+	/// <summary>
+	/// Advances time. <paramref name="powerOn"/> is false in a blackout: nobody comes into a dark tavern
+	/// (the evening stands still until the light is back).
+	/// </summary>
 	public void Update(double delta, bool powerOn)
 	{
 		foreach (GuestModel guest in _guests.ToList())
@@ -182,22 +234,55 @@ public sealed class GuestSimulation
 			UpdateGuest(guest, delta);
 		}
 
-		_spawnTimer -= delta;
-		if (_spawnTimer > 0)
+		EveningPlan plan = Evening;
+		if (powerOn)
 		{
-			return;
+			_clock += delta;
+			// planned guests reach the door …
+			while (_next < plan.Arrivals.Count && plan.Arrivals[_next].At <= _clock)
+			{
+				_door.Add((plan.Arrivals[_next], _clock));
+				_next++;
+			}
+			// … and come in as long as there is room …
+			while (_door.Count > 0 && HasRoom)
+			{
+				PlannedArrival arrival = _door[0].Arrival;
+				_door.RemoveAt(0);
+				if (Spawn(arrival.Faction) != null)
+				{
+					_arrived++;
+				}
+			}
+			// … or turn back when they waited too long at a full tavern.
+			foreach ((PlannedArrival arrival, double since) in _door.ToList())
+			{
+				if (_clock - since >= Fame.DoorPatience)
+				{
+					_door.Remove((arrival, since));
+					Stats.TurnedAway++;
+					Fame.Note("tuer", "Vor der vollen Tür umgedreht", Fame.TurnedAway);
+					GameNotices.Raise("Ein Gast hat vor der vollen Tür umgedreht.");
+				}
+			}
 		}
 
-		bool conjunction = GameSession.Clock.ConjunctionShift;
-		_spawnTimer = (SpawnDelayMin + (SpawnDelayMax - SpawnDelayMin) * GamePlatform.Random.NextDouble()) * (conjunction ? 0.6 : 1.0) * RushFactor;
-		if (_guests.Count < GuestLimit && powerOn)
+		if (!_overAnnounced && EveningOver)
 		{
-			Spawn();
+			_overAnnounced = true;
+			GameNotices.Raise("Die letzten Gäste sind gegangen. Der Abend ist vorbei – Zeit, die Schicht zu beenden.");
+			EveningEnded?.Invoke();
 		}
 	}
 
+	/// <summary>A seat is free and the limit of guests at once is not reached.</summary>
+	private bool HasRoom => _guests.Count < GuestLimit && Enumerable.Range(0, SeatCount).Any(i => _guests.All(g => g.SeatIndex != i));
+
 	/// <summary>Brings one guest in right away (also used for testing). Null if there is no free seat or no data.</summary>
-	public GuestModel Spawn()
+	public GuestModel Spawn() => Spawn(Fame.PickFaction());
+
+	/// <summary>Brings one guest of <paramref name="faction"/> ("" = none) in right away. Null if there is no free seat or no data.</summary>
+	public GuestModel Spawn(string faction)
 	{
 		BarLibrary.EnsureLoaded();
 		List<int> free = Enumerable.Range(0, SeatCount).Where(i => _guests.All(g => g.SeatIndex != i)).ToList();
@@ -210,7 +295,7 @@ public sealed class GuestSimulation
 		SpeciesDef species = PickSpecies();
 		string role = species.Roles.Count > 0 ? species.Roles[GamePlatform.Random.Range(0, species.Roles.Count - 1)] : "Gast";
 		string name = UniqueName(role + " (" + species.Name + ")");
-		string faction = FactionPool[GamePlatform.Random.Range(0, FactionPool.Length - 1)];
+		faction ??= "";
 		GuestOrder order = new GuestOrder { Template = PickOrder(species) };
 		bool onDuty = GamePlatform.Random.NextDouble() < HouseRules.DutyChance(faction);
 		order.OnDuty = onDuty;
@@ -274,6 +359,7 @@ public sealed class GuestSimulation
 			// Rule broken: the guest pays nothing, a warning, and the guest says so. The third warning of a shift costs a fine.
 			rating = new DrinkRating(Math.Min(rating.Score, 20), "schlecht", broken.Complaint, 0, rating.SpeciesProblem, Paid: 0);
 			Stats.RuleBreaks++;
+			Fame.Note("regel", "Gegen die Hausordnung ausgeschenkt", Fame.RuleBreak);
 			ReputationService.State.ChangeGastrecht(-2, "Verstoß gegen die Hausordnung: " + broken.Title);
 			if (EventLibrary.TryFaction(guest.Faction, out Faction offended))
 			{
@@ -293,10 +379,16 @@ public sealed class GuestSimulation
 			if (rating.Band == "perfekt")
 			{
 				Stats.Perfect++;
+				Fame.Note("perfekt", "Perfekter Drink", Fame.PerfectDrink);
+			}
+			else if (rating.Band == "gut")
+			{
+				Fame.Note("gut", "Guter Drink", Fame.GoodDrink);
 			}
 			else if (rating.Band == "schlecht")
 			{
 				Stats.Bad++;
+				Fame.Note("schlecht", "Schlechter Drink", Fame.BadDrink);
 			}
 		}
 		if (rating.Paid > 0)
@@ -377,6 +469,7 @@ public sealed class GuestSimulation
 		else
 		{
 			Stats.RefusedWrong++;
+			Fame.Note("abgewiesen", "Gast ohne Grund abgewiesen", Fame.RefusedWrong);
 			ReputationService.State.ChangeGastrecht(-1, "Gast ohne Grund abgewiesen: " + guest.DisplayName);
 			if (EventLibrary.TryFaction(guest.Faction, out Faction insulted))
 			{
@@ -501,6 +594,7 @@ public sealed class GuestSimulation
 		if (annoyed)
 		{
 			Stats.Left++;
+			Fame.Note("verärgert", "Gast verärgert gegangen", Fame.AnnoyedGuest);
 			if (EventLibrary.TryFaction(guest.Faction, out Faction faction))
 			{
 				ReputationService.State.Change(faction, -1, $"{guest.DisplayName} hat zu lange gewartet", applyRivalry: false);

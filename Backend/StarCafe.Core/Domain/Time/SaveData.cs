@@ -46,6 +46,9 @@ public sealed class SaveData
 
 	/// <summary>Bottles on the shelf, deliveries, upgrades, weeks in debt. Missing in older saves (then the start stock).</summary>
 	public EconomySnapshot Economy { get; set; }
+
+	/// <summary>Fame of the tavern and its history. Missing in older saves (then the start value).</summary>
+	public FameSnapshot Fame { get; set; }
 }
 
 public static class SaveSerializer
