@@ -95,9 +95,11 @@ public sealed record RefuseResult(bool Justified, string Message);
 /// </summary>
 public sealed class GuestSimulation
 {
-	public const double OrderPatience = 75.0;
+	/// <summary>Seconds a seated guest waits for the host to take the order (week 1, before upgrades).</summary>
+	public const double OrderPatience = 100.0;
 
-	public const double DrinkPatience = 160.0;
+	/// <summary>Seconds a guest waits for the drink after ordering (week 1, before upgrades).</summary>
+	public const double DrinkPatience = 210.0;
 
 	public const double DrinkingTime = 8.0;
 

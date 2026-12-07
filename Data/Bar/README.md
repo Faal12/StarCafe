@@ -27,7 +27,7 @@ Das Herz jeder Schicht. Alles hier ist ohne Code in JSON änderbar.
    sonst eins, das für diesen Gast gemixt wurde, sonst irgendeins.
    Der Gast **bezahlt** den Rezeptpreis (Eigenkreation ₡6, schlechtes Getränk die Hälfte, Verstoß gegen die Hausordnung nichts).
    **Bewertung** (0–3 Sterne) → **Trinkgeld** (₡) obendrauf, bei begeisterten/enttäuschten Gästen ±1 Ansehen bei ihrer Fraktion.
-6. Wer zu lange wartet, geht verärgert (−1 Ansehen). Am Schichtende gehen alle; die **Kasse** steht auf dem Schichtende-Bildschirm.
+6. Wer zu lange wartet, geht verärgert (−1 Ansehen). Geduld in Woche 1: **100 s** bis zur Bestellung, **210 s** bis zum Getränk; jede Woche 5 % weniger (bis 60 %), die Musikbox gibt mehr. Am Schichtende gehen alle; die **Kasse** steht auf dem Schichtende-Bildschirm.
 
 ### Bekanntheit und die Gäste des Abends
 
@@ -45,7 +45,7 @@ Wie viele Gäste kommen, entscheidet die **Bekanntheit** der Taverne (0–100, S
 - **Gastrecht unter 40:** Die Taverne gilt als unsicher, 2 Gäste weniger (unter 20: 3 weniger).
 - **Drei Wellen:** ein Viertel *Frühe Gäste* (Abstand ≈ 24 s), die Hälfte im *Hauptandrang* (≈ 13 s), ein Viertel *Späte Gäste* (≈ 31 s). Im Stromausfall steht der Abend still.
 - **Welche Fraktion:** gewichtet nach Häufigkeit und Ansehen – Feind ×0,15, Misstrauisch ×0,5, Wohlwollend ×1,6, Verbündet ×2,2.
-- **Volle Taverne:** Wer keinen Platz findet, wartet an der Tür. Nach 35 s dreht er um (−1 Bekanntheit).
+- **Volle Taverne:** Wer keinen Platz findet, wartet an der Tür. Nach 50 s dreht er um (−1 Bekanntheit).
 - Sind alle Gäste des Abends gekommen und gegangen, ist **Feierabend**: Zeit, die Schicht zu beenden.
 
 **Mundpropaganda** (zählt am Wochenende, höchstens +8 / −10 pro Woche):
