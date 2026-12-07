@@ -195,6 +195,16 @@ public class FameTests
 		Fame.Set(Fame.Levels[1].From - 1);
 		Fame.Note("perfekt", "Perfekter Drink", Fame.PerfectDrink);
 		Assert.True(Fame.CloseWeek().LevelUp);
+
+		// a terrible week never costs more than the limit, forgetting included
+		Fame.Set(70);
+		for (int i = 0; i < 10; i++)
+		{
+			Fame.Note("verärgert", "Gast verärgert gegangen", Fame.AnnoyedGuest);
+		}
+		report = Fame.CloseWeek();
+		Assert.Equal(70 - Fame.MaxLossPerWeek, report.After);
+		Assert.Contains(report.Lines, l => l.StartsWith("Schlimmer wird der Ruf"));
 	}
 
 	[Fact]
