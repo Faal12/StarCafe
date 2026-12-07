@@ -218,11 +218,15 @@ internal static class Fame
 		int raw = Pending;
 		int change = Math.Clamp(raw, -MaxLossPerWeek, MaxGainPerWeek);
 		List<string> lines = FameText.Lines(_notes).ToList();
-		if (change != raw)
+		if (raw > change)
 		{
-			lines.Add($"Mehr spricht sich in einer Woche nicht herum: {FameText.Signed(change)}");
+			lines.Add($"Mehr spricht sich in einer Woche nicht herum: höchstens {FameText.Signed(change)}");
 		}
-		if (change <= 0 && Value > ForgetAbove)
+		else if (raw < change)
+		{
+			lines.Add($"Schlimmer wird der Ruf in einer Woche nicht: höchstens {FameText.Signed(change)}");
+		}
+		if (change <= 0 && change > -MaxLossPerWeek && Value > ForgetAbove)
 		{
 			change -= 1;
 			lines.Add("Ohne neues Gerede vergisst man schnell –1");
