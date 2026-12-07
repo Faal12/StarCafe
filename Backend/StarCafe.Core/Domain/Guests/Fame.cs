@@ -29,7 +29,7 @@ internal static class Fame
 	public const int HistoryWeeks = 12;
 
 	/// <summary>Seconds a guest waits at a full tavern before turning back.</summary>
-	public const double DoorPatience = 35.0;
+	public const double DoorPatience = 50.0;
 
 	/// <summary>Seconds between two guests in a normal evening (shorter in the rush, the conjunction and with the neon sign).</summary>
 	public const double BaseGap = 24.0;
