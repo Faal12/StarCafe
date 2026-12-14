@@ -2,6 +2,7 @@
 
 | Bereich | Wo ändern | Anleitung |
 |---|---|---|
+| Prolog (Planet, Brief als Hologramm, Name des Helden, erzählte Szenen) | `Data/Story/prolog.json` | `Data/Story/README.md` |
 | Ereignisse, Konflikte, Aufgaben | `Data/Events/*.json` | `Data/Events/README.md` |
 | Bar: Zutaten, Rezepte, Gäste, Bestellungen | `Data/Bar/*.json` | `Data/Bar/README.md` |
 | Gegenstände & Waffen | `Data/Items/items.json` | unten |
