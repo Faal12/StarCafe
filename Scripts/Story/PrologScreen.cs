@@ -21,6 +21,12 @@ public partial class PrologScreen : Control
 	private const string OpenPath = "res://Assets/Ship/open.jpeg";
 	private const string RollPath = "res://Assets/Ship/roll.jpeg";
 	private const string SheetPath = "res://Assets/Ship/List.jpeg";
+	private const string SealPath = "res://Assets/Ship/stempel.jpeg";
+
+	// The seal sits on the lower right golden border of the sheet; SealSize is the width of the seal picture
+	// as a fraction of the frame (the wax itself is about 37 % of that).
+	private static readonly Vector2 SealAt = new Vector2(0.655f, 0.865f);
+	private const float SealSize = 0.26f;
 	private const string ShipPath = "res://Assets/Art/spaceship.png";
 
 	private const float FrameRatio = 1344f / 756f;
@@ -90,6 +96,7 @@ void fragment() {
 	private TextureRect _rollBottom;
 	private Control _letterFrame;
 	private Label _letterText;
+	private TextureRect _seal;
 	private TextureRect _ship;
 	private Control _card;
 	private Label _cardTitle;
@@ -220,11 +227,47 @@ void fragment() {
 			MouseFilter = MouseFilterEnum.Ignore
 		};
 		_letterText.AddThemeFontOverride("font", UiTheme.BodyFont);
-		_letterText.AddThemeFontSizeOverride("font_size", 15);
+		_letterText.AddThemeFontSizeOverride("font_size", 14);
 		_letterText.AddThemeColorOverride("font_color", HoloInk);
 		_letterText.AddThemeConstantOverride("line_spacing", 2);
 		Place(_letterText, 0.372f, 0.115f, 0.628f, 0.9f);
 		frame.AddChild(_letterText);
+
+		// The lark seal of the notary, stamped onto the lower right corner at the end (scene "siegel").
+		// stempel.jpeg has the frame's shape with the seal in the middle (about 37 % of its width).
+		_seal = Picture(SealPath, TextureRect.StretchModeEnum.Scale);
+		_seal.Material = HoloMaterial(band: false);
+		Place(_seal, SealAt.X - SealSize / 2f, SealAt.Y - SealSize / 2f, SealAt.X + SealSize / 2f, SealAt.Y + SealSize / 2f);
+		_seal.Resized += () => _seal.PivotOffset = _seal.Size / 2f;
+		_seal.Visible = false;
+		frame.AddChild(_seal);
+	}
+
+	/// <summary>The seal comes down rotated and large, lands with a stamp sound, a flash and a little jolt of the sheet.</summary>
+	private async Task StampSeal()
+	{
+		_seal.Visible = true;
+		_seal.Modulate = Transparent;
+		_seal.Scale = new Vector2(2.6f, 2.6f);
+		_seal.RotationDegrees = -24f;
+		Tween fall = CreateTween().SetParallel();
+		fall.TweenProperty(_seal, "modulate", Colors.White, 0.18f);
+		fall.TweenProperty(_seal, "scale", Vector2.One, 0.26f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+		fall.TweenProperty(_seal, "rotation_degrees", -7f, 0.26f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+		await ToSignal(fall, Tween.SignalName.Finished);
+
+		BarSfx.Play(this, BarSfx.Kind.Stamp);
+		Vector2 rest = _letterFrame.Position;
+		Tween land = CreateTween();
+		land.TweenProperty(_seal, "modulate", new Color(1.9f, 1.6f, 1.2f), 0.06f);
+		land.Parallel().TweenProperty(_seal, "scale", new Vector2(1.08f, 0.94f), 0.06f);
+		land.Parallel().TweenProperty(_letterFrame, "position", rest + new Vector2(0, 5), 0.05f);
+		land.TweenProperty(_letterFrame, "position", rest + new Vector2(-2, -2), 0.06f);
+		land.Parallel().TweenProperty(_seal, "scale", Vector2.One, 0.25f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+		land.TweenProperty(_letterFrame, "position", rest, 0.12f);
+		land.Parallel().TweenProperty(_seal, "modulate", Colors.White, 0.5f);
+		await ToSignal(land, Tween.SignalName.Finished);
+		await Pause(0.6);
 	}
 
 	private void BuildCard()
@@ -803,10 +846,6 @@ void fragment() {
 				_thessk.DealerStops();
 			}
 		}
-		else if (step.Speaker == "Floki" && step.Mood == "kiste")
-		{
-			_thessk.FlokiTalks(talking);
-		}
 		else if (step.Speaker == "Floki" && step.Mood == "headset")
 		{
 			_thessk.HeadsetTalks(talking);
@@ -873,6 +912,7 @@ void fragment() {
 			case "brief":
 				// Lean in: the open scroll grows and fades, the sheet comes up to read.
 				_letterText.Text = "";
+				_seal.Visible = false;
 				_letterFrame.Scale = new Vector2(0.82f, 0.82f);
 				Tween lean = CreateTween().SetParallel();
 				lean.TweenProperty(_scrollFrame, "scale", new Vector2(1.25f, 1.25f), 0.9f).SetTrans(Tween.TransitionType.Sine);
@@ -882,6 +922,10 @@ void fragment() {
 				await ToSignal(lean, Tween.SignalName.Finished);
 				_scrollFrame.Visible = false;
 				Flicker(_letterFrame);
+				break;
+
+			case "siegel":
+				await StampSeal();
 				break;
 
 			case "sterne":

@@ -11,7 +11,7 @@ Match the art style, brushwork and color palette of the reference image.
 Fertige Bilder **genau unter diesen Namen** in `Assets/Prolog/Thessk/` ablegen. Das Spiel nimmt sie sofort;
 fehlt ein Bild, zeigt es einen Platzhalter.
 
-**Freisteller** (Händler, Kiste, Headset, Vordergrund) brauchen einen leeren Hintergrund. Zwei Wege, beide gehen:
+**Freisteller** (Händler, Headset, Vordergrund) brauchen einen leeren Hintergrund. Zwei Wege, beide gehen:
 
 1. **Grüner Hintergrund**: im Prompt steht schon `solid pure green background (#00FF00)`. Das Spiel macht Grün
    durchsichtig. Wichtig: kein Grün in der Figur selbst.
@@ -26,7 +26,6 @@ Blick über den Ladentisch eines Schrotthändlers auf dem Schwarzmarkt von Thess
 | Hintergrund: Markt, Himmel, Monde | `thessk_markt.jpeg` | langsam |
 | Händler (Quirr), steht hinter dem Tisch | `quirr_neutral.png`, `quirr_gierig.png`, `quirr_genervt.png` | atmet, wechselt die Miene |
 | Ladentisch und Kram im Vordergrund | `thessk_vordergrund.png` | schneller (Parallaxe) |
-| Kiste mit Flokis Rechenkern auf dem Tisch | `floki_kiste.png` | Augen leuchten, wenn Floki spricht |
 | Zugabe: Headset | `headset.png` | gleitet beim Handschlag ins Bild |
 | Zugabe: Servicerobot | schon da: `Assets/Characters/Floki/floki_body.png` | ohne Augen = ausgeschaltet |
 
@@ -55,15 +54,7 @@ Character portrait, 2:3 vertical, waist-up, facing the viewer, centered: a small
 - `quirr_gierig.png`: `...only change the expression: a wide sly greedy grin, eyes half closed with delight, rubbing his hands together.`
 - `quirr_genervt.png`: `...only change the expression: annoyed and offended, ears flattened back, whiskers drooping, arms crossed.`
 
-## 4. `floki_kiste.png` – Kiste mit Flokis Rechenkern (1:1, Freisteller)
-
-```
-Square image, a battered open cargo crate seen slightly from above and from the front, stuffed with a tangle of old cables, ribbon wires and broken circuit boards. Nested in the middle of the cables sits a round compact computer core the size of a melon: brushed silver-grey metal with rust spots like old patina, a small speaker grille in front, and two big glowing blue eye-shaped lights on its face, the same style as a cute old service robot's eyes. Faint blue glow spilling onto the cables. A torn price tag hangs from the crate saying only a big red "-70%". Warm amber light from the left. Solid pure green background (#00FF00), flat, no shadows on the background, no green on the objects.
-```
-
-(Wenn das Preisschild schiefe Buchstaben bekommt: weglassen, das Schild zeichnet sonst das Spiel.)
-
-## 5. `headset.png` – das Headset (1:1, Freisteller)
+## 4. `headset.png` – das Headset (1:1, Freisteller)
 
 ```
 Square image, a single worn communication headset lying slightly tilted: one padded ear cup with a scratched brass housing and a small glowing teal status light, a thin bent microphone arm, a frayed cable with an old connector. Used and cheap but sturdy, a bit of tape on the band. Warm amber light from the left. Solid pure green background (#00FF00), flat, no shadows on the background, no green on the object.
@@ -76,5 +67,5 @@ Nicht neu erzeugen: Das Spiel nimmt Flokis Körper `Assets/Characters/Floki/flok
 ## Format und Größe
 
 - Hintergrund und Vordergrund: 16:9 (z. B. 1344 × 756 oder größer).
-- Händler: 2:3 Hochformat (z. B. 896 × 1344). Kiste und Headset: quadratisch (z. B. 1024 × 1024).
+- Händler: 2:3 Hochformat (z. B. 896 × 1344). Headset: quadratisch (z. B. 1024 × 1024).
 - JPEG oder PNG, beides geht. Freisteller lieber PNG.

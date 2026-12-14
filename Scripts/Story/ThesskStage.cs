@@ -2,7 +2,8 @@ using Godot;
 
 /// <summary>
 /// The black market of Thessk in the prologue, as a 2.5D stage: the market behind, Schnorr the Quirr dealer behind his
-/// counter, the counter in front, Floki's crate on it, later the headset and the switched-off service robot.
+/// counter, the counter in front, later the headset and the switched-off service robot on it. Floki himself is
+/// only heard (voice and subtitles), not shown.
 /// The layers drift with the mouse at different speeds. Pictures come from Assets/Prolog/Thessk/ (see
 /// Docs/Bildprompts_Prolog.md); a missing picture is replaced by a simple drawn placeholder. Cut-outs may be
 /// transparent PNGs or have a pure green background, which a shader removes.
@@ -13,11 +14,6 @@ public partial class ThesskStage : Control
 	private const string Folder = "res://Assets/Prolog/Thessk/";
 	private const string RobotPath = "res://Assets/Characters/Floki/floki_body.png";
 
-	// Where Floki's two eyes sit on the crate picture (fractions); adjust when the crate picture changes.
-	internal static readonly Vector2 LeftEye = new Vector2(0.42f, 0.52f);
-	internal static readonly Vector2 RightEye = new Vector2(0.58f, 0.52f);
-
-	private static readonly Color EyeBlue = new Color(0.35f, 0.75f, 1f);
 	internal static readonly Color Sand = new Color(0.78f, 0.62f, 0.42f);
 
 	private const string KeyShader = @"
@@ -39,17 +35,12 @@ void fragment() {
 	private TextureRect _dealer;
 	private Texture2D[] _dealerFaces;
 	private Control _front;
-	private Control _crate;
-	private Control _leftEye;
-	private Control _rightEye;
 	private Control _headset;
 	private Control _headsetLight;
 	private Control _robot;
-	private Tween _eyes;
 	private Tween _talk;
 	private Tween _headsetPulse;
 	private string _mood = "";
-	private bool _muted;
 	private Vector2 _look;
 
 	public override void _Ready()
@@ -83,21 +74,6 @@ void fragment() {
 
 		_front = Layer(Art("thessk_vordergrund"), keyed: true, () => new ThesskCounterPlaceholder(), 1.05f);
 		Place(_front, 0f, 0f, 1f, 1f);
-
-		// Floki's crate stands on the left of the counter.
-		_crate = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		Place(_crate, 0.16f, 0.40f, 0.40f, 0.78f);
-		AddChild(_crate);
-		Texture2D crate = Art("floki_kiste");
-		Control crateArt = crate != null ? Picture(crate, keyed: true) : new ThesskCratePlaceholder();
-		crateArt.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		if (crateArt is TextureRect rect)
-		{
-			rect.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-		}
-		_crate.AddChild(crateArt);
-		_leftEye = EyeGlow(_crate, LeftEye);
-		_rightEye = EyeGlow(_crate, RightEye);
 
 		// The gifts wait outside the picture on the right. Each has an inner "slide" that moves in, while the
 		// outer layer follows the mouse like the rest of the counter.
@@ -134,13 +110,12 @@ void fragment() {
 		_headsetLight.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.KeepSize);
 		AddChild(_headset);
 
-		// Order: market, dealer, counter, crate, gifts (the robot stands behind the headset).
+		// Order: market, dealer, counter, gifts (the robot stands behind the headset).
 		MoveChild(_back, 0);
 		MoveChild(_dealerBox, 1);
 		MoveChild(_front, 2);
-		MoveChild(_crate, 3);
-		MoveChild(_robot, 4);
-		MoveChild(_headset, 5);
+		MoveChild(_robot, 3);
+		MoveChild(_headset, 4);
 	}
 
 	// ---------- what the prologue asks for
@@ -204,26 +179,6 @@ void fragment() {
 		CreateTween().TweenProperty(_dealerBox, "rotation_degrees", 0f, 0.15f);
 	}
 
-	/// <summary>Floki talks from the crate: his eyes glow up and pulse. After the speaker is cut, only dimly.</summary>
-	public void FlokiTalks(bool talking)
-	{
-		_eyes?.Kill();
-		float low = _muted ? 0.15f : 0.45f;
-		float high = _muted ? 0.35f : 1f;
-		if (!talking)
-		{
-			_eyes = CreateTween().SetParallel();
-			_eyes.TweenProperty(_leftEye, "modulate:a", low, 0.3f);
-			_eyes.TweenProperty(_rightEye, "modulate:a", low, 0.3f);
-			return;
-		}
-		_eyes = CreateTween().SetLoops();
-		_eyes.TweenProperty(_leftEye, "modulate:a", high, 0.12f);
-		_eyes.Parallel().TweenProperty(_rightEye, "modulate:a", high, 0.12f);
-		_eyes.TweenProperty(_leftEye, "modulate:a", high * 0.7f, 0.2f);
-		_eyes.Parallel().TweenProperty(_rightEye, "modulate:a", high * 0.7f, 0.2f);
-	}
-
 	/// <summary>Floki talks through the headset: its little light pulses.</summary>
 	public void HeadsetTalks(bool talking)
 	{
@@ -254,20 +209,14 @@ void fragment() {
 		tween.TweenProperty(_headsetLight, "modulate:a", 0.35f, 0.5f).SetDelay(0.9f);
 	}
 
-	/// <summary>The dealer cuts Floki's speaker: a spark, the eyes go dim.</summary>
+	/// <summary>The dealer cuts Floki's speaker: from now on his voice is in the headset, whose light flares up once.</summary>
 	public void Mute()
 	{
-		_muted = true;
-		Control spark = Glow(new Color(1f, 0.85f, 0.5f), 60f);
-		_crate.AddChild(spark);
-		spark.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.KeepSize);
-		spark.Position += new Vector2(0, _crate.Size.Y * 0.12f);
 		Tween tween = CreateTween();
-		tween.TweenProperty(spark, "modulate:a", 0f, 0.35f).From(1f);
-		tween.Parallel().TweenProperty(spark, "scale", new Vector2(1.8f, 1.8f), 0.35f).From(Vector2.One * 0.5f);
-		tween.TweenCallback(Callable.From(spark.QueueFree));
-		tween.Parallel().TweenProperty(_leftEye, "modulate:a", 0.15f, 0.4f);
-		tween.Parallel().TweenProperty(_rightEye, "modulate:a", 0.15f, 0.4f);
+		tween.TweenProperty(_headsetLight, "scale", new Vector2(2.2f, 2.2f), 0.15f);
+		tween.Parallel().TweenProperty(_headsetLight, "modulate:a", 1f, 0.15f);
+		tween.TweenProperty(_headsetLight, "scale", Vector2.One, 0.4f);
+		tween.Parallel().TweenProperty(_headsetLight, "modulate:a", 0.35f, 0.4f);
 	}
 
 	// ---------- 2.5D: layers follow the mouse at different speeds
@@ -286,7 +235,6 @@ void fragment() {
 		Shift(_back, 10f);
 		Shift(_dealerBox, 18f);
 		Shift(_front, 30f);
-		Shift(_crate, 30f);
 		Shift(_robot, 30f);
 		Shift(_headset, 30f);
 	}
@@ -366,18 +314,6 @@ void fragment() {
 			rect.Material = new ShaderMaterial { Shader = _keyShader };
 		}
 		return rect;
-	}
-
-	private static Control EyeGlow(Control crate, Vector2 at)
-	{
-		Control glow = Glow(EyeBlue, 34f);
-		glow.Modulate = new Color(1, 1, 1, 0.45f);
-		crate.AddChild(glow);
-		glow.AnchorLeft = glow.AnchorRight = at.X;
-		glow.AnchorTop = glow.AnchorBottom = at.Y;
-		glow.OffsetLeft = glow.OffsetTop = -34f;
-		glow.OffsetRight = glow.OffsetBottom = 34f;
-		return glow;
 	}
 
 	/// <summary>A soft round light (a gradient texture, added on top).</summary>
@@ -534,28 +470,6 @@ public partial class ThesskQuirrPlaceholder : ThesskPlaceholder
 			DrawLine(head + new Vector2(-r * 0.3f, r * 0.25f), head + new Vector2(-r * 1.4f, r * (0.15f + i * 0.15f)), new Color(0.95f, 0.9f, 0.8f, 0.7f), 1.5f);
 			DrawLine(head + new Vector2(r * 0.3f, r * 0.25f), head + new Vector2(r * 1.4f, r * (0.15f + i * 0.15f)), new Color(0.95f, 0.9f, 0.8f, 0.7f), 1.5f);
 		}
-	}
-}
-
-public partial class ThesskCratePlaceholder : ThesskPlaceholder
-{
-	public ThesskCratePlaceholder() : base("floki_kiste") { }
-
-	public override void _Draw()
-	{
-		Vector2 s = Size;
-		DrawRect(new Rect2(s.X * 0.1f, s.Y * 0.45f, s.X * 0.8f, s.Y * 0.5f), new Color(0.38f, 0.27f, 0.17f));
-		DrawRect(new Rect2(s.X * 0.1f, s.Y * 0.45f, s.X * 0.8f, s.Y * 0.05f), new Color(0.5f, 0.37f, 0.24f));
-		DrawCircle(new Vector2(s.X * 0.5f, s.Y * 0.5f), s.X * 0.2f, new Color(0.55f, 0.6f, 0.65f));
-		DrawCircle(new Vector2(s.X * ThesskStage.LeftEye.X, s.Y * ThesskStage.LeftEye.Y), s.X * 0.055f, new Color(0.1f, 0.25f, 0.4f));
-		DrawCircle(new Vector2(s.X * ThesskStage.RightEye.X, s.Y * ThesskStage.RightEye.Y), s.X * 0.055f, new Color(0.1f, 0.25f, 0.4f));
-		for (int i = 0; i < 6; i++)
-		{
-			float x = s.X * (0.15f + i * 0.13f);
-			DrawLine(new Vector2(x, s.Y * 0.47f), new Vector2(x + 14, s.Y * 0.36f), new Color(0.1f, 0.1f, 0.12f), 4f);
-		}
-		DrawRect(new Rect2(s.X * 0.62f, s.Y * 0.62f, s.X * 0.22f, s.Y * 0.12f), new Color(0.9f, 0.85f, 0.7f));
-		DrawString(ThemeDB.FallbackFont, new Vector2(s.X * 0.64f, s.Y * 0.71f), "-70%", HorizontalAlignment.Left, -1, 14, new Color(0.8f, 0.15f, 0.1f));
 	}
 }
 
