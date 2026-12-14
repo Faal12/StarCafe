@@ -44,6 +44,7 @@ internal static class GameSession
 		MemoryService.Reset();
 		Economy.Reset();
 		Fame.Reset();
+		HeroName.Reset();
 	}
 
 	public static void BeginShift() => ShiftStarted?.Invoke();
@@ -87,7 +88,8 @@ internal static class GameSession
 			Player = PlayerState.Export(),
 			Memory = MemoryService.Export(),
 			Economy = Economy.Export(),
-			Fame = Fame.Export()
+			Fame = Fame.Export(),
+			PlayerName = HeroName.Current
 		};
 
 		if (!GamePlatform.Files.WriteText(AutosavePath, SaveSerializer.ToJson(data), out string error))
@@ -123,6 +125,7 @@ internal static class GameSession
 		MemoryService.Import(data.Memory);
 		Economy.Import(data.Economy);
 		Fame.Import(data.Fame);
+		HeroName.Import(data.PlayerName);
 		Clock.Restore(data.Day, data.ConjunctionShift);
 		return true;
 	}
@@ -138,7 +141,8 @@ internal static class GameSession
 			return null;
 
 		int week = (data.Day - GameClock.FirstDay) / GameClock.DaysPerWeek + 1;
-		return $"Woche {week} · Tag {data.Day}";
+		string name = HeroName.TryNormalize(data.PlayerName, out string hero, out _) ? hero + " · " : "";
+		return $"{name}Woche {week} · Tag {data.Day}";
 	}
 
 	/// <summary>"Woche 3 · Tag 15" for the HUD and the launcher button.</summary>

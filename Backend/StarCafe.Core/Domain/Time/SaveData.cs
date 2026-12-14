@@ -49,6 +49,9 @@ public sealed class SaveData
 
 	/// <summary>Fame of the tavern and its history. Missing in older saves (then the start value).</summary>
 	public FameSnapshot Fame { get; set; }
+
+	/// <summary>The hero's name, typed in the prologue. Missing in older saves (then the game says "Chef").</summary>
+	public string PlayerName { get; set; }
 }
 
 public static class SaveSerializer

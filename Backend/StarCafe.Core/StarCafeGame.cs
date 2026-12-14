@@ -93,6 +93,28 @@ public sealed class StarCafeGame
 
 	public string DescribeAutosave() => GameSession.DescribeAutosave();
 
+	// ---- prologue and the hero's name ----
+
+	/// <summary>The hero's name typed in the prologue; empty until then (and in old saves).</summary>
+	public string PlayerName => HeroName.Current;
+
+	/// <summary>The name to show or say: the hero's name, or "Chef" if there is none.</summary>
+	public string PlayerNameOrFallback => HeroName.HasName ? HeroName.Current : HeroName.Fallback;
+
+	public int PlayerNameMaxLength => HeroName.MaxLength;
+
+	/// <summary>Checks and sets the hero's name ("renat" → "Renat"). False with a reason for the player.</summary>
+	public bool SetPlayerName(string input, out string problem) => HeroName.TrySet(input, out problem);
+
+	/// <summary>Checks a name without setting it (for the input field while typing).</summary>
+	public bool CheckPlayerName(string input, out string name, out string problem) => HeroName.TryNormalize(input, out name, out problem);
+
+	/// <summary>The script of the prologue (Data/Story/prolog.json); texts with {name} via <see cref="PrologueStep.TextWith"/>.</summary>
+	public IReadOnlyList<PrologueStep> PrologueSteps => Prologue.Steps;
+
+	/// <summary>What is wrong with the prologue file (empty when all is fine).</summary>
+	public IReadOnlyList<string> PrologueProblems => Prologue.Problems;
+
 	public IReadOnlyList<RadioNews> LastShiftRadio => GameSession.LastShiftRadio;
 
 	public IReadOnlyList<LedgerEntry> LastShiftLedger => GameSession.LastShiftLedger;

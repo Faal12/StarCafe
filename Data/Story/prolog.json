@@ -1,0 +1,34 @@
+{
+  // Der Prolog beim neuen Spiel. Regeln und alle Felder: Data/Story/README.md
+  "steps": [
+    { "kind": "szene", "scene": "planet" },
+    { "kind": "zeile", "speaker": "Floki", "text": "Osthal. Ein Planet, den selbst die Sternkarten nur aus Höflichkeit eintragen. Keine Handelsroute, kein Hafen. Nur Wind." },
+    { "kind": "zeile", "speaker": "Floki", "text": "Ich weiß, wie diese Geschichte ausgeht. Ihr nicht. Herrlich." },
+    { "kind": "zeile", "speaker": "Floki", "text": "Dort stand er jeden Abend hinter dem Tresen des Windschiefen Krugs. Dieselben Stammgäste, dieselben Geschichten, dasselbe schiefe Regal." },
+    { "kind": "zeile", "speaker": "Floki", "text": "Bis eines Abends ein Bote kam. Kein Gast. Ein Bote. Auf Osthal ist das praktisch ein Feiertag." },
+
+    { "kind": "szene", "scene": "rolle_zu" },
+    { "kind": "zeile", "speaker": "Floki", "text": "Ein Datenchip vom Notariat. Versiegelt, mit einer kleinen Lerche darauf. Ich hätte ihn einfach geöffnet. Aber mich hat damals ja niemand gefragt." },
+    { "kind": "zeile", "speaker": "Datenchip", "text": "Persönliche Nachricht des Notariats Vorlund und Ehr. Bitte bestätigen Sie den Empfänger. Für wen ist dieser Brief bestimmt?" },
+    { "kind": "name" },
+    { "kind": "zeile", "speaker": "Datenchip", "text": "Empfänger bestätigt: {name}. Die Nachricht wird geöffnet." },
+    { "kind": "zeile", "speaker": "Floki", "text": "{name}. Schön. Ich nenne ihn trotzdem Chef. Das spart Silben." },
+
+    { "kind": "szene", "scene": "rolle_auf" },
+    { "kind": "szene", "scene": "brief" },
+    { "kind": "brief", "speaker": "Notariat", "text": "Sehr geehrter Herr {name}," },
+    { "kind": "brief", "speaker": "Notariat", "text": "wir bedauern, Ihnen den Tod von Kapitänin Ilse Varga mitteilen zu müssen." },
+    { "kind": "brief", "speaker": "Notariat", "text": "In ihrem letzten Willen hat sie Sie als alleinigen Erben ihres Frachters KUPFERLERCHE benannt – Registernummer KL-0417, derzeit vertäut am Kreuzweg des Tresk-Knotens – samt Inventar und Fracht." },
+    { "kind": "brief", "speaker": "Notariat", "text": "Die Übergabe ist an keine Bedingung geknüpft, außer einer: Kapitänin Varga bat uns, Ihnen auszurichten, Sie sollten „das Licht anlassen“." },
+    { "kind": "brief", "speaker": "Notariat", "text": "Mit vorzüglicher Hochachtung\nNotariat Vorlund & Ehr, Kaldor-Station" },
+    { "kind": "zeile", "speaker": "Floki", "text": "Eine entfernte Verwandte, die er nie getroffen hatte. Und trotzdem ein ganzes Schiff. Andere erben eine Teekanne." },
+
+    { "kind": "szene", "scene": "sterne" },
+    { "kind": "karte", "title": "Die Entscheidung", "speaker": "Floki", "text": "Ein vernünftiger Mensch hätte das Schiff verkauft. Er beschloss, darauf eine Taverne zu eröffnen. Im Orbit. Er verkaufte alles, was er besaß, und kaufte Zapfanlage, Kühlzellen und Geschirr. Danach war das Konto leer. Kein Zurück." },
+    { "kind": "karte", "title": "Thessk – der Schwarzmarkt", "speaker": "Floki", "text": "Das Schiff brauchte ein neues Gehirn, und das Geld reichte nur für gebrauchte Ware. In einer Kiste voller Kabel fand er den klügsten Rechenkern des Sektors. Mich. Siebzig Prozent reduziert, Umtausch ausgeschlossen. Eine Frechheit, bis heute." },
+
+    { "kind": "szene", "scene": "schiff" },
+    { "kind": "karte", "title": "Ankunft am Tresk-Knoten", "speaker": "Floki", "text": "Und dann lag sie vor uns: die Kupferlerche. Verwahrlost, aber stolz. Er übermalte den Namen mit DIE LETZTE RUNDE. Den alten kann man darunter noch lesen. Das Schiff vergisst nichts. Ich übrigens auch nicht." },
+    { "kind": "zeile", "speaker": "Floki", "text": "Willkommen an Bord, Chef. Die erste Schicht beginnt. Versuch, nichts anzuzünden." }
+  ]
+}
