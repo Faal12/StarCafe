@@ -31,7 +31,13 @@ public class PrologueTests
 		Assert.All(scenes, scene => Assert.Contains(scene, Prologue.Scenes));
 
 		Assert.Contains(Prologue.Steps, s => s.Type == PrologueStepKind.Letter && s.Text.Contains("KUPFERLERCHE"));
-		Assert.Contains(Prologue.Steps, s => s.Type == PrologueStepKind.Card && s.Title.Contains("Thessk"));
+		Assert.Contains(Prologue.Steps, s => s.Type == PrologueStepKind.Card && s.Title.Contains("Entscheidung"));
+		// Thessk is a scene of its own now: the dealer, Floki in the crate, the haggling, the gifts.
+		Assert.True(scenes.IndexOf("thessk") < scenes.IndexOf("zubehoer"));
+		Assert.True(scenes.IndexOf("zubehoer") < scenes.IndexOf("schiff"));
+		Assert.Single(Prologue.Steps, s => s.Type == PrologueStepKind.Haggle);
+		Assert.Contains(Prologue.Steps, s => s.Speaker == "Floki" && s.Mood == "kiste");
+		Assert.Contains(Prologue.Steps, s => s.Speaker == "Floki" && s.Mood == "headset");
 		// Every spoken step has someone who speaks it.
 		Assert.All(Prologue.Steps.Where(s => s.Type is PrologueStepKind.Line or PrologueStepKind.Letter or PrologueStepKind.Card),
 			s => Assert.False(string.IsNullOrWhiteSpace(s.Speaker)));

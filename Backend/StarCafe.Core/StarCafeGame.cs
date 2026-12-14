@@ -115,6 +115,24 @@ public sealed class StarCafeGame
 	/// <summary>What is wrong with the prologue file (empty when all is fine).</summary>
 	public IReadOnlyList<string> PrologueProblems => Prologue.Problems;
 
+	/// <summary>A new round of haggling for Floki on Thessk (Data/Story/handel.json).</summary>
+	public Haggle StartHaggle() => new Haggle();
+
+	/// <summary>
+	/// The deal is made: what is left of the money becomes the credits the tavern starts with, and the world
+	/// remembers what Floki cost. Only for a new game, not when the intro is watched again.
+	/// </summary>
+	public void ApplyHaggle(Haggle haggle)
+	{
+		if (haggle == null || !haggle.Done)
+		{
+			return;
+		}
+		PlayerState.SetStartCredits(haggle.CreditsAfter);
+		PlayerState.Record("vorgeschichte", $"Floki auf dem Schwarzmarkt von Thessk für ₡{haggle.Price} gekauft.");
+		Economy.RaiseChanged();
+	}
+
 	public IReadOnlyList<RadioNews> LastShiftRadio => GameSession.LastShiftRadio;
 
 	public IReadOnlyList<LedgerEntry> LastShiftLedger => GameSession.LastShiftLedger;
