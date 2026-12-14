@@ -53,6 +53,8 @@ Zwischen Gilden, Schmugglern und Zoll muss er sein Geschäft aufbauen – und ir
 
 Floki erzählt die Geschichte im Rückblick, was ihm erlaubt, jede Szene mit einem trockenen Kommentar zu würzen („Ich weiß, wie das ausgeht. Ihr nicht. Herrlich.“).
 
+**Umgesetzt (Prolog-Intro):** Beim neuen Spiel läuft der Prolog als Intro mit KI-Stimme (`Data/Story/prolog.json`, Anleitung `Data/Story/README.md`): Osthal aus dem All, der Brief als **Hologramm-Schriftrolle** vom Datenchip – der Chip fragt, für wen der Brief ist, und der Spieler gibt den **Namen des Helden** ein (steht im Spielstand und im Brief) –, dann öffnet sich die Rolle und das Notariat liest den Brief vor. Die Schritte 3–5 (Entscheidung, Thessk, Ankunft) erzählt Floki auf Textkarten. **Noch nicht im Code:** der spielbare Abend im „Windschiefen Krug“ (Schritt 1) und die Feilsch-Szene auf Thessk (Schritt 4).
+
 **Ablauf (Spielbeginn):**
 
 1. **Heimat.** Der Protagonist arbeitet in der Bar „Der Windschiefe Krug“ auf dem Planeten **Osthal** *[Vorschlag]* – einer Welt, die auf keiner Handelsroute liegt. Ein normaler Abend, Stammgäste, kleine Gespräche. (Spielbarer Mini-Prolog / Tutorial: Getränke ausschenken, mit einem Gast reden.)

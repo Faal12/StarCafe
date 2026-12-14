@@ -241,6 +241,10 @@ public partial class LauncherScreen : Control
 		_continueButton.Pressed += OnContinuePressed;
 		menu.AddChild(_continueButton);
 
+		var intro = MenuButton("Intro ansehen");
+		intro.Pressed += OnIntroPressed;
+		menu.AddChild(intro);
+
 		_settingsButton = MenuButton("KI & Stimme");
 		_settingsButton.Pressed += OpenSettings;
 		menu.AddChild(_settingsButton);
@@ -339,10 +343,19 @@ public partial class LauncherScreen : Control
 
 	// ---------- actions
 
+	// A new game begins with the prologue (planet, the letter, the hero's name); it then opens the tavern.
 	private void OnStartPressed()
 	{
 		StarCafeGame.Current.NewGame();
-		GetTree().ChangeSceneToFile(GameScenePath);
+		PrologScreen.Replay = false;
+		GetTree().ChangeSceneToFile(PrologScreen.ScenePath);
+	}
+
+	// Only to watch it again: nothing is saved, the launcher comes back at the end.
+	private void OnIntroPressed()
+	{
+		PrologScreen.Replay = true;
+		GetTree().ChangeSceneToFile(PrologScreen.ScenePath);
 	}
 
 	private void OnContinuePressed()
