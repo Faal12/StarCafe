@@ -9,8 +9,8 @@ Die Schritte laufen von oben nach unten. Jeder Schritt hat eine Art (`kind`):
 
 | `kind` | Felder | Was passiert |
 |---|---|---|
-| `szene` | `scene` | Bildwechsel: `planet` (Osthal), `rolle_zu` (Hologramm-Schriftrolle, verschlossen), `rolle_auf` (die Rolle öffnet sich), `brief` (der Brief groß zum Lesen), `sterne` (Sternenhimmel für Textkarten), `thessk` (Schwarzmarkt: Händler Schnorr hinter dem Ladentisch, Flokis Kiste darauf), `zubehoer` (Headset und Servicerobot kommen dazu), `stumm` (Schnorr klemmt Flokis Lautsprecher ab), `schiff` (das Schiff), `schwarz` |
-| `zeile` | `speaker`, `text`, `mood` | Gesprochene Zeile mit Untertitel. `speaker` wählt die Stimme: `Floki` = Flokis Stimme, jeder andere Name bekommt eine eigene, gleichbleibende Stimme (z. B. `Datenchip`, `Schnorr`). `mood`: beim Händler seine Miene (`neutral`, `gierig`, `genervt`); bei Floki `kiste` (spricht aus der Kiste, die Augen leuchten) oder `headset` (nur der Held hört ihn); ohne `mood` erzählt Floki im Rückblick |
+| `szene` | `scene` | Bildwechsel: `planet` (Osthal), `rolle_zu` (Hologramm-Schriftrolle, verschlossen), `rolle_auf` (die Rolle öffnet sich), `brief` (der Brief groß zum Lesen), `siegel` (das Lerchen-Siegel wird unten rechts auf den Brief gestempelt), `sterne` (Sternenhimmel für Textkarten), `thessk` (Schwarzmarkt: Händler Schnorr hinter dem Ladentisch), `zubehoer` (Headset und Servicerobot kommen dazu), `stumm` (Schnorr klemmt Flokis Lautsprecher ab), `schiff` (das Schiff), `schwarz` |
+| `zeile` | `speaker`, `text`, `mood` | Gesprochene Zeile mit Untertitel. `speaker` wählt die Stimme: `Floki` = Flokis Stimme, jeder andere Name bekommt eine eigene, gleichbleibende Stimme (z. B. `Datenchip`, `Schnorr`). `mood`: beim Händler seine Miene (`neutral`, `gierig`, `genervt`); bei Floki `kiste` (spricht laut in der Szene, alle hören ihn) oder `headset` (nur der Held hört ihn, das Licht des Headsets pulsiert); ohne `mood` erzählt Floki im Rückblick |
 | `handel` | – | Der Handel um Floki (`handel.json`, siehe unten). Genau einmal im Prolog |
 | `brief` | `speaker`, `text` | Ein Absatz des Briefs: wird auf das Hologramm geschrieben und vorgelesen (`\n` = neue Zeile) |
 | `name` | – | Der Datenchip fragt, für wen der Brief ist; der Spieler gibt den Namen des Helden ein (genau einmal im Prolog) |
@@ -37,7 +37,7 @@ die **Credits zum Spielstart** (`budget − Preis`; ohne Handel, z. B. überspru
 
 Ist im Launcher Gemini mit Schlüssel eingestellt, ist der Handel ein **echtes Gespräch**: Der Spieler tippt, was er
 sagen will; die KI spielt Schnorr, antwortet in seiner Art (gesprochen, mit Miene), bestimmt den neuen Preis und
-entscheidet, wann eingeschlagen wird. Floki wirft ab und zu etwas aus der Kiste ein. „Für ₡X einschlagen“ nimmt den
+entscheidet, wann eingeschlagen wird. Floki wirft ab und zu etwas ein. „Für ₡X einschlagen“ nimmt den
 Preis auf dem Tisch. Nach **8 Nachrichten** gilt Schnorrs letztes Angebot.
 
 Der Prompt steht in `schnorr.json` (eine Zeile pro Eintrag in `"prompt"`; JSON, damit Godot ihn mit ins Spiel packt).
@@ -54,7 +54,7 @@ weiter.
 ### Ohne KI: drei Taktiken (`handel.json`)
 
 Drei Runden; jede Runde wählt der Spieler eine Taktik. Der Held sagt seinen Satz, Schnorr antwortet (mit Miene), Floki
-kommentiert aus der Kiste. Mit den Zahlen unten bleiben ₡20–₡90.
+kommentiert. Mit den Zahlen unten bleiben ₡20–₡90.
 
 | Feld | Bedeutung |
 |---|---|

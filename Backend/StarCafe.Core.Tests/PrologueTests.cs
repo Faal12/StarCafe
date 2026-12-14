@@ -28,11 +28,12 @@ public class PrologueTests
 		Assert.Equal("planet", scenes[0]);
 		Assert.True(scenes.IndexOf("rolle_zu") < scenes.IndexOf("rolle_auf"));
 		Assert.True(scenes.IndexOf("rolle_auf") < scenes.IndexOf("brief"));
+		Assert.True(scenes.IndexOf("brief") < scenes.IndexOf("siegel"));
 		Assert.All(scenes, scene => Assert.Contains(scene, Prologue.Scenes));
 
 		Assert.Contains(Prologue.Steps, s => s.Type == PrologueStepKind.Letter && s.Text.Contains("KUPFERLERCHE"));
 		Assert.Contains(Prologue.Steps, s => s.Type == PrologueStepKind.Card && s.Title.Contains("Entscheidung"));
-		// Thessk is a scene of its own now: the dealer, Floki in the crate, the haggling, the gifts.
+		// Thessk is a scene of its own now: the dealer, Floki's voice, the haggling, the gifts.
 		Assert.True(scenes.IndexOf("thessk") < scenes.IndexOf("zubehoer"));
 		Assert.True(scenes.IndexOf("zubehoer") < scenes.IndexOf("schiff"));
 		Assert.Single(Prologue.Steps, s => s.Type == PrologueStepKind.Haggle);

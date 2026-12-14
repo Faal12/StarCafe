@@ -10,7 +10,7 @@ namespace StarCafe.Core.Domain.Session;
 /// <summary>What a step of the prologue does (Data/Story/prolog.json → "kind").</summary>
 public enum PrologueStepKind
 {
-	/// <summary>Change the picture ("scene": planet, rolle_zu, rolle_auf, brief, sterne, thessk, zubehoer, stumm, schiff, schwarz).</summary>
+	/// <summary>Change the picture ("scene": planet, rolle_zu, rolle_auf, brief, siegel, sterne, thessk, zubehoer, stumm, schiff, schwarz).</summary>
 	Scene,
 
 	/// <summary>A spoken line with subtitle.</summary>
@@ -40,7 +40,8 @@ public sealed class PrologueStep
 
 	/// <summary>
 	/// How the speaker looks or where the voice comes from: the dealer's face (neutral, gierig, genervt); for Floki
-	/// "kiste" (from the crate on Thessk) or "headset" (only the hero hears him). Empty = narrator.
+	/// "kiste" (speaks aloud in the scene on Thessk, everyone hears him) or "headset" (only the hero hears him).
+	/// Empty = narrator.
 	/// </summary>
 	public string Mood { get; set; }
 
@@ -67,7 +68,7 @@ internal static class Prologue
 	public const string NameToken = "{name}";
 
 	/// <summary>Pictures the frontend knows.</summary>
-	public static readonly string[] Scenes = { "planet", "rolle_zu", "rolle_auf", "brief", "sterne", "thessk", "zubehoer", "stumm", "schiff", "schwarz" };
+	public static readonly string[] Scenes = { "planet", "rolle_zu", "rolle_auf", "brief", "siegel", "sterne", "thessk", "zubehoer", "stumm", "schiff", "schwarz" };
 
 	private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
 	{
