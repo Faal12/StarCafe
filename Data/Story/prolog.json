@@ -21,6 +21,7 @@
     { "kind": "brief", "speaker": "Notariat", "text": "In ihrem letzten Willen hat sie Sie als alleinigen Erben ihres Frachters KUPFERLERCHE benannt – Registernummer KL-0417, derzeit vertäut am Kreuzweg des Tresk-Knotens – samt Inventar und Fracht." },
     { "kind": "brief", "speaker": "Notariat", "text": "Die Übergabe ist an keine Bedingung geknüpft, außer einer: Kapitänin Varga bat uns, Ihnen auszurichten, Sie sollten „das Licht anlassen“." },
     { "kind": "brief", "speaker": "Notariat", "text": "Mit vorzüglicher Hochachtung\nNotariat Vorlund & Ehr, Kaldor-Station" },
+    { "kind": "szene", "scene": "siegel" },
     { "kind": "zeile", "speaker": "Floki", "text": "Eine entfernte Verwandte, die er nie getroffen hatte. Und trotzdem ein ganzes Schiff. Andere erben eine Teekanne." },
 
     { "kind": "szene", "scene": "sterne" },
