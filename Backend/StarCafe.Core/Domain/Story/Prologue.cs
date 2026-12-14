@@ -10,7 +10,7 @@ namespace StarCafe.Core.Domain.Session;
 /// <summary>What a step of the prologue does (Data/Story/prolog.json → "kind").</summary>
 public enum PrologueStepKind
 {
-	/// <summary>Change the picture ("scene": planet, rolle_zu, rolle_auf, brief, sterne, schiff, schwarz).</summary>
+	/// <summary>Change the picture ("scene": planet, rolle_zu, rolle_auf, brief, siegel, sterne, thessk, zubehoer, stumm, schiff, schwarz).</summary>
 	Scene,
 
 	/// <summary>A spoken line with subtitle.</summary>
@@ -23,7 +23,10 @@ public enum PrologueStepKind
 	AskName,
 
 	/// <summary>A text card with a title (a scene told, not shown).</summary>
-	Card
+	Card,
+
+	/// <summary>Haggling for Floki on Thessk (Data/Story/handel.json); the price left decides the start credits.</summary>
+	Haggle
 }
 
 /// <summary>One step of the prologue. Texts may contain {name}, which becomes the hero's name.</summary>
@@ -34,6 +37,13 @@ public sealed class PrologueStep
 	public string Speaker { get; set; }
 	public string Title { get; set; }
 	public string Text { get; set; }
+
+	/// <summary>
+	/// How the speaker looks or where the voice comes from: the dealer's face (neutral, gierig, genervt); for Floki
+	/// "kiste" (speaks aloud in the scene on Thessk, everyone hears him) or "headset" (only the hero hears him).
+	/// Empty = narrator.
+	/// </summary>
+	public string Mood { get; set; }
 
 	[JsonIgnore]
 	public PrologueStepKind Type => Prologue.KindOf(Kind) ?? PrologueStepKind.Line;
@@ -58,7 +68,7 @@ internal static class Prologue
 	public const string NameToken = "{name}";
 
 	/// <summary>Pictures the frontend knows.</summary>
-	public static readonly string[] Scenes = { "planet", "rolle_zu", "rolle_auf", "brief", "sterne", "schiff", "schwarz" };
+	public static readonly string[] Scenes = { "planet", "rolle_zu", "rolle_auf", "brief", "siegel", "sterne", "thessk", "zubehoer", "stumm", "schiff", "schwarz" };
 
 	private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
 	{
@@ -97,6 +107,7 @@ internal static class Prologue
 		"brief" => PrologueStepKind.Letter,
 		"name" => PrologueStepKind.AskName,
 		"karte" => PrologueStepKind.Card,
+		"handel" => PrologueStepKind.Haggle,
 		_ => null
 	};
 
@@ -155,6 +166,11 @@ internal static class Prologue
 				}
 				nameAsked = true;
 			}
+			if (step.Type == PrologueStepKind.Haggle && _steps.Any(s => s.Type == PrologueStepKind.Haggle))
+			{
+				_problems.Add($"{where}: Um Floki wird nur einmal gehandelt – übersprungen.");
+				continue;
+			}
 			_steps.Add(step);
 		}
 		if (!nameAsked)
@@ -176,7 +192,7 @@ internal static class Prologue
 		PrologueStepKind? kind = KindOf(step.Kind);
 		if (kind == null)
 		{
-			return $"unbekannte Art \"{step.Kind}\" (szene, zeile, brief, name, karte)";
+			return $"unbekannte Art \"{step.Kind}\" (szene, zeile, brief, name, karte, handel)";
 		}
 		switch (kind.Value)
 		{

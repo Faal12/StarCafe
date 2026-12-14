@@ -149,6 +149,9 @@ internal static class PlayerState
 		return lines;
 	}
 
+	/// <summary>The money left after the prologue (what the haggling for Floki left over). Not a booking of the week.</summary>
+	public static void SetStartCredits(int credits) => Credits = Math.Max(0, credits);
+
 	public static void Reset()
 	{
 		Credits = StartCredits;

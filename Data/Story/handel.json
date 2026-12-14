@@ -1,0 +1,94 @@
+{
+  // Der Handel um Floki auf dem Schwarzmarkt von Thessk (Prolog, Schritt "handel"). Anleitung: Data/Story/README.md
+  // Konto vor dem Kauf, erster Preis, niedrigster Preis. Was übrig bleibt, sind die Credits zum Spielstart.
+  "budget": 330,
+  "startPrice": 310,
+  "floorPrice": 240,
+  "rounds": 3,
+  // Der Händler ist anfangs misstrauisch (0 ruhig … 3 hat genug).
+  "startAnnoyance": 1,
+
+  "tactics": [
+    {
+      "id": "maengel",
+      "label": "Mängel aufzählen",
+      "hint": "Senkt den Preis, macht ihn aber gereizt – und irgendwann hört er nicht mehr hin.",
+      "hero": "Drei Kapitäne haben ihn zurückgebracht. Das ist kein Sonderposten, das ist Sondermüll.",
+      "price": -20,
+      "annoyance": 1,
+      "wears": true,
+      "mood": "genervt",
+      "replies": [
+        "Sondermüll? Das ist ein Supercomputer! Na gut … ein bisschen was geht vielleicht.",
+        "Jetzt auch noch die Lüftung? Sie sind ein harter Kunde.",
+        "Mängel, Mängel, Mängel. Ich höre gar nicht mehr hin."
+      ],
+      "floki": [
+        "Sondermüll. Charmant. Aber er hat recht, der Preis ist eine Frechheit.",
+        "Erwähne die Delle an meinem Gehäuse. Die stammt von seinem Hammer.",
+        "Er hört dir nicht mehr zu. Ich kenne das Gefühl."
+      ]
+    },
+    {
+      "id": "freundlich",
+      "label": "Freundlich bleiben",
+      "hint": "Kleiner Nachlass – aber er beruhigt sich.",
+      "hero": "Schöner Stand. Ehrliche Ware. Da finden wir doch sicher einen fairen Preis.",
+      "price": -10,
+      "annoyance": -1,
+      "mood": "gierig",
+      "replies": [
+        "Ehrliche Ware! Endlich ein Kunde mit Geschmack. Ein kleiner Nachlass, nur für Sie.",
+        "Sie gefallen mir. Wirklich. Noch ein kleines bisschen weniger.",
+        "Sie sind zu nett für Thessk. Gut, gut."
+      ],
+      "floki": [
+        "Schleimen. Schlau. Er wird ganz weich in den Schnurrhaaren.",
+        "Er schnurrt. Jetzt hat er gute Laune. Wenn du etwas wagen willst, dann jetzt.",
+        "So viel Freundlichkeit. Mir wird übel. Aber es wirkt."
+      ]
+    },
+    {
+      "id": "gehen",
+      "label": "Mit Gehen drohen",
+      "hint": "Großer Nachlass – aber nur, wenn er gerade gute Laune hat.",
+      "hero": "Dann eben nicht. Zwei Stände weiter gibt es auch Rechenkerne.",
+      "price": -45,
+      "annoyance": 1,
+      "bluff": true,
+      "failPrice": 15,
+      "mood": "neutral",
+      "failMood": "gierig",
+      "replies": [
+        "Warten Sie! Warten Sie. Wer redet denn von gehen? Wir werden uns doch einig!",
+        "Halt, halt! Schon gut, Sie haben gewonnen. Fast.",
+        "Nein, nein, bleiben Sie! Letztes Angebot, ich schwöre."
+      ],
+      "failReplies": [
+        "Gehen Sie nur. Zwei Stände weiter verkauft mein Vetter. Gleicher Preis, plus Aufschlag.",
+        "Ha! Den Trick kenne ich. Jetzt wird es teurer.",
+        "Bitte, die Gasse ist lang. Der Preis steigt mit jedem Schritt."
+      ],
+      "floki": [
+        "Bluff gelungen. Ich hätte es selbst nicht besser gemacht. Doch, hätte ich. Aber gut.",
+        "Er ist eingeknickt. Ich mag dich ein winziges bisschen.",
+        "Schon wieder? Und es klappt? Dieser Mond ist wirklich gesetzlos."
+      ],
+      "failFloki": [
+        "Er war noch gereizt. Erst nett sein, dann drohen. Habe ich doch gesagt.",
+        "Das war zu früh. Jetzt zahlst du Aufschlag für deine Ungeduld.",
+        "Wunderbar. Jetzt bin ich noch teurer. Danke, Chef."
+      ]
+    }
+  ],
+
+  // Letzte Worte beim Handschlag: gut (viel gespart), ok, schlecht (wenig gespart).
+  "deal": {
+    "good": "Sie ruinieren mich! Meine Kinder werden hungern. Abgemacht, nehmen Sie ihn mit.",
+    "ok": "Na schön, na schön. Abgemacht. Sie handeln ja fast wie ein Quirr.",
+    "bad": "Abgemacht! Ein Vergnügen, mit Ihnen Geschäfte zu machen. Ein wirklich großes Vergnügen.",
+    "flokiGood": "Nicht schlecht. Für einen Barkeeper.",
+    "flokiOk": "Mittelmäßig. Wie dein Schiff, vermute ich.",
+    "flokiBad": "Du hast zu viel bezahlt. Für mich. Ich nehme das als Kompliment."
+  }
+}
