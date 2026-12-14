@@ -124,10 +124,15 @@ public sealed class Haggle
 	public string DealerMood { get; private set; } = "gierig";
 
 	/// <summary>Dealer's last words when the deal is made, by how well the player did.</summary>
-	public string DealLine => Outcome switch { 2 => Deal.Good, 1 => Deal.Ok, _ => Deal.Bad };
+	public string DealLine => DealLineFor(Outcome);
 
 	/// <summary>Floki's verdict on the deal.</summary>
-	public string FlokiDealLine => Outcome switch { 2 => Deal.FlokiGood, 1 => Deal.FlokiOk, _ => Deal.FlokiBad };
+	public string FlokiDealLine => FlokiDealLineFor(Outcome);
+
+	/// <summary>Schnorr's handshake line for an outcome (2 good, 1 ok, 0 bad) – also for the AI haggling.</summary>
+	public static string DealLineFor(int outcome) => outcome switch { 2 => Deal.Good, 1 => Deal.Ok, _ => Deal.Bad };
+
+	public static string FlokiDealLineFor(int outcome) => outcome switch { 2 => Deal.FlokiGood, 1 => Deal.FlokiOk, _ => Deal.FlokiBad };
 
 	/// <summary>2 = saved two thirds of what was possible or more, 1 = a third or more, 0 = less.</summary>
 	public int Outcome

@@ -118,6 +118,24 @@ public sealed class StarCafeGame
 	/// <summary>A new round of haggling for Floki on Thessk (Data/Story/handel.json).</summary>
 	public Haggle StartHaggle() => new Haggle();
 
+	/// <summary>True when the haggling can be a free conversation with the AI (Gemini with a key).</summary>
+	public bool HaggleChatAvailable => HaggleChat.Available;
+
+	/// <summary>Haggling as a conversation: the AI plays Schnorr (Data/Story/schnorr_prompt.txt).</summary>
+	public HaggleChat StartHaggleChat(string heroName) => new HaggleChat(heroName);
+
+	/// <summary>The AI haggling ended in a deal: what is left becomes the start credits (new game only).</summary>
+	public void ApplyHaggleChat(HaggleChat chat)
+	{
+		if (chat == null || !chat.Done)
+		{
+			return;
+		}
+		PlayerState.SetStartCredits(chat.CreditsAfter);
+		PlayerState.Record("vorgeschichte", $"Floki auf dem Schwarzmarkt von Thessk für ₡{chat.Price} gekauft – im Gespräch mit Schnorr ausgehandelt.");
+		Economy.RaiseChanged();
+	}
+
 	/// <summary>
 	/// The deal is made: what is left of the money becomes the credits the tavern starts with, and the world
 	/// remembers what Floki cost. Only for a new game, not when the intro is watched again.
