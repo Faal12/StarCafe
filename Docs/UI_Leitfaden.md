@@ -46,6 +46,8 @@ Spiellogik und Inhalte (Ereignisse, Rezepte …) stehen in `Data/README.md`.
 | `PauseMenu` | Pause | 100 |
 | `DialogueController` (Szene) | Gespräch mit Floki, Porträts | Szene `Tavern.tscn` → `DialogueUI` |
 | `PrologScreen` (`Scripts/Story/PrologScreen.cs`, Szene `Prolog.tscn`) | Prolog beim neuen Spiel und über „Intro ansehen“ im Launcher: Planet Osthal, Hologramm-Schriftrolle vom Datenchip (Namenseingabe „Für wen ist dieser Brief bestimmt?“), die Rolle öffnet sich (zwei Rollen-Bilder fahren auseinander, ein Shader gibt das Blatt dazwischen frei), der Brief wird geschrieben und vorgelesen, danach Textkarten. Drehbuch: `Data/Story/prolog.json` (`StarCafeGame.PrologueSteps`), Stimme: `TtsService.PrepareAsync` (drei Zeilen im Voraus). Bilder in `Assets/Ship/` (schwarzer Grund wird im Shader durchsichtig) | eigene Szene |
+| `ThesskStage` (`Scripts/Story/ThesskStage.cs`, im Prolog) | Schwarzmarkt von Thessk in 2.5D: Markt, Händler Schnorr (drei Mienen), Ladentisch, Flokis Kiste (Augen leuchten, wenn er spricht), Headset und ausgeschalteter Servicerobot als Zugabe. Die Ebenen folgen der Maus verschieden schnell. Bilder `Assets/Prolog/Thessk/` (Prompts: `Docs/Bildprompts_Prolog.md`); Grün wird im Shader durchsichtig, fehlende Bilder ersetzt ein gezeichneter Platzhalter | im Prolog |
+| `HagglePanel` (`Scripts/Story/HagglePanel.cs`, im Prolog) | Handel um Floki im Hologramm-Stil: Preis (zählt hoch/runter), Konto, Schnorrs Laune, Runde. Mit KI ein Chat (`HaggleChat`: Eingabe, Verlauf, „Für ₡X einschlagen“), ohne KI drei Taktik-Knöpfe (`Haggle`) | im Prolog |
 
 Fenster, die das Spiel anhalten, setzen `GetTree().Paused = true` und laufen selbst mit `ProcessMode = Always`.
 

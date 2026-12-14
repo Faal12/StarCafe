@@ -103,6 +103,11 @@ void fragment() {
 	private TaskCompletionSource<string> _nameAnswer;
 	private Label _skipHint;
 	private ColorRect _skipBar;
+	private ThesskStage _thessk;
+	private Control _haggleBox;
+	private HagglePanel _hagglePanel;
+	private TaskCompletionSource<string> _tacticAnswer;
+	private bool _haggling;
 
 	public override void _Ready()
 	{
@@ -151,8 +156,11 @@ void fragment() {
 
 		BuildScroll();
 		BuildLetter();
+		_thessk = new ThesskStage();
+		AddChild(_thessk);
 		BuildCard();
 		BuildSubtitles();
+		BuildHaggle();
 		BuildNamePanel();
 		BuildSkipHint();
 
@@ -318,6 +326,18 @@ void fragment() {
 		column.AddChild(_line);
 	}
 
+	private void BuildHaggle()
+	{
+		_haggleBox = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false, Modulate = Transparent };
+		Place(_haggleBox, 0.02f, 0.04f, 0.33f, 0.79f);
+		AddChild(_haggleBox);
+		_hagglePanel = new HagglePanel();
+		_hagglePanel.Chosen += id => _tacticAnswer?.TrySetResult(id);
+		_hagglePanel.Said += text => _tacticAnswer?.TrySetResult(text);
+		_hagglePanel.Accepted += () => _tacticAnswer?.TrySetResult("\u0001einschlagen");
+		_haggleBox.AddChild(_hagglePanel);
+	}
+
 	private void BuildNamePanel()
 	{
 		var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -434,6 +454,9 @@ void fragment() {
 				await ShowCard(step);
 				await Speak(index, step, _cardText, showSubtitle: false);
 				break;
+			case PrologueStepKind.Haggle:
+				await HaggleForFloki();
+				break;
 		}
 	}
 
@@ -452,12 +475,17 @@ void fragment() {
 		}
 	}
 
-	private async Task Speak(int index, PrologueStep step, Label target, bool showSubtitle, bool append = false)
+	private async Task Speak(int index, PrologueStep step, Label target, bool showSubtitle, bool append = false, Task<TtsClip> ready = null)
 	{
 		string text = step.TextWith(_name);
-		if (!_clips.TryGetValue(index, out Task<TtsClip> making))
+		Task<TtsClip> making = ready;
+		if (making == null && !_clips.TryGetValue(index, out making))
 		{
-			making = _clips[index] = TtsService.PrepareAsync(step.Speaker, text);
+			making = TtsService.PrepareAsync(step.Speaker, text);
+			if (index >= 0)
+			{
+				_clips[index] = making;
+			}
 		}
 		// Wait for the voice (a cloud voice can take a moment), but not forever and not when the player clicks on.
 		double waited = 0;
@@ -474,9 +502,8 @@ void fragment() {
 
 		if (showSubtitle)
 		{
-			bool floki = step.Speaker == "Floki";
-			_speaker.Text = step.Speaker.ToUpperInvariant();
-			_speaker.AddThemeColorOverride("font_color", floki ? UiKit.Amber : DataChipColor);
+			_speaker.Text = SpeakerName(step).ToUpperInvariant();
+			_speaker.AddThemeColorOverride("font_color", SpeakerColor(step.Speaker));
 			_line.Text = text;
 			_line.VisibleCharacters = 0;
 			_ = Fade(_subtitles, 1f, 0.25f);
@@ -501,6 +528,7 @@ void fragment() {
 		Tween type = CreateTween();
 		type.TweenProperty(target, "visible_ratio", 1f, typing);
 
+		StageReacts(step, true);
 		if (clip != null && !_skipLine)
 		{
 			TtsService.Play(clip);
@@ -519,6 +547,7 @@ void fragment() {
 			await Wait(reading);
 		}
 
+		StageReacts(step, false);
 		type.Kill();
 		target.VisibleRatio = 1f;
 		if (showSubtitle)
@@ -563,6 +592,238 @@ void fragment() {
 		}
 		_nameAnswer.TrySetResult(name);
 	}
+
+	// ---------- Thessk: haggling for Floki
+
+	/// <summary>
+	/// Three rounds: the player picks a tactic, the hero says it, Schnorr answers (the price moves), Floki comments
+	/// from the crate. The handshake sets the start credits (only in a new game).
+	/// </summary>
+	private async Task HaggleForFloki()
+	{
+		_haggleBox.Visible = true;
+		_haggleBox.Modulate = Transparent;
+		bool done = false;
+		if (StarCafeGame.Current.HaggleChatAvailable)
+		{
+			done = await HaggleByChat();
+			if (!done && !_skipAll)
+			{
+				// The AI is gone: Floki shrugs it off and the haggling goes on with buttons.
+				await SpeakAgain(Line("Floki", "Die Leitung zu seinem Händlerhirn ist tot. Dann eben klassisch, Chef: Taktik wählen.", "kiste"), null);
+			}
+		}
+		if (!done && !_skipAll)
+		{
+			await HaggleByButtons();
+		}
+		await Fade(_haggleBox, 0f, 0.4f);
+		_haggleBox.Visible = false;
+	}
+
+	/// <summary>
+	/// Haggling as a conversation: the player types, Schnorr (the AI) answers in character, sets the price and decides
+	/// when it is a deal. "Einschlagen" takes the price on the table. False if the AI could not be reached.
+	/// </summary>
+	private async Task<bool> HaggleByChat()
+	{
+		HaggleChat chat = StarCafeGame.Current.StartHaggleChat(_name);
+		_hagglePanel.BeginChat(chat);
+		await Fade(_haggleBox, 1f, 0.4f);
+		const string accept = "\u0001einschlagen";
+		bool dealerShook = false;
+
+		while (!chat.Done && !_skipAll)
+		{
+			_tacticAnswer = new TaskCompletionSource<string>();
+			_haggling = true;
+			_hagglePanel.EnableChat(true);
+			while (!_tacticAnswer.Task.IsCompleted && !_skipAll)
+			{
+				await NextFrame();
+			}
+			if (_skipAll)
+			{
+				break;
+			}
+			string said = _tacticAnswer.Task.Result;
+			if (said == accept)
+			{
+				chat.Accept();
+				_hagglePanel.AddLine(SpeakerName(Line("Held", "")), "Abgemacht.", dealer: false);
+				break;
+			}
+
+			_hagglePanel.AddLine(SpeakerName(Line("Held", "")), said, dealer: false);
+			_hagglePanel.EnableChat(false, thinking: true);
+			Task<HaggleChatTurn> asking = chat.SendAsync(said);
+			while (!asking.IsCompleted && !_skipAll)
+			{
+				await NextFrame();
+			}
+			_hagglePanel.EnableChat(false);
+			_haggling = false;
+			HaggleChatTurn turn = asking.IsCompletedSuccessfully ? asking.Result : null;
+			if (chat.Failed || turn == null)
+			{
+				if (turn?.Notice != null)
+				{
+					GD.Print("Handel: " + turn.Notice);
+				}
+				return false;
+			}
+
+			_hagglePanel.AddLine("Schnorr", turn.DealerLine, dealer: true);
+			_hagglePanel.Refresh(chat);
+			PrologueStep dealer = Line("Schnorr", turn.DealerLine, turn.DealerMood);
+			PrologueStep floki = Line("Floki", turn.FlokiLine, "kiste");
+			Task<TtsClip> flokiVoice = string.IsNullOrWhiteSpace(turn.FlokiLine) ? null : Voice(floki);
+			await SpeakAgain(dealer, Voice(dealer));
+			if (flokiVoice != null)
+			{
+				await SpeakAgain(floki, flokiVoice);
+			}
+			dealerShook = turn.Deal;
+		}
+		_haggling = false;
+		if (!chat.Done || _skipAll)
+		{
+			return true;
+		}
+
+		_hagglePanel.ShowDeal(chat);
+		if (!Replay)
+		{
+			StarCafeGame.Current.ApplyHaggleChat(chat);
+		}
+		// If Schnorr shook hands himself he has said his line; otherwise (taken or last offer) he says it now.
+		if (!dealerShook)
+		{
+			string face = chat.Outcome switch { 2 => "genervt", 1 => "neutral", _ => "gierig" };
+			PrologueStep deal = Line("Schnorr", Haggle.DealLineFor(chat.Outcome), face);
+			await SpeakAgain(deal, Voice(deal));
+		}
+		PrologueStep verdict = Line("Floki", Haggle.FlokiDealLineFor(chat.Outcome), "kiste");
+		await SpeakAgain(verdict, Voice(verdict));
+		await Wait(0.8);
+		return true;
+	}
+
+	/// <summary>Haggling with three tactic buttons (when no AI is reachable).</summary>
+	private async Task HaggleByButtons()
+	{
+		Haggle haggle = StarCafeGame.Current.StartHaggle();
+		_hagglePanel.Begin(haggle);
+		await Fade(_haggleBox, 1f, 0.4f);
+
+		while (!haggle.Done && !_skipAll)
+		{
+			_tacticAnswer = new TaskCompletionSource<string>();
+			_haggling = true;
+			_hagglePanel.EnableChoices(true);
+			while (!_tacticAnswer.Task.IsCompleted && !_skipAll)
+			{
+				await NextFrame();
+			}
+			_hagglePanel.EnableChoices(false);
+			_haggling = false;
+			if (_skipAll)
+			{
+				break;
+			}
+
+			HaggleTurn turn = haggle.Choose(_tacticAnswer.Task.Result);
+			if (turn == null)
+			{
+				continue;
+			}
+			// All three voices are made at once, so they follow each other without a gap.
+			PrologueStep hero = Line("Held", turn.HeroLine);
+			PrologueStep dealer = Line("Schnorr", turn.DealerLine, turn.DealerMood);
+			PrologueStep floki = Line("Floki", turn.FlokiLine, "kiste");
+			Task<TtsClip> heroVoice = Voice(hero);
+			Task<TtsClip> dealerVoice = Voice(dealer);
+			Task<TtsClip> flokiVoice = Voice(floki);
+
+			await SpeakAgain(hero, heroVoice);
+			_hagglePanel.Refresh(haggle);
+			await SpeakAgain(dealer, dealerVoice);
+			await SpeakAgain(floki, flokiVoice);
+		}
+
+		if (haggle.Done && !_skipAll)
+		{
+			_hagglePanel.ShowDeal(haggle);
+			if (!Replay)
+			{
+				StarCafeGame.Current.ApplyHaggle(haggle);
+			}
+			// Ruined (genervt), fair (neutral) or delighted (gierig): his face says how well the player did.
+			string face = haggle.Outcome switch { 2 => "genervt", 1 => "neutral", _ => "gierig" };
+			PrologueStep deal = Line("Schnorr", haggle.DealLine, face);
+			PrologueStep verdict = Line("Floki", haggle.FlokiDealLine, "kiste");
+			Task<TtsClip> verdictVoice = Voice(verdict);
+			await SpeakAgain(deal, Voice(deal));
+			await SpeakAgain(verdict, verdictVoice);
+			await Wait(0.8);
+		}
+	}
+
+	private static PrologueStep Line(string speaker, string text, string mood = null) =>
+		new PrologueStep { Kind = "zeile", Speaker = speaker, Text = text, Mood = mood };
+
+	private Task<TtsClip> Voice(PrologueStep step) => TtsService.PrepareAsync(step.Speaker, step.TextWith(_name));
+
+	private async Task SpeakAgain(PrologueStep step, Task<TtsClip> voice)
+	{
+		if (_skipAll || string.IsNullOrWhiteSpace(step.Text))
+		{
+			return;
+		}
+		_skipLine = false;
+		await Speak(-1, step, _line, showSubtitle: true, ready: voice);
+	}
+
+	/// <summary>On Thessk the picture answers the voice: Schnorr's face and bobbing, Floki's eyes in the crate, the headset light.</summary>
+	private void StageReacts(PrologueStep step, bool talking)
+	{
+		if (!_thessk.Visible)
+		{
+			return;
+		}
+		if (step.Speaker == "Schnorr")
+		{
+			if (talking)
+			{
+				_thessk.SetMood(step.Mood);
+				_thessk.DealerTalks(true);
+			}
+			else
+			{
+				_thessk.DealerStops();
+			}
+		}
+		else if (step.Speaker == "Floki" && step.Mood == "kiste")
+		{
+			_thessk.FlokiTalks(talking);
+		}
+		else if (step.Speaker == "Floki" && step.Mood == "headset")
+		{
+			_thessk.HeadsetTalks(talking);
+		}
+	}
+
+	private string SpeakerName(PrologueStep step) => step.Speaker == "Held"
+		? (_name.Length > 0 ? _name : StarCafeGame.Current.PlayerNameOrFallback)
+		: step.Speaker;
+
+	private static Color SpeakerColor(string speaker) => speaker switch
+	{
+		"Floki" => UiKit.Amber,
+		"Schnorr" => new Color(0.95f, 0.68f, 0.45f),
+		"Held" => new Color(0.75f, 0.88f, 1f),
+		_ => DataChipColor
+	};
 
 	private async Task Finish()
 	{
@@ -629,7 +890,29 @@ void fragment() {
 				await Fade(_stars, 1f, 1.2f);
 				break;
 
+			case "thessk":
+				await HideStory();
+				_ = Fade(_stars, 0f, 0.8f);
+				_thessk.Enter();
+				await Pause(1.5);
+				break;
+
+			case "zubehoer":
+				_thessk.ShowGifts();
+				await Pause(1.1);
+				break;
+
+			case "stumm":
+				_thessk.Mute();
+				await Pause(0.6);
+				break;
+
 			case "schiff":
+				if (_thessk.Visible)
+				{
+					_thessk.Leave();
+					await Pause(0.9);
+				}
 				await Fade(_card, 0f, 0.4f);
 				PlaceCard(lower: true);
 				_stars.Modulate = Colors.White;
@@ -656,8 +939,16 @@ void fragment() {
 		hide.TweenProperty(_letterFrame, "modulate", Transparent, 0.8f);
 		hide.TweenProperty(_card, "modulate", Transparent, 0.4f);
 		hide.TweenProperty(_subtitles, "modulate", Transparent, 0.3f);
+		if (_thessk.Visible)
+		{
+			_thessk.Leave();
+		}
 		await ToSignal(hide, Tween.SignalName.Finished);
 	}
+
+	/// <summary>A pause that is not skipped by a click (for a picture that is still moving).</summary>
+	private async Task Pause(double seconds) =>
+		await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
 
 	/// <summary>The seal breaks, the two rods move apart and the letter appears between them.</summary>
 	private async Task Unroll()
@@ -736,7 +1027,8 @@ void fragment() {
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (_askingName)
+		// While the player types a name or picks a tactic, clicks belong to the panel.
+		if (_askingName || _haggling)
 		{
 			return;
 		}
