@@ -41,37 +41,6 @@ Wirkt ein Ergebnis trotzdem zu „glatt“, im selben Gespräch nachschieben:
 Make it look more hand-painted: rougher, more visible brush strokes, fewer tiny details, softer shadows that merge into the background, less shine. Keep the design and the composition exactly the same.
 ```
 
-## Wenn es immer noch nach KI aussieht: erst Skizze, dann malen
-
-Eine KI „rendert“ in einem Schritt alles glatt: perfekte Verläufe, Detail überall, gleichmäßiges Glühen. Ein Zeichner
-arbeitet anders – erst Linien, dann Flächen, dann Schatten. Genau so in **zwei Schritten** im selben Gespräch:
-
-**Referenzen statt Planet:** Für Figuren und Gegenstände die **gezeichneten Bilder unserer Designerin** anhängen –
-`Assets/Portraits/player_fullbody.png` (der Held) und `Assets/Characters/Floki/floki_body.png`. Dünne, leicht
-unregelmäßige Linien, weiche matte Schattierung, wenig Details: So soll Schnorr neben dem Helden aussehen.
-
-**Schritt 1 – Skizze** (Bildbeschreibung aus dem Prompt unten einfügen, wo `[…]` steht):
-
-```
-Draw a rough but confident pencil sketch on plain white paper, the way a character designer starts a drawing: loose construction lines, a few searching strokes, clear silhouette, no colour, no shading, no rendering. Same proportions and line feel as the attached hand-drawn reference images.
-
-[Beschreibung von Figur / Gegenstand, Bildausschnitt und Format aus dem Prompt unten]
-```
-
-**Schritt 2 – darübermalen:**
-
-```
-Now turn this sketch into a finished drawing in exactly the style of the attached hand-drawn reference images (the hero and the robot): clean but slightly uneven thin dark lineart traced from the sketch, flat base colours, soft matte brush shading in two or three tones, simple highlights, almost no texture detail. It must look drawn by hand in a drawing program by an illustrator — not rendered, not photographic, no glossy surfaces, no glow, no airbrushed fur, no tiny details everywhere.
-
-Colours and light: [Farben/Licht aus dem Prompt unten]. Keep the pose and proportions of the sketch exactly. Background: fully transparent (PNG with alpha channel), no checkerboard pattern.
-```
-
-Danach die Mienen wie unten als Bearbeitung („keep everything identical, only change the expression“).
-
-**Im Spiel hilft zusätzlich ein Filter:** Die Thessk-Bilder werden beim Laden einmal „gezeichnet“ – feine KI-Details
-werden zu Pinselflächen geglättet, entlang der Formen entstehen dünne Tuschelinien, dazu leichtes Papierkorn
-(`Scripts/Story/HandDrawnFilter.cs`). Er wirkt auf jedes Bild in `Assets/Prolog/Thessk/`.
-
 ## Wie die Szene aufgebaut ist (2.5D)
 
 Blick über den Ladentisch eines Schrotthändlers auf dem Schwarzmarkt von Thessk (Wüstenmond, gesetzlos):

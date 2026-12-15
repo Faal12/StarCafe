@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
@@ -43,15 +42,6 @@ void fragment() {
 	private Tween _headsetPulse;
 	private string _mood = "";
 	private Vector2 _look;
-
-	/// <summary>
-	/// The pictures go through <see cref="HandDrawnFilter"/> once when the stage is built, so AI pictures look drawn:
-	/// flat brush areas, thin ink lines, paper grain. Off = the pictures as they are (tests compare both).
-	/// </summary>
-	public static bool HandDrawnLook { get; set; } = true;
-
-	/// <summary>True once all pictures are filtered (or the filter is off).</summary>
-	public bool LookReady { get; private set; }
 
 	public override void _Ready()
 	{
@@ -120,50 +110,12 @@ void fragment() {
 		_headsetLight.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.KeepSize);
 		AddChild(_headset);
 
-		if (HandDrawnLook)
-		{
-			MakeHandDrawn();
-		}
-		else
-		{
-			LookReady = true;
-		}
-
 		// Order: market, dealer, counter, gifts (the robot stands behind the headset).
 		MoveChild(_back, 0);
 		MoveChild(_dealerBox, 1);
 		MoveChild(_front, 2);
 		MoveChild(_robot, 3);
 		MoveChild(_headset, 4);
-	}
-
-	/// <summary>Runs every picture of the stage once through the hand-drawn filter and swaps the textures.</summary>
-	private async void MakeHandDrawn()
-	{
-		// The busy market gets fewer ink lines than the figures, or it would look scribbled.
-		await Redraw(_back.GetChildOrNull<TextureRect>(0), keyGreen: false, ink: 0.35f);
-		await Redraw(_front.GetChildOrNull<TextureRect>(0), keyGreen: true, ink: 0.5f);
-		for (int i = 0; i < _dealerFaces.Length; i++)
-		{
-			Texture2D before = _dealerFaces[i];
-			_dealerFaces[i] = await HandDrawnFilter.BakeAsync(this, before, keyGreen: true, ink: 0.55f);
-			if (_dealer != null && _dealer.Texture == before)
-			{
-				_dealer.Texture = _dealerFaces[i];
-			}
-		}
-		Control headsetSlide = _headset.GetChildOrNull<Control>(0);
-		await Redraw(headsetSlide?.GetChildOrNull<TextureRect>(0), keyGreen: true, ink: 0.6f);
-		LookReady = true;
-	}
-
-	private async Task Redraw(TextureRect picture, bool keyGreen, float ink)
-	{
-		if (picture?.Texture == null)
-		{
-			return;
-		}
-		picture.Texture = await HandDrawnFilter.BakeAsync(this, picture.Texture, keyGreen, ink);
 	}
 
 	// ---------- what the prologue asks for
