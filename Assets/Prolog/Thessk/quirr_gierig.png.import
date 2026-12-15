@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpb3akq6kdasa"
-path="res://.godot/imported/quirr_genervt.jpeg-70fc294d9dd0b3d614b181e4d774634c.ctex"
+uid="uid://edw84a1ppmgf"
+path="res://.godot/imported/quirr_gierig.png-5d4705e344d896f2a582fbf68b376829.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Prolog/Thessk/quirr_genervt.jpeg"
-dest_files=["res://.godot/imported/quirr_genervt.jpeg-70fc294d9dd0b3d614b181e4d774634c.ctex"]
+source_file="res://Assets/Prolog/Thessk/quirr_gierig.png"
+dest_files=["res://.godot/imported/quirr_gierig.png-5d4705e344d896f2a582fbf68b376829.ctex"]
 
 [params]
 
