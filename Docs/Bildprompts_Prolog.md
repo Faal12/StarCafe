@@ -1,63 +1,139 @@
-# Bilder für den Prolog – Prompts
+# Bilder für den Prolog – Prompts (Nano Banana 3)
 
-Alle Bilder im Stil von `Assets/Ship/world(home).jpeg` (Planet Osthal) und der Hologramm-Schriftrolle:
-handgemalt, weiche Pinselstriche, dunkle Nacht mit Bernstein- und Türkis-Licht. **Das Referenzbild
-`world(home).jpeg` bei jedem Prompt mitgeben** (Gemini: Bild anhängen; Midjourney: `--sref`) und vorne anfügen:
+Geschrieben für **Nano Banana 3 in der Gemini-App** (kostenlos mit Tageslimit). Die Bilder sollen aussehen, als hätte
+sie ein Concept Artist für ein kleines Abenteuerspiel gemalt – im Stil des Prolog-Anfangs (`Assets/Ship/world(home).jpeg`,
+die Hologramm-Schriftrolle): gemalt, weiche und harte Pinselkanten, dunkle Nacht mit Bernstein- und Türkis-Licht.
+
+## So geht's
+
+1. In Gemini ein neues Gespräch öffnen, **Bilder erstellen** wählen.
+2. **Referenzbilder anhängen** (steht bei jedem Prompt): immer `Assets/Ship/world(home).jpeg` für den Stil, beim
+   Händler und Ladentisch zusätzlich `Assets/Prolog/Thessk/thessk_markt.jpeg` für Licht und Farben des Markts.
+3. Den Prompt **komplett** einfügen (er ist absichtlich in ganzen Sätzen geschrieben – Nano Banana versteht
+   Beschreibungen besser als Stichwortlisten).
+4. In **voller Auflösung** herunterladen und **genau unter dem Namen** in `Assets/Prolog/Thessk/` ablegen. Das Spiel
+   nimmt `.png` vor `.jpeg`: die alten JPEGs dürfen liegen bleiben, die neuen PNGs ersetzen sie.
+
+**Transparenter Hintergrund (Händler, Ladentisch, Headset):** Die Prompts verlangen ein PNG mit echtem
+Alpha-Kanal. Prüfen: Liegt das Bild im Explorer auf dunklem Grund und sieht man ein **graues Schachbrett**, hat die KI
+das Schachbrett gemalt statt durchsichtig zu machen. Dann im selben Gespräch nachschieben:
 
 ```
-Match the art style, brushwork and color palette of the reference image.
+The background must be truly transparent (a PNG with an alpha channel), not a painted checkerboard pattern. Keep the character exactly as it is.
 ```
 
-Fertige Bilder **genau unter diesen Namen** in `Assets/Prolog/Thessk/` ablegen. Das Spiel nimmt sie sofort;
-fehlt ein Bild, zeigt es einen Platzhalter.
+Klappt es gar nicht, geht auch Grün: am Ende des Prompts den Hintergrund-Satz ersetzen durch
+`Background: a flat pure green (#00FF00), no green on the character.` – das Spiel macht Grün selbst durchsichtig.
 
-**Freisteller** (Händler, Headset, Vordergrund) brauchen einen leeren Hintergrund. Zwei Wege, beide gehen:
+## Damit es nicht nach KI aussieht
 
-1. **Grüner Hintergrund**: im Prompt steht schon `solid pure green background (#00FF00)`. Das Spiel macht Grün
-   durchsichtig. Wichtig: kein Grün in der Figur selbst.
-2. **Transparentes PNG**: Hintergrund mit einem Werkzeug entfernen (z. B. remove.bg) und als PNG speichern.
+Jeder Prompt enthält denselben **Stil-Block** (unten, schon eingebaut). Er sagt der KI, *wie ein Mensch malen würde*:
+
+- **Pinselstriche sichtbar**, leicht körnige Gouache-/Öl-Oberfläche statt glatter Airbrush-Haut.
+- **Kanten gemalt, nicht umrandet**: manche scharf, andere verlieren sich im Schatten (keine dicken schwarzen Linien).
+- **Begrenzte Palette** und **ein klarer Blickpunkt** – der Rest ist vereinfacht, nicht jedes Eckchen voller Details.
+- **Ausdrücklich verboten**: Plastik-Glanz, überall Glühen, perfekte Symmetrie, sinnloser Kleinkram, Fantasie-Schrift,
+  zusätzliche Finger.
+
+Wirkt ein Ergebnis trotzdem zu „glatt“, im selben Gespräch nachschieben:
+
+```
+Make it look more hand-painted: rougher, more visible brush strokes, fewer tiny details, softer shadows that merge into the background, less shine. Keep the design and the composition exactly the same.
+```
 
 ## Wie die Szene aufgebaut ist (2.5D)
 
 Blick über den Ladentisch eines Schrotthändlers auf dem Schwarzmarkt von Thessk (Wüstenmond, gesetzlos):
 
-| Ebene (hinten → vorn) | Datei | bewegt sich |
+| Ebene (hinten → vorn) | Datei | Hintergrund |
 |---|---|---|
-| Hintergrund: Markt, Himmel, Monde | `thessk_markt.jpeg` | langsam |
-| Händler (Quirr), steht hinter dem Tisch | `quirr_neutral.png`, `quirr_gierig.png`, `quirr_genervt.png` | atmet, wechselt die Miene |
-| Ladentisch und Kram im Vordergrund | `thessk_vordergrund.png` | schneller (Parallaxe) |
-| Zugabe: Headset | `headset.png` | gleitet beim Handschlag ins Bild |
-| Zugabe: Servicerobot | schon da: `Assets/Characters/Floki/floki_body.png` | ohne Augen = ausgeschaltet |
+| Markt, Himmel, Monde | `thessk_markt.png` | voll gemalt |
+| Händler Schnorr (Quirr), steht hinter dem Tisch | `quirr_neutral.png`, `quirr_gierig.png`, `quirr_genervt.png` | transparent |
+| Ladentisch und Kram im Vordergrund | `thessk_vordergrund.png` | transparent |
+| Zugabe: Headset | `headset.png` | transparent |
+| Zugabe: Servicerobot | schon da: `Assets/Characters/Floki/floki_body.png` | – |
 
 ---
 
-## 1. `thessk_markt.jpeg` – Hintergrund (16:9)
+## 1. `thessk_markt.png` – Hintergrund (16:9)
+
+Anhängen: `world(home).jpeg`.
 
 ```
-Wide 16:9 painted background, eye level, looking across a narrow night alley of a lawless black market on a desert moon called Thessk. Two moons in a deep navy and violet night sky, sand dunes and rusty rock towers in the distance. The market is built from scrap: tents of patched canvas, ship hull plates, old cargo containers turned into stalls. Warm amber lanterns and strings of bulbs, a few flickering teal neon signs with unreadable alien glyphs, drifting sand and dust in the lantern light, tall cactus plants in old fuel barrels. In the center, directly facing the viewer, the back wall of a junk dealer's stall: shelves crammed with cables, circuit boards, broken robot parts, old monitors and glowing vacuum tubes, a hanging scale, crates. The lower third of the picture is darker and calm (a counter will be placed in front later), the center is empty of characters. No people, no creatures, no text.
+Create a wide 16:9 landscape painting to be used as the background of a scene in a hand-crafted 2.5D indie adventure game.
+
+The scene: eye level, looking down a narrow night alley of a lawless black market on a desert moon called Thessk. Two moons hang in a deep navy-to-violet sky, behind sand dunes and tall rusty rock towers. The market is built from scrap: tents of patched, sun-bleached canvas, old ship hull plates, cargo containers turned into stalls. Strings of warm bulbs and brass lanterns zigzag above the alley, a few teal neon signs flicker without readable letters, fine sand drifts through the lantern light, tall cacti grow in old fuel barrels. In the centre, directly facing us, stands the back wall of a junk dealer's stall: shelves full of coiled cables, circuit boards, broken robot heads, old monitors, glowing vacuum tubes and a hanging brass scale. A character will be placed in front of this stall later, so keep the middle calm and readable. The bottom third is quieter and darker, because a counter will cover it. No people, no creatures.
+
+Style: paint this like a concept artist for a hand-crafted indie game, in the same style as the attached reference image — a digital painting with visible, confident brush strokes and a slightly grainy, gouache-like surface. Edges are painted, not outlined: some crisp, many soft and lost in shadow; no black ink outlines. A limited, harmonious palette: dusty sand, rust, warm leather browns and brass, deep navy and violet shadows, a few small turquoise accents. One clear focal point, the rest simplified; not every area needs detail. Moody, directional light from warm lanterns on a desert night, atmospheric haze in the distance.
+
+Avoid the typical AI look: no airbrushed or plastic-smooth surfaces, no glossy over-rendered details, no glow or bloom on everything, no perfect symmetry, no meaningless clutter, no text, letters or logos, no watermark.
 ```
 
-## 2. `thessk_vordergrund.png` – Ladentisch im Vordergrund (16:9, Freisteller)
+## 2. `thessk_vordergrund.png` – Ladentisch (16:9, transparent)
+
+Anhängen: `world(home).jpeg` und `thessk_markt.jpeg` (bzw. das neue `thessk_markt.png`).
 
 ```
-Wide 16:9 foreground layer for a 2.5D scene: a battered junk dealer's market counter seen from the customer side, filling the bottom third of the picture from edge to edge. The counter is made of welded scrap metal and old wood, scratched, with rust and stickers, cluttered at the left and right ends with junk: coils of cable, a cracked helmet, a tin box of screws, a small brass lantern glowing amber, a tiny cactus in a cup. The middle part of the counter top is clear and empty. At the very top edge of the picture: a few cables and a tattered canvas awning edge hanging down into the frame, silhouetted. Everything else is solid pure green background (#00FF00), flat, no shadows on the background, no green on the objects.
+Create a wide 16:9 foreground layer for a 2.5D game scene, as a PNG with a transparent background. It will be placed in front of the attached market background, so match its perspective, light and colours.
+
+What it shows: a battered junk dealer's counter seen from the customer's side, filling the bottom third of the image from edge to edge. It is welded together from scrap metal plates and old planks: scratched, dented, rusty at the rivets, with a few faded stickers. Junk is piled at the left and right ends only — a coil of copper cable, a cracked old helmet, a tin box of screws, a small brass lantern glowing warm amber, a tiny cactus in a tin cup, a wrench. The middle of the counter top stays clear and empty. Along the very top edge of the image, a tattered canvas awning edge and a few loose cables hang down into the frame, dark against the night. Everything between the awning and the counter is empty.
+
+Style: paint this like a concept artist for a hand-crafted indie game, in the same style as the attached reference images — visible, confident brush strokes, a slightly grainy gouache-like surface, painted edges instead of black outlines, a limited palette of rust, wood brown, brass and deep shadow, warm lantern light from the upper left.
+
+Avoid the typical AI look: no plastic-smooth surfaces, no glossy over-rendered details, no glow on everything, no meaningless clutter, no text or logos.
+
+Background: fully transparent (PNG with alpha channel). Only the counter, the junk on it and the hanging awning and cables are painted; no floor, no wall, no shadow on the background, no checkerboard pattern.
 ```
 
-## 3. `quirr_neutral.png` – der Händler (Hochformat 2:3, Freisteller)
+## 3. `quirr_neutral.png` – Händler Schnorr (Hochformat 2:3, transparent)
+
+Anhängen: `world(home).jpeg` und `thessk_markt.jpeg`. (Ist schon ein Schnorr da, den du magst, ihn als drittes Bild
+anhängen und dazuschreiben: `Keep the character design of the third image.`)
 
 ```
-Character portrait, 2:3 vertical, waist-up, facing the viewer, centered: a small furry alien merchant of the Quirren species, about one meter tall, quick and clever. Fox-and-ferret like face, big amber eyes, long twitching whiskers, large pointed ears with brass rings, sand-colored fur with darker stripes. He wears a patched desert coat with dozens of pockets stuffed with trinkets, coins, cables and data chips, a scarf against the sand, and brass magnifier goggles pushed up on his forehead. Both small four-fingered hands are visible in front of his chest, one holding a glowing credit chip. Neutral, attentive salesman expression. Warm amber light from the left, a little teal rim light from the right. Solid pure green background (#00FF00), flat, no shadows on the background, no green on the character.
+Paint a character portrait in a 2:3 vertical format for a hand-crafted 2.5D indie adventure game, as a PNG with a transparent background.
+
+The character: SCHNORR, a small furry alien merchant of the Quirren species, about one meter tall — quick, clever and greedy, the kind of trader who loves haggling more than money. Fennec-fox and ferret like face with very large pointed ears, several small brass rings in them, big warm amber eyes with a sly sparkle, long pale whiskers, short sand-coloured fur with darker tabby stripes on forehead and cheeks, a small dark nose. Round brass magnifier goggles pushed up on his forehead. A thick sand-coloured scarf with a faded woven desert pattern. A patched, dusty tan desert coat with dozens of pockets, leather straps and brass buckles; the pockets are stuffed with small things — data chips, a coil of coloured wire, a few coins on a chain, a screwdriver. Both small four-fingered hands are clearly visible in front of his chest, holding a softly glowing turquoise credit chip.
+
+Expression: neutral, attentive salesman — a polite little smile while his eyes measure the customer.
+
+Framing: waist-up, facing the viewer, centred. The tips of the ears end about one tenth below the top edge, the belt sits at about 80 % of the image height (a counter covers everything below it in the game). Nothing is cut off at the sides.
+
+Lighting that matches the attached night market: warm amber lantern light from the upper left as the main light, a cool turquoise neon rim light from the right, soft violet-blue shadows. The credit chip throws a faint turquoise glow onto his fingers.
+
+Style: paint him like a concept artist for a hand-crafted indie game, in the same style as the attached reference images — visible, confident brush strokes, fur suggested with a few expressive strokes instead of thousands of hairs, a slightly grainy gouache-like surface, painted edges instead of black ink outlines, a limited palette of sand, rust, leather brown and brass with small turquoise accents. Clear focus on the face and hands, the coat simplified towards the bottom.
+
+Avoid the typical AI look: no plastic or airbrushed fur, no glossy over-rendered details, no glow everywhere, no perfectly symmetrical face, no extra fingers (four per hand), no text or logos.
+
+Background: fully transparent (PNG with alpha channel). Only the character is painted; no floor, no shadow behind him, no checkerboard pattern.
 ```
 
-**Zwei weitere Mienen** – am besten als Bearbeitung des ersten Bildes („same character, same pose, same framing, only change the expression“), damit er gleich aussieht:
+### Die anderen Mienen – als Bearbeitung von `quirr_neutral.png`
 
-- `quirr_gierig.png`: `...only change the expression: a wide sly greedy grin, eyes half closed with delight, rubbing his hands together.`
-- `quirr_genervt.png`: `...only change the expression: annoyed and offended, ears flattened back, whiskers drooping, arms crossed.`
+Im **selben Gespräch** (oder `quirr_neutral.png` anhängen), damit er gleich aussieht:
 
-## 4. `headset.png` – das Headset (1:1, Freisteller)
+`quirr_gierig.png`
+```
+Edit this image. Keep everything identical — the character design, clothing, proportions, brushwork, lighting, framing and the transparent background. Only change his expression and hands: a wide, sly, greedy grin showing small sharp teeth, eyes half closed with delight, ears perked up, whiskers lifted, rubbing his little hands together around the glowing credit chip.
+```
+
+`quirr_genervt.png`
+```
+Edit this image. Keep everything identical — the character design, clothing, proportions, brushwork, lighting, framing and the transparent background. Only change his expression and arms: offended and annoyed, ears flattened back, whiskers drooping, eyes narrowed, mouth a tight frown, arms crossed over his chest with the credit chip pressed against his coat.
+```
+
+## 4. `headset.png` – das Headset (1:1, transparent)
+
+Anhängen: `world(home).jpeg`.
 
 ```
-Square image, a single worn communication headset lying slightly tilted: one padded ear cup with a scratched brass housing and a small glowing teal status light, a thin bent microphone arm, a frayed cable with an old connector. Used and cheap but sturdy, a bit of tape on the band. Warm amber light from the left. Solid pure green background (#00FF00), flat, no shadows on the background, no green on the object.
+Paint a single game prop in a square format for a hand-crafted 2.5D indie game, as a PNG with a transparent background: a worn communication headset lying slightly tilted, as if just put down on a counter. One padded ear cup in a scratched brass housing with a tiny glowing turquoise status light, a thin bent microphone arm with a worn foam tip, a frayed cable ending in an old round connector, a strip of grey tape wrapped around the headband. Cheap, used, but sturdy.
+
+Style: like a concept artist's prop painting in the same style as the attached reference image — visible brush strokes, a slightly grainy gouache-like surface, painted edges instead of outlines, brass, worn leather and dark metal, warm amber light from the upper left.
+
+Avoid the typical AI look: no plastic shine, no glow on everything, no extra parts that make no sense, no text or logos.
+
+Background: fully transparent (PNG with alpha channel). Only the headset is painted; no table, no shadow, no checkerboard pattern.
 ```
 
 ## Der Servicerobot
@@ -66,6 +142,6 @@ Nicht neu erzeugen: Das Spiel nimmt Flokis Körper `Assets/Characters/Floki/flok
 
 ## Format und Größe
 
-- Hintergrund und Vordergrund: 16:9 (z. B. 1344 × 756 oder größer).
-- Händler: 2:3 Hochformat (z. B. 896 × 1344). Headset: quadratisch (z. B. 1024 × 1024).
-- JPEG oder PNG, beides geht. Freisteller lieber PNG.
+- Hintergrund und Ladentisch: 16:9, mindestens 1344 × 756.
+- Händler: 2:3 Hochformat, mindestens 832 × 1248. Headset: quadratisch, mindestens 1024 × 1024.
+- Freisteller als **PNG** (nur PNG hat Transparenz). Der Hintergrund darf PNG oder JPEG sein.
