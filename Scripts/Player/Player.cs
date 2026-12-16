@@ -18,9 +18,9 @@ public partial class Player : CharacterBody2D
 	/// <summary>World height of the chest above the feet: where punches start and enemies hit.</summary>
 	public static float ChestHeight => -59f * SpriteScale;
 
-	private const float WalkFramesPerSecond = 8f;
+	private const float StepsPerSecond = 4f;
 	private const float StepBob = 3.5f;
-	private const float LeanDegrees = 4f;
+	private const float LeanDegrees = 3f;
 	private const float SwayDegrees = 2.2f;
 	private const float BreathSeconds = 3.2f;
 	private const float SettleSeconds = 0.18f;
@@ -59,6 +59,22 @@ public partial class Player : CharacterBody2D
 	private readonly System.Collections.Generic.List<Texture2D> _walkDown = new();
 	private readonly System.Collections.Generic.List<Texture2D> _walkUp = new();
 
+	// The sideways cycle (player_walk_1…, facing right): as many frames as lie in the folder (currently six);
+	// the frames set in the scene are only the fallback.
+	private readonly System.Collections.Generic.List<Texture2D> _walkSide = new();
+
+	private System.Collections.Generic.List<Texture2D> SideCycle
+	{
+		get
+		{
+			if (_walkSide.Count == 0)
+			{
+				_walkSide.AddRange(_walkFrames);
+			}
+			return _walkSide;
+		}
+	}
+
 	public override void _Ready()
 	{
 		AddToGroup("Player");
@@ -76,6 +92,7 @@ public partial class Player : CharacterBody2D
 		}
 		LoadFrames("player_walk_down_", _walkDown);
 		LoadFrames("player_walk_up_", _walkUp);
+		LoadFrames("player_walk_", _walkSide);
 
 		if (_camera != null)
 		{
@@ -161,33 +178,31 @@ public partial class Player : CharacterBody2D
 
 		if (moving)
 		{
-			// Faster steps when running, slower when walking carefully with the tray.
-			_walkClock += dt * WalkFramesPerSecond * Mathf.Clamp(pace, 0.45f, 1.3f);
+			// The clock counts steps (two per walk cycle, whatever the number of frames). Faster steps when
+			// running, slower when walking carefully with the tray.
+			_walkClock += dt * StepsPerSecond * Mathf.Clamp(pace, 0.45f, 1.3f);
 			_idleClock = 0f;
-			// Two steps per cycle of four frames: up between the footfalls, a little squash on each contact.
-			float step = Mathf.Abs(Mathf.Sin(_walkClock * Mathf.Pi / 2f));
+			// Up between the footfalls, a little squash on each contact.
+			float step = Mathf.Abs(Mathf.Sin(_walkClock * Mathf.Pi));
 			bob = step * StepBob;
 			squash = (1f - step) * 0.035f;
 
-			if (side)
+			System.Collections.Generic.List<Texture2D> cycle = side ? SideCycle : up ? _walkUp : _walkDown;
+			if (cycle.Count > 0)
 			{
-				_sprite.Texture = _walkFrames.Count > 0 ? _walkFrames[(int)_walkClock % _walkFrames.Count] : _idleFront;
-				targetLean = direction.X * LeanDegrees;
+				float framesPerStep = cycle.Count / 2f;
+				_sprite.Texture = cycle[(int)(_walkClock * framesPerStep) % cycle.Count];
+				// Cycles of six frames or more draw the rise and fall themselves; the code only adds a hint.
+				float drawn = cycle.Count >= 6 ? 0.25f : 1f;
+				bob *= drawn;
+				squash *= drawn;
+				// Real walk frames: the legs move, so only a hint of sway towards and away from the camera.
+				targetLean = side ? direction.X * LeanDegrees : Mathf.Sin(_walkClock * Mathf.Pi) * SwayDegrees * 0.35f;
 			}
 			else
 			{
-				System.Collections.Generic.List<Texture2D> cycle = up ? _walkUp : _walkDown;
-				if (cycle.Count > 0)
-				{
-					// Real walk frames: the legs move, so only a hint of sway.
-					_sprite.Texture = cycle[(int)_walkClock % cycle.Count];
-					targetLean = Mathf.Sin(_walkClock * Mathf.Pi / 2f) * SwayDegrees * 0.35f;
-				}
-				else
-				{
-					_sprite.Texture = up ? _idleBack : _idleFront;
-					targetLean = Mathf.Sin(_walkClock * Mathf.Pi / 2f) * SwayDegrees;
-				}
+				_sprite.Texture = up ? _idleBack : _idleFront;
+				targetLean = side ? direction.X * LeanDegrees : Mathf.Sin(_walkClock * Mathf.Pi) * SwayDegrees;
 			}
 		}
 		else
