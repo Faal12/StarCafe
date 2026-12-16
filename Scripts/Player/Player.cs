@@ -22,7 +22,6 @@ public partial class Player : CharacterBody2D
 	private const float StepBob = 3.5f;
 	private const float LeanDegrees = 4f;
 	private const float SwayDegrees = 2.2f;
-	private const float TurnSpeed = 14f;
 	private const float BreathSeconds = 3.2f;
 	private const float SettleSeconds = 0.18f;
 
@@ -49,7 +48,7 @@ public partial class Player : CharacterBody2D
 	private float _walkClock;
 	private float _idleClock;
 	private float _lean;
-	private float _turn = 1f;
+	private bool _turnsLeft;
 	private float _settle;
 	private bool _wasMoving;
 	private bool _facesAway;
@@ -123,8 +122,7 @@ public partial class Player : CharacterBody2D
 
 	// ---------- animation
 	//
-	// The hand-drawn walk frames face right; moving left turns the figure around (it narrows and widens again
-	// instead of flipping in one frame). Walking mostly up shows the back, mostly down the front, both with a
+	// The hand-drawn walk frames face right; moving left mirrors them. Walking mostly up shows the back, mostly down the front, both with a
 	// step bob and a little sway; sideways uses the walk cycle with a bob on every step and a lean into the walk.
 	// Standing, he breathes slowly and keeps looking the way he last walked (back after walking up).
 	// Only transform values change each tick; nothing is redrawn.
@@ -146,7 +144,7 @@ public partial class Player : CharacterBody2D
 		}
 		if (Mathf.Abs(direction.X) > 0.01f)
 		{
-			_turn = Mathf.MoveToward(_turn, direction.X < 0f ? -1f : 1f, dt * TurnSpeed);
+			_turnsLeft = direction.X < 0f;
 		}
 
 		// A short squash when he stops, as if his weight settles.
@@ -205,12 +203,11 @@ public partial class Player : CharacterBody2D
 		float breath = moving ? 0f : Mathf.Sin(_idleClock * Mathf.Tau / BreathSeconds) * 0.012f;
 		float settle = _settle / SettleSeconds * 0.05f;
 
-		// Sideways he faces where he walks (the turn passes through a narrow frame); front and back never mirror.
-		float facing = side ? _turn : 1f;
+		// Sideways he faces where he walks (mirrored at once); front and back never mirror.
 		float width = SpriteScale * (1f + squash * 0.6f + settle * 0.6f - breath * 0.5f);
 		float height = SpriteScale * (1f - squash - settle + breath);
-		_sprite.Scale = new Vector2(width * (Mathf.Abs(facing) < 0.12f ? Mathf.Sign(facing + 0.0001f) * 0.12f : facing), height);
-		_sprite.FlipH = false;
+		_sprite.Scale = new Vector2(width, height);
+		_sprite.FlipH = side && _turnsLeft;
 		_sprite.Position = new Vector2(0f, -bob);
 		_sprite.RotationDegrees = _lean;
 
