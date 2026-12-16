@@ -121,7 +121,8 @@ public partial class TrayView : Node2D
 
 	public List<ItemStack> Drinks = new List<ItemStack>();
 
-	private static readonly Vector2 Center = new Vector2(0f, -92f);
+	// Just above the Wirt's head (Player.HeadTop), so it follows his size.
+	private static readonly Vector2 Center = new Vector2(0f, Player.HeadTop - 18f);
 
 	private const float RadiusX = 42f, RadiusY = 16f;
 

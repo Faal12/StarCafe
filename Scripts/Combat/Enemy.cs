@@ -173,7 +173,7 @@ public partial class Projectile : Node2D
 		ZIndex = DeckManager.SortZ(GlobalPosition.Y + 30f);
 		_life -= delta;
 		Player player = GetTree().GetFirstNodeInGroup("Player") as Player;
-		if (player != null && (player.GlobalPosition + new Vector2(0f, -28f)).DistanceTo(GlobalPosition) < 18f)
+		if (player != null && (player.GlobalPosition + new Vector2(0f, Player.ChestHeight)).DistanceTo(GlobalPosition) < 18f)
 		{
 			PlayerCombat.Instance?.TakeDamage(Damage, GlobalPosition, Source);
 			CombatFx.Burst(GetParent(), GlobalPosition, new Color(0.7f, 1f, 0.3f), 10, 140f);
