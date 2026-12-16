@@ -179,7 +179,7 @@ public partial class Rohrkriecher : Enemy
 			return;
 		}
 		Vector2 from = GlobalPosition + new Vector2(0f, -30f);
-		Vector2 to = Player.GlobalPosition + new Vector2(0f, -28f);
+		Vector2 to = Player.GlobalPosition + new Vector2(0f, global::Player.ChestHeight);
 		GetParent().AddChild(new Projectile { GlobalPosition = from, Velocity = (to - from).Normalized() * 250f, Damage = 8f });
 	}
 }

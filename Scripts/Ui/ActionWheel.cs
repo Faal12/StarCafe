@@ -95,7 +95,7 @@ public partial class ActionWheel : Node2D
 		if (anyNode?.GetTree()?.GetFirstNodeInGroup("Player") is Node2D player)
 		{
 			// High enough above the head to clear the name and bubble of a guest sitting right in front of the Wirt.
-			ActionWheel wheel = new ActionWheel { Name = "ActionWheel", Position = new Vector2(0f, -215f), ZIndex = 4095, ZAsRelative = false };
+			ActionWheel wheel = new ActionWheel { Name = "ActionWheel", Position = new Vector2(0f, Player.HeadTop - 91f), ZIndex = 4095, ZAsRelative = false };
 			player.AddChild(wheel);
 		}
 	}

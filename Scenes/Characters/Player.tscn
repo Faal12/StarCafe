@@ -10,8 +10,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Player/player_walk_4.png" id="12d_walk4"]
 
 [sub_resource type="CapsuleShape2D" id="shape_player_body"]
-radius = 11.0
-height = 26.0
+radius = 13.0
+height = 30.0
 
 [node name="Player" type="CharacterBody2D" unique_id=2104138456 node_paths=PackedStringArray("_sprite", "_camera")]
 script = ExtResource("1_player_script")
@@ -23,12 +23,12 @@ _walkFrames = Array[Texture2D]([ExtResource("12a_walk1"), ExtResource("12b_walk2
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1183537308]
 texture_filter = 4
-position = Vector2(0, -39)
-scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -78)
+scale = Vector2(1.1, 1.1)
 texture = ExtResource("11_player_front_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=256018482]
-position = Vector2(0, -11)
+position = Vector2(0, -13)
 shape = SubResource("shape_player_body")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1308245037]

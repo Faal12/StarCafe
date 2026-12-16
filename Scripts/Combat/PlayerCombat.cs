@@ -138,7 +138,7 @@ public partial class PlayerCombat : Node
 		}
 		_restClock = 0;
 		_cooldown = cooldown;
-		Vector2 origin = _player.GlobalPosition + new Vector2(0f, -28f);
+		Vector2 origin = _player.GlobalPosition + new Vector2(0f, Player.ChestHeight);
 		DrawArc(origin, direction, reach, weapon != null ? Holo.Accent : new Color(1f, 0.9f, 0.7f));
 		bool hitAny = false;
 		foreach (Node node in GetTree().GetNodesInGroup("Enemy").ToList())
