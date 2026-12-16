@@ -63,6 +63,16 @@ public partial class Player : CharacterBody2D
 	// the frames set in the scene are only the fallback.
 	private readonly System.Collections.Generic.List<Texture2D> _walkSide = new();
 
+	private Sprite2D _blend;
+
+	/// <summary>How far into a frame the next one starts to show (0…1), and how strongly it shows at the switch.</summary>
+	private const float BlendFrom = 0.6f, BlendStrength = 0.5f;
+
+	/// <summary>Seconds to reach full speed and to stop: a quick ease instead of a jump, so steps and lean start softly.</summary>
+	private const float SpeedUpSeconds = 0.08f, SlowDownSeconds = 0.07f;
+
+	private Vector2 _walkVelocity;
+
 	private System.Collections.Generic.List<Texture2D> SideCycle
 	{
 		get
@@ -89,6 +99,18 @@ public partial class Player : CharacterBody2D
 			_sprite.Position = Vector2.Zero;
 			_sprite.Scale = new Vector2(SpriteScale, SpriteScale);
 			BuildShadow();
+
+			// The next walk frame, faded in over the current one just before the switch (child of the figure, so it
+			// shares position, size, lean and squash).
+			_blend = new Sprite2D
+			{
+				Name = "NextFrame",
+				Centered = true,
+				Offset = _sprite.Offset,
+				TextureFilter = _sprite.TextureFilter,
+				Visible = false
+			};
+			_sprite.AddChild(_blend);
 		}
 		LoadFrames("player_walk_down_", _walkDown);
 		LoadFrames("player_walk_up_", _walkUp);
@@ -106,6 +128,7 @@ public partial class Player : CharacterBody2D
 		_knockback = _knockback.Lerp(Vector2.Zero, Mathf.Clamp((float)delta * 10f, 0f, 1f));
 		if (!CanMove)
 		{
+			_walkVelocity = Vector2.Zero;
 			Velocity = _knockback;
 			MoveAndSlide();
 			UpdateAnimation(Vector2.Zero, 0f, delta);
@@ -117,9 +140,12 @@ public partial class Player : CharacterBody2D
 		if (direction != Vector2.Zero)
 			Facing = direction.Normalized();
 
-		// Shift: walk carefully (slower, steadier tray).
+		// Shift: walk carefully (slower, steadier tray). Speed eases in and out over a few hundredths of a second.
 		float pace = SpeedFactor * (Input.IsActionPressed("walk_careful") ? 0.55f : 1f);
-		Velocity = direction * Speed * pace + _knockback;
+		Vector2 target = direction * Speed * pace;
+		float ease = (target == Vector2.Zero ? SlowDownSeconds : SpeedUpSeconds);
+		_walkVelocity = _walkVelocity.MoveToward(target, Speed / ease * (float)delta);
+		Velocity = _walkVelocity + _knockback;
 		MoveAndSlide();
 
 		UpdateAnimation(direction, pace, delta);
@@ -133,6 +159,7 @@ public partial class Player : CharacterBody2D
 	{
 		GlobalPosition = position;
 		_knockback = Vector2.Zero;
+		_walkVelocity = Vector2.Zero;
 		Velocity = Vector2.Zero;
 		_camera?.ResetSmoothing();
 	}
@@ -191,7 +218,20 @@ public partial class Player : CharacterBody2D
 			if (cycle.Count > 0)
 			{
 				float framesPerStep = cycle.Count / 2f;
-				_sprite.Texture = cycle[(int)(_walkClock * framesPerStep) % cycle.Count];
+				float position = _walkClock * framesPerStep;
+				int frame = (int)position % cycle.Count;
+				_sprite.Texture = cycle[frame];
+				if (side)
+				{
+					// Sideways: the next frame fades in over the current one in the second half of each frame, so the
+					// six drawings read as one fluid motion instead of a ticking switch.
+					float into = position - Mathf.Floor(position);
+					ShowNextFrame(cycle[(frame + 1) % cycle.Count], Mathf.SmoothStep(BlendFrom, 1f, into) * BlendStrength);
+				}
+				else
+				{
+					ShowNextFrame(null, 0f);
+				}
 				// Cycles of six frames or more draw the rise and fall themselves; the code only adds a hint.
 				float drawn = cycle.Count >= 6 ? 0.25f : 1f;
 				bob *= drawn;
@@ -203,6 +243,7 @@ public partial class Player : CharacterBody2D
 			{
 				_sprite.Texture = up ? _idleBack : _idleFront;
 				targetLean = side ? direction.X * LeanDegrees : Mathf.Sin(_walkClock * Mathf.Pi) * SwayDegrees;
+				ShowNextFrame(null, 0f);
 			}
 		}
 		else
@@ -210,9 +251,11 @@ public partial class Player : CharacterBody2D
 			_walkClock = 0f;
 			_idleClock += dt;
 			_sprite.Texture = _facesAway ? _idleBack : _idleFront;
+			ShowNextFrame(null, 0f);
 		}
 
-		_lean = Mathf.Lerp(_lean, targetLean, Mathf.Clamp(dt * 10f, 0f, 1f));
+		// The lean follows softly, so starting, stopping and turning never jolt.
+		_lean = Mathf.Lerp(_lean, targetLean, Mathf.Clamp(dt * 6f, 0f, 1f));
 
 		// Breathing while standing: the chest rises a little, every few seconds.
 		float breath = moving ? 0f : Mathf.Sin(_idleClock * Mathf.Tau / BreathSeconds) * 0.012f;
@@ -232,6 +275,23 @@ public partial class Player : CharacterBody2D
 			float lift = bob / StepBob;
 			_shadow.Scale = new Vector2(1f - lift * 0.12f, 1f - lift * 0.12f);
 			_shadow.Modulate = new Color(1f, 1f, 1f, 1f - lift * 0.25f);
+		}
+	}
+
+	/// <summary>The next walk frame over the current one, at the given opacity (null or 0 hides it).</summary>
+	private void ShowNextFrame(Texture2D next, float alpha)
+	{
+		if (_blend == null)
+		{
+			return;
+		}
+		bool show = next != null && alpha > 0.01f;
+		_blend.Visible = show;
+		if (show)
+		{
+			_blend.Texture = next;
+			_blend.FlipH = _sprite.FlipH;
+			_blend.SelfModulate = new Color(1f, 1f, 1f, alpha);
 		}
 	}
 
