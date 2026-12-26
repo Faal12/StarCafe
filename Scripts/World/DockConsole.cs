@@ -28,7 +28,9 @@ public partial class DockConsole : Node2D, IWheelSource
 		area.BodyEntered += body => { if (body.IsInGroup("Player")) { ActionWheel.Register(this); } };
 		area.BodyExited += body => { if (body.IsInGroup("Player")) { ActionWheel.Unregister(this); } };
 		AddChild(area);
-		ZIndex = Mathf.RoundToInt(GlobalPosition.Y);
+		// Sort by the foot of the pedestal. Deferred, because the DepthSorter runs later and would take the lower edge of the
+		// trigger area as the foot: the console would then cover the host while he stands in front of it.
+		Callable.From(() => ZIndex = DeckManager.SortZ(GlobalPosition.Y)).CallDeferred();
 		// The engineering deck only has emergency lighting: the screen lights its surroundings a little.
 		DeckBuilder.Glow(this, new Vector2(0f, -60f), new Color(0.45f, 1f, 0.62f), 1.2f, 0.55f);
 	}
